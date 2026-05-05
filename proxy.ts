@@ -8,6 +8,10 @@ const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 const isAdminSignInRoute = createRouteMatcher(["/admin/sign-in"]);
 
 export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
+  if (!isAdminRoute(request)) {
+    return;
+  }
+
   const isAuthenticated = await convexAuth.isAuthenticated();
 
   if (isAdminSignInRoute(request) && isAuthenticated) {
@@ -28,5 +32,5 @@ export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) 
 });
 
 export const config = {
-  matcher: ["/((?!.*\\..*|_next).*)", "/", "/(api|trpc)(.*)"],
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/api/auth/:path*"],
 };

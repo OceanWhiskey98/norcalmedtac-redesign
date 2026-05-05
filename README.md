@@ -44,6 +44,8 @@ CONVEX_SITE_URL=https://your-convex-deployment.convex.site
 CONVEX_DEPLOYMENT=your_convex_deployment_name
 INQUIRY_IP_HASH_SALT=replace_with_a_long_random_secret
 ADMIN_EMAIL_ALLOWLIST=admin@example.com,staff@example.com
+JWT_PRIVATE_KEY=generated_convex_auth_private_key
+JWKS=generated_convex_auth_public_jwks
 AUTH_GOOGLE_ID=your_google_client_id
 AUTH_GOOGLE_SECRET=your_google_client_secret
 ```
@@ -54,6 +56,9 @@ request IPs for inquiry rate limiting without storing raw IP addresses.
 the staff admin panel.
 `SITE_URL` and `CONVEX_SITE_URL` must be configured on the Convex deployment for
 Convex Auth redirects and JWT issuer discovery.
+`JWT_PRIVATE_KEY` and `JWKS` must be configured as a matched Convex Auth signing
+key pair on the Convex deployment. Generate them with the Convex Auth setup CLI;
+do not invent values by hand and do not expose them in client code.
 `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` must be configured on the Convex
 deployment, not exposed to client code.
 `SANITY_API_WRITE_TOKEN` is for seeding workflows only and is not required at
@@ -65,6 +70,8 @@ Production Convex Auth values:
 - `NEXT_PUBLIC_CONVEX_URL`: `https://wary-cat-223.convex.cloud`
 - `SITE_URL`: `https://w9rsq.dev`
 - `CONVEX_SITE_URL`: `https://wary-cat-223.convex.site`
+- `JWT_PRIVATE_KEY`: generated Convex Auth private signing key
+- `JWKS`: generated Convex Auth public key set matching `JWT_PRIVATE_KEY`
 - Google OAuth redirect URI:
   `https://wary-cat-223.convex.site/api/auth/callback/google`
 - Vercel build command:
@@ -172,6 +179,7 @@ Google OAuth setup:
 - Authorized redirect URI:
   `https://<convex-deployment>.convex.site/api/auth/callback/google`
 - Convex env vars:
+  `npx.cmd @convex-dev/auth --deployment wary-cat-223 --web-server-url https://w9rsq.dev`
   `npx.cmd convex env set SITE_URL https://your-public-site.example`
   `npx.cmd convex env set CONVEX_SITE_URL https://<convex-deployment>.convex.site`
   `npx.cmd convex env set AUTH_GOOGLE_ID <client-id>`

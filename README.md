@@ -39,6 +39,8 @@ NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
 SANITY_REVALIDATE_SECRET=your_sanity_webhook_secret
 
 NEXT_PUBLIC_CONVEX_URL=your_convex_deployment_url
+SITE_URL=https://your-public-site.example
+CONVEX_SITE_URL=https://your-convex-deployment.convex.site
 CONVEX_DEPLOYMENT=your_convex_deployment_name
 INQUIRY_IP_HASH_SALT=replace_with_a_long_random_secret
 ADMIN_EMAIL_ALLOWLIST=admin@example.com,staff@example.com
@@ -50,10 +52,25 @@ AUTH_GOOGLE_SECRET=your_google_client_secret
 request IPs for inquiry rate limiting without storing raw IP addresses.
 `ADMIN_EMAIL_ALLOWLIST` controls which Google accounts can access
 the staff admin panel.
+`SITE_URL` and `CONVEX_SITE_URL` must be configured on the Convex deployment for
+Convex Auth redirects and JWT issuer discovery.
 `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` must be configured on the Convex
 deployment, not exposed to client code.
 `SANITY_API_WRITE_TOKEN` is for seeding workflows only and is not required at
 runtime.
+
+Production Convex Auth values:
+
+- Public site: `https://w9rsq.dev`
+- `NEXT_PUBLIC_CONVEX_URL`: `https://wary-cat-223.convex.cloud`
+- `SITE_URL`: `https://w9rsq.dev`
+- `CONVEX_SITE_URL`: `https://wary-cat-223.convex.site`
+- Google OAuth redirect URI:
+  `https://wary-cat-223.convex.site/api/auth/callback/google`
+- Vercel build command:
+  `npx convex deploy --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL --cmd "npm run build"`
+- Vercel `CONVEX_DEPLOY_KEY` must be the production deploy key for
+  `wary-cat-223`.
 
 ## Sanity CMS
 
@@ -155,6 +172,8 @@ Google OAuth setup:
 - Authorized redirect URI:
   `https://<convex-deployment>.convex.site/api/auth/callback/google`
 - Convex env vars:
+  `npx.cmd convex env set SITE_URL https://your-public-site.example`
+  `npx.cmd convex env set CONVEX_SITE_URL https://<convex-deployment>.convex.site`
   `npx.cmd convex env set AUTH_GOOGLE_ID <client-id>`
   `npx.cmd convex env set AUTH_GOOGLE_SECRET <client-secret>`
 

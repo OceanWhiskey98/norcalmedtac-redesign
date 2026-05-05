@@ -47,13 +47,24 @@ Required/recommended:
 | `NEXT_PUBLIC_SANITY_API_VERSION` | Recommended | Public | Pin stable API version |
 | `SANITY_REVALIDATE_SECRET` | Recommended | Secret | Sanity publish webhook signature verification |
 | `NEXT_PUBLIC_CONVEX_URL` | Yes | Public | Convex URL |
+| `SITE_URL` | Yes | Convex env | Public site URL for Convex Auth redirects |
+| `CONVEX_SITE_URL` | Yes | Convex env | Convex HTTP Actions URL for Convex Auth issuer/callbacks |
 | `CONVEX_DEPLOY_KEY` | Yes | Secret | Server-only writes |
 | `INQUIRY_IP_HASH_SALT` | Strongly recommended | Secret | Production IP hashing |
+| `ADMIN_EMAIL_ALLOWLIST` | Yes | Convex env | Staff emails allowed to access admin data |
+| `AUTH_GOOGLE_ID` | Yes | Convex env secret | Google OAuth client ID |
+| `AUTH_GOOGLE_SECRET` | Yes | Convex env secret | Google OAuth client secret |
 | `SANITY_API_WRITE_TOKEN` | Seed only | Secret | Not runtime-required |
 
 Checklist:
 
 - [ ] Production env vars set
+- [ ] Vercel Production `NEXT_PUBLIC_CONVEX_URL` is `https://wary-cat-223.convex.cloud`
+- [ ] Vercel Production `CONVEX_DEPLOY_KEY` targets Convex production deployment `wary-cat-223`
+- [ ] Vercel Production build command is `npx convex deploy --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL --cmd "npm run build"`
+- [ ] Convex Production `SITE_URL` is `https://w9rsq.dev`
+- [ ] Convex Production `CONVEX_SITE_URL` is `https://wary-cat-223.convex.site`
+- [ ] Google OAuth redirect URI is `https://wary-cat-223.convex.site/api/auth/callback/google`
 - [ ] Preview env vars set
 - [ ] Development env vars set if needed
 - [ ] No service role key in `NEXT_PUBLIC_*`

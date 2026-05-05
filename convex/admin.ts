@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
+import { getAllowedAdminEmails } from "./adminAllowlist";
 
 const registrationStatusValidator = v.union(
   v.literal("pending"),
@@ -17,15 +18,6 @@ const inquiryStatusValidator = v.union(
   v.literal("responded"),
   v.literal("closed"),
 );
-
-function getAllowedAdminEmails(): Set<string> {
-  return new Set(
-    (process.env.ADMIN_EMAIL_ALLOWLIST ?? "")
-      .split(",")
-      .map((email) => email.trim().toLowerCase())
-      .filter(Boolean),
-  );
-}
 
 async function getAdminEmail(ctx: QueryCtx | MutationCtx): Promise<string> {
   const identity = await ctx.auth.getUserIdentity();

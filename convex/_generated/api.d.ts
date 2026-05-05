@@ -9,6 +9,7 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as adminAllowlist from "../adminAllowlist.js";
 import type * as auth from "../auth.js";
 import type * as http from "../http.js";
 import type * as submissions from "../submissions.js";
@@ -21,6 +22,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  adminAllowlist: typeof adminAllowlist;
   auth: typeof auth;
   http: typeof http;
   submissions: typeof submissions;

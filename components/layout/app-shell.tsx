@@ -11,8 +11,9 @@ type AppShellProps = {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const isStudioRoute = pathname.startsWith("/studio");
+  const isAdminRoute = pathname.startsWith("/admin");
 
-  if (isStudioRoute) {
+  if (isStudioRoute || isAdminRoute) {
     return <main className="min-h-full">{children}</main>;
   }
 

@@ -6,6 +6,7 @@ type ButtonSize = "sm" | "md" | "lg";
 type ButtonProps = {
   children: React.ReactNode;
   href?: string;
+  onClick?: () => void;
   type?: "button" | "submit" | "reset";
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -33,6 +34,7 @@ const sizes: Record<ButtonSize, string> = {
 export function Button({
   children,
   href,
+  onClick,
   type = "button",
   variant = "primary",
   size = "md",
@@ -58,7 +60,7 @@ export function Button({
   }
 
   return (
-    <button className={classes} disabled={disabled} type={type}>
+    <button className={classes} disabled={disabled} type={type} onClick={onClick}>
       {children}
     </button>
   );

@@ -36,7 +36,7 @@ export function ClassCard({ trainingClass }: ClassCardProps) {
 
   return (
     <Card className="group flex h-full flex-col overflow-hidden bg-[#fbfaf7]">
-      <div className="relative aspect-[16/9] overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden md:aspect-[16/9]">
         <Image
           fill
           alt={classImageAlt}
@@ -46,7 +46,7 @@ export function ClassCard({ trainingClass }: ClassCardProps) {
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
       </div>
-      <div className="flex flex-1 flex-col space-y-3 p-5 md:p-6">
+      <div className="flex flex-1 flex-col space-y-4 p-5 md:p-6">
         <div className="flex flex-wrap gap-2">
           <Badge tone={category?.accent === "red" ? "red" : "olive"}>
             {category?.name ?? "Training"}
@@ -59,7 +59,7 @@ export function ClassCard({ trainingClass }: ClassCardProps) {
           <h3 className="text-xl font-semibold leading-tight text-charcoal md:text-2xl">
             {trainingClass.title}
           </h3>
-          <p className="mt-3 text-sm leading-relaxed text-charcoal/62">
+          <p className="mt-3.5 text-sm leading-relaxed text-charcoal/62">
             {trainingClass.summary}
           </p>
         </div>

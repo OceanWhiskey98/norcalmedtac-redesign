@@ -3,6 +3,7 @@ import {
   homepageContent as fallbackHomepageContent,
   type HomepageContent,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type SanityHomepageContentDocument = Partial<HomepageContent>;
@@ -89,7 +90,7 @@ export async function getHomepageContent(): Promise<HomepageContent> {
       await sanityClient.fetch<SanityHomepageContentDocument | null>(
         homepageContentQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return normalizeHomepageContent(document);

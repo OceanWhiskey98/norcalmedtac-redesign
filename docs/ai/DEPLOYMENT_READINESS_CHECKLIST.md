@@ -7,7 +7,7 @@ Related planning docs:
 - `docs/ai/ROADMAP.md` (Phase 2: Deployment Stabilization)
 - `docs/ai/PROJECT_CONTEXT.md`
 - `docs/ai/KNOWN_RISKS.md`
-- `docs/operations/SUPABASE_WORKFLOW.md`
+- `docs/operations/CONVEX_WORKFLOW.md`
 
 ## Verification Results (2026-05-03)
 
@@ -45,8 +45,9 @@ Required/recommended:
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Yes | Public | Sanity project |
 | `NEXT_PUBLIC_SANITY_DATASET` | Yes | Public | Sanity dataset |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | Recommended | Public | Pin stable API version |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Public | Supabase URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Secret | Server-only writes |
+| `SANITY_REVALIDATE_SECRET` | Recommended | Secret | Sanity publish webhook signature verification |
+| `NEXT_PUBLIC_CONVEX_URL` | Yes | Public | Convex URL |
+| `CONVEX_DEPLOY_KEY` | Yes | Secret | Server-only writes |
 | `INQUIRY_IP_HASH_SALT` | Strongly recommended | Secret | Production IP hashing |
 | `SANITY_API_WRITE_TOKEN` | Seed only | Secret | Not runtime-required |
 
@@ -61,7 +62,7 @@ Checklist:
 
 ---
 
-## 3. Supabase Readiness
+## 3. Convex Readiness
 
 Required tables:
 
@@ -102,6 +103,9 @@ Known risk:
 - [ ] `/studio` loads
 - [ ] `/studio` does not render public header/footer
 - [ ] Sanity project/dataset env vars correct
+- [ ] `SANITY_REVALIDATE_SECRET` is configured in Vercel
+- [ ] Sanity publish webhook posts to `/api/sanity/revalidate`
+- [ ] Sanity webhook secret matches `SANITY_REVALIDATE_SECRET`
 - [ ] Hardcoded fallback defaults do not mask production misconfiguration
 - [ ] Scheduled classes exist or fallback behavior is confirmed
 - [ ] Instructors exist or fallback behavior is confirmed

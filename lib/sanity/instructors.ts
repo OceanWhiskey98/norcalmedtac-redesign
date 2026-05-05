@@ -1,5 +1,6 @@
 import { groq } from "next-sanity";
 import { instructors as fallbackInstructors, type Instructor } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type SanityInstructorDocument = {
@@ -61,7 +62,7 @@ export async function getInstructors(): Promise<Instructor[]> {
       await sanityClient.fetch<SanityInstructorDocument[]>(
         instructorsQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     const normalizedInstructors = documents

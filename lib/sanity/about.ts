@@ -6,6 +6,7 @@ import {
   type TextItem,
   type TitledSummary,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 import { getSiteSettings } from "@/lib/sanity/site-settings";
 
@@ -150,7 +151,7 @@ export async function getAboutPage(): Promise<AboutPageContent> {
       await sanityClient.fetch<SanityAboutPageDocument | null>(
         aboutPageQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return renderAboutPageTokens(

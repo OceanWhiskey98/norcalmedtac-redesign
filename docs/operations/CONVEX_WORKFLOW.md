@@ -1,8 +1,8 @@
-# Supabase Staff Operations Workflow
+# Convex Staff Operations Workflow
 
-Last updated: 2026-05-03
+Last updated: 2026-05-04
 
-This runbook covers daily staff operations using Supabase Table Editor for:
+This runbook covers daily staff operations using the Convex Dashboard for:
 
 - class registrations
 - waitlist requests
@@ -13,19 +13,19 @@ This is an interim workflow until a dedicated internal dashboard is explicitly s
 
 ## 1. Access Scope
 
-- Use Supabase project access with least privilege practical for staff roles.
-- Do not share service-role keys with staff users.
-- Use Supabase UI access for table viewing/filtering/export only unless update rights are intentionally granted.
+- Use Convex Dashboard access with least privilege practical for staff roles.
+- Do not share deploy keys broadly with staff users.
+- Use dashboard table viewing/filtering/export unless broader permissions are intentionally granted.
 
 ## 2. Tables to Monitor
 
-- `public.registrations`
-- `public.contact_inquiries`
-- `public.group_training_inquiries`
+- `registrations`
+- `contactInquiries`
+- `groupTrainingInquiries`
 
 ## 3. Registration Queue Triage
 
-Open `public.registrations` and sort by newest first.
+Open `registrations` and sort by newest first.
 
 Recommended filters:
 
@@ -49,23 +49,23 @@ Capacity note:
 
 ### Contact inquiries
 
-Open `public.contact_inquiries` and filter `status = new`.
+Open `contactInquiries` and filter `status = new`.
 
 Expected intake fields:
 
 - `source = website`
-- `ipHash` present
-- `userAgent` present (truncated)
+- `ipHash` present when available
+- `userAgent` present when available
 
 ### Group training inquiries
 
-Open `public.group_training_inquiries` and filter `status = new`.
+Open `groupTrainingInquiries` and filter `status = new`.
 
 Expected intake fields:
 
 - `source = website`
-- `ipHash` present
-- `userAgent` present (truncated)
+- `ipHash` present when available
+- `userAgent` present when available
 
 ## 5. Suggested Daily Cadence
 
@@ -82,8 +82,8 @@ Expected intake fields:
 
 ## 7. Exports
 
-- Use Supabase Table Editor export for ad hoc CSV snapshots when needed.
-- Name exports with date and table name (example: `registrations-2026-05-03.csv`).
+- Use Convex Dashboard export for ad hoc CSV snapshots when needed.
+- Name exports with date and table name (example: `registrations-2026-05-04.csv`).
 - Store exports only in approved business storage locations.
 
 ## 8. Security and Hygiene Checks

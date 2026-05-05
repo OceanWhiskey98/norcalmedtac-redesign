@@ -26,7 +26,7 @@ For Phase 3 closeout and Phase 4 operations prep, use:
 - `docs/ai/PROJECT_CONTEXT.md`
 - `docs/ai/ARCHITECTURE_DECISIONS.md`
 - `docs/ai/KNOWN_RISKS.md`
-- `docs/operations/SUPABASE_WORKFLOW.md`
+- `docs/operations/CONVEX_WORKFLOW.md`
 
 ## Environment
 
@@ -36,15 +36,22 @@ Create `.env.local` from `.env.example`:
 NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
 NEXT_PUBLIC_SANITY_DATASET=production
 NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
+SANITY_REVALIDATE_SECRET=your_sanity_webhook_secret
 
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+NEXT_PUBLIC_CONVEX_URL=your_convex_deployment_url
+CONVEX_DEPLOYMENT=your_convex_deployment_name
 INQUIRY_IP_HASH_SALT=replace_with_a_long_random_secret
+ADMIN_EMAIL_ALLOWLIST=admin@example.com,staff@example.com
+AUTH_GOOGLE_ID=your_google_client_id
+AUTH_GOOGLE_SECRET=your_google_client_secret
 ```
 
-Use the Supabase service role key only on the server. Do not expose it in
-client components or browser code. `INQUIRY_IP_HASH_SALT` is used to hash
+`INQUIRY_IP_HASH_SALT` is used to hash
 request IPs for inquiry rate limiting without storing raw IP addresses.
+`ADMIN_EMAIL_ALLOWLIST` controls which Google accounts can access
+the staff admin panel.
+`AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` must be configured on the Convex
+deployment, not exposed to client code.
 `SANITY_API_WRITE_TOKEN` is for seeding workflows only and is not required at
 runtime.
 
@@ -62,6 +69,20 @@ CMS-backed areas include:
 - Instructors
 - Merchandise products
 - Site settings
+
+Published content reads bypass Sanity's API CDN and use a 60-second Next.js
+revalidation window as a fallback. For faster production updates, configure a
+Sanity webhook that invalidates the shared site cache tag on publish.
+
+Sanity webhook setup:
+
+- URL: `https://<production-domain>/api/sanity/revalidate`
+- Method: `POST`
+- Secret: same value as `SANITY_REVALIDATE_SECRET` in Vercel
+- Projection/body: `{ "_id": _id, "_type": _type, "slug": slug.current }`
+- Trigger document changes for `homepageContent`, `siteSettings`,
+  `scheduledClass`, `classesPage`, `calendarPage`, `aboutPage`, `instructor`,
+  `contactPage`, `groupTrainingPage`, `registrationPage`, and `merchProduct`
 
 Run the dev server and open [http://localhost:3000/studio](http://localhost:3000/studio)
 to edit content. Classes are registrations, not products. Merchandise remains
@@ -82,27 +103,18 @@ Class instructors are modeled as references to `Instructor` documents. The
 frontend preserves fallback behavior and can normalize instructor links by
 Sanity document id or instructor slug.
 
-## Supabase
-
-Run the SQL files in the Supabase SQL editor:
-
-- `supabase/registrations.sql`
-- `supabase/contact_inquiries.sql`
-- `supabase/group_training_inquiries.sql`
-
-These files create or update the required tables, constraints, row-level
-security posture, and indexes.
+## Convex
 
 ### Registration Storage
 
 Class registration requests from `/register/[slug]` are stored in
-`public.registrations`.
+`registrations`.
 
 Registration and waitlist behavior:
 
 1. The form posts to `/api/registrations`.
 2. The route validates attendee fields and class slug.
-3. The route calls an atomic Supabase RPC to enforce class capacity for open/limited registrations.
+3. The route calls an atomic Convex mutation to enforce class capacity for open/limited registrations.
 4. For `open` and `limited` classes, the route saves the request with
    `registrationStatus: pending` and `paymentStatus: unpaid`.
 5. For `waitlist` classes, the route saves the request with
@@ -112,17 +124,16 @@ Registration and waitlist behavior:
 8. Full/closed classes do not allow normal registration.
 9. The page shows the registration confirmation state.
 
-No payment is collected. There is no Stripe integration, checkout, account
-system, email notification system, or admin dashboard yet.
+No payment is collected. There is no Stripe integration, class checkout, public
+student account system, email notification system, or password reset flow.
 
-Capacity enforcement is transaction-safe via a Supabase/Postgres RPC using a
-transaction-scoped advisory lock by class slug.
+Capacity enforcement is transaction-safe via a Convex mutation transaction.
 
 ### Inquiry Backend
 
-Contact inquiries from `/contact` are stored in `public.contact_inquiries`.
+Contact inquiries from `/contact` are stored in `contactInquiries`.
 Group training inquiries from `/group-training` are stored in
-`public.group_training_inquiries`.
+`groupTrainingInquiries`.
 
 Inquiry routes validate submitted fields, apply a simple honeypot/timing spam
 signal, hash the request IP for rate limiting, truncate the user agent before
@@ -130,3 +141,32 @@ storage, and save the inquiry with `status: new` and `source: website`.
 
 The inquiry backend does not send email notifications and does not include
 CAPTCHA or Turnstile.
+
+### Admin Panel
+
+The staff admin panel is available at `/admin` and uses Convex Auth with Google
+OAuth. `/admin/sign-in` redirects staff through Google. Access is restricted by
+`ADMIN_EMAIL_ALLOWLIST`; non-allowlisted Google accounts cannot read or update
+protected admin data.
+
+Google OAuth setup:
+
+- Authorized JavaScript origin for local dev: `http://localhost:3000`
+- Authorized redirect URI:
+  `https://<convex-deployment>.convex.site/api/auth/callback/google`
+- Convex env vars:
+  `npx.cmd convex env set AUTH_GOOGLE_ID <client-id>`
+  `npx.cmd convex env set AUTH_GOOGLE_SECRET <client-secret>`
+
+The panel currently supports:
+
+- Dashboard counts and recent registrations/inquiries
+- Registration and waitlist triage
+- Contact inquiry triage
+- Group training inquiry triage
+- Status updates only; no destructive deletes, CSV export, email automation, or
+  payment handling
+
+When changing a registration to `confirmed`, the admin route verifies scheduled
+class capacity from Sanity/fallback data before calling the protected Convex
+mutation.

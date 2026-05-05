@@ -42,10 +42,10 @@ Consequences:
 
 ---
 
-## ADR-003: Supabase Server-Side Writes Only
+## ADR-003: Convex Server-Side Writes Only
 
 Decision:
-Use Supabase for operational submissions through server-side API routes.
+Use Convex for operational submissions through server-side API routes.
 
 Reason:
 - Protects service role key.
@@ -53,12 +53,12 @@ Reason:
 - Keeps validation centralized.
 
 Context:
-The original project brief described front-end placeholder interactions only. The repo has evolved to include Supabase-backed operational submissions.
+The original project brief described front-end placeholder interactions only. The repo has evolved to include Convex-backed operational submissions.
 
 Consequences:
-- No direct client writes to Supabase.
-- `SUPABASE_SERVICE_ROLE_KEY` must stay server-only.
-- Form components submit to API routes, not Supabase directly.
+- No direct client writes to Convex.
+- `CONVEX_DEPLOY_KEY` must stay server-only.
+- Form components submit to API routes, not Convex directly.
 
 ---
 
@@ -70,28 +70,33 @@ Waitlist requests are stored in `public.registrations` using `registrationStatus
 Reason:
 - Keeps class interest and registration requests unified.
 - Avoids premature schema complexity.
-- Allows simple filtering in Supabase.
+- Allows simple filtering in Convex.
 
 Consequences:
-- Supabase status constraint must include `waitlist_requested`.
+- Convex status constraint must include `waitlist_requested`.
 - Waitlist requests should bypass remaining-seat checks.
 - README/docs must explain pending vs waitlist_requested behavior.
 
 ---
 
-## ADR-005: No App User Authentication Yet
+## ADR-005: Convex Auth for Staff Admin Access
 
 Decision:
-Do not add app-level user accounts/auth in the current phase.
+Use Convex Auth with Google OAuth for the staff-only admin panel at `/admin`.
+Access is restricted by `ADMIN_EMAIL_ALLOWLIST`.
 
 Reason:
-- Not needed for public browsing, registration requests, or inquiries.
-- Avoids unnecessary complexity.
-- Admin workflows are not yet implemented.
+- Staff need a website-native way to view and triage registrations, waitlists,
+  contact inquiries, and group training inquiries.
+- Convex Auth keeps admin identity close to the operational Convex data.
+- Google handles password recovery and account security for staff users.
+- Email allowlisting is sufficient for the current small privileged-user group.
 
 Consequences:
-- No protected user dashboard.
-- No account-specific registration tracking.
+- App auth exists only for privileged staff admin access.
+- No public student accounts or account-specific registration tracking.
+- Google OAuth credentials must be configured separately for development and
+  production Convex deployments.
 - Sanity Studio relies on Sanity auth.
 
 ---
@@ -113,7 +118,7 @@ Consequences:
 
 ---
 
-## ADR-007: Inquiry Forms Use Server Routes and Supabase Tables
+## ADR-007: Inquiry Forms Use Server Routes and Convex Tables
 
 Decision:
 Contact and group training forms submit to dedicated API routes and tables.
@@ -184,7 +189,7 @@ Continue using `project-brief.md` as the product and UX source of truth, but do 
 
 Reason:
 - The brief captured the initial redesign target.
-- The implementation has progressed to a pre-deployment beta with Sanity and Supabase.
+- The implementation has progressed to a pre-deployment beta with Sanity and Convex.
 - Product language and IA remain valid; prototype-only constraints have been superseded by current project state.
 
 Consequences:
@@ -210,14 +215,14 @@ Consequences:
 
 ---
 
-## ADR-012: Atomic Registration Capacity via Supabase RPC
+## ADR-012: Atomic Registration Capacity via Convex RPC
 
 Decision:
-Use `public.create_registration_request_atomic` in Supabase/Postgres for open/limited registration inserts, with `pg_advisory_xact_lock` keyed by `classSlug`.
+Use `public.create_registration_request_atomic` in Convex/Postgres for open/limited registration inserts, with `pg_advisory_xact_lock` keyed by `classSlug`.
 
 Reason:
 - Eliminates oversubscription risk from app-side check-then-insert race conditions.
-- Fits current server-side Supabase architecture with minimal public UX change.
+- Fits current server-side Convex architecture with minimal public UX change.
 - Preserves waitlist behavior in the existing registrations table contract.
 
 Consequences:
@@ -246,16 +251,42 @@ Consequences:
 
 ---
 
-## ADR-014: Supabase Table Editor as Interim Staff Operations Surface
+## ADR-014: Convex Table Editor as Interim Staff Operations Surface
 
 Decision:
-Use Supabase Table Editor as the interim staff operations workflow for registrations, waitlists, and inquiries, documented in `docs/operations/SUPABASE_WORKFLOW.md`.
+Use `/admin` as the primary staff operations workflow for registrations,
+waitlists, and inquiries. Convex Table Editor remains a fallback/debugging
+surface for privileged maintainers.
 
 Reason:
-- No admin dashboard is in scope for current milestones.
-- Staff still need a consistent daily process for triage and follow-up.
-- Keeps Phase 4 prep lightweight and documentation-first.
+- Staff need a focused operational UI without requiring direct database table
+  editing.
+- The admin panel can enforce authorization, bounded views, and workflow-only
+  updates.
+- Convex Table Editor remains useful for debugging but is not the intended
+  daily workflow.
 
 Consequences:
-- Operations remain manual and checklist-driven for now.
+- Operations remain manual, but status triage happens on the website.
 - Notification automation and dashboard work remain separate future milestones.
+
+---
+
+## ADR-015: Admin Panel V1 Scope
+
+Decision:
+Admin Panel v1 supports read access and workflow status updates only.
+
+Reason:
+- Reduces risk while replacing the Convex Table Editor as the daily staff
+  surface.
+- Keeps registrations separate from ecommerce and avoids payment scope.
+- Avoids destructive operations before audit/export/internal-note needs are
+  clearly defined.
+
+Consequences:
+- No deletes, CSV export, full record editing, internal notes, email
+  notifications, payments, CAPTCHA, or analytics are included.
+- Registration confirmation checks class capacity before updating to
+  `confirmed`.
+- Inquiry statuses are `new`, `in_review`, `responded`, and `closed`.

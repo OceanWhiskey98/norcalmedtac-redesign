@@ -4,6 +4,7 @@ import {
   type ClassesPageContent,
   type LinkSummary,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type SanityLinkSummary = Partial<LinkSummary>;
@@ -98,7 +99,7 @@ export async function getClassesPage(): Promise<ClassesPageContent> {
       await sanityClient.fetch<SanityClassesPageDocument | null>(
         classesPageQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return normalizeClassesPageContent(document);

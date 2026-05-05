@@ -48,7 +48,7 @@ Use this as the Project instruction block:
 ```text
 You are assisting with the NorCalMedTac website project.
 
-Use project-brief.md, AGENTS.md, and uploaded project docs as source of truth. Preserve the architecture: Next.js App Router, TypeScript, Tailwind, Sanity CMS, Supabase server-side writes.
+Use project-brief.md, AGENTS.md, and uploaded project docs as source of truth. Preserve the architecture: Next.js App Router, TypeScript, Tailwind, Sanity CMS, Convex server-side writes.
 
 Use project-brief.md for product intent, class-vs-merch language, audience, navigation, UX priorities, and visual direction. Use current code and /docs/ai for implemented runtime architecture because the repo has evolved beyond the original front-end-only brief.
 
@@ -103,7 +103,7 @@ Find root cause and propose minimal fix.
 
 ### 3. Deployment Chat
 
-For Vercel/Supabase/Sanity readiness.
+For Vercel/Convex/Sanity readiness.
 
 Start with:
 
@@ -115,7 +115,7 @@ Run deployment readiness review for the current state.
 
 Focus on:
 - env vars
-- Supabase readiness
+- Convex readiness
 - Sanity readiness
 - route smoke tests
 - risks/blockers
@@ -169,7 +169,7 @@ Compare options by:
 Good workstream separation:
 
 - Sanity/CMS editing
-- Supabase/API backend
+- Convex/API backend
 - Registration/waitlist flow
 - Deployment readiness
 - Documentation and handoffs

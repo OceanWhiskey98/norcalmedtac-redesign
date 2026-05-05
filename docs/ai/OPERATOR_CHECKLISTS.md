@@ -4,7 +4,7 @@ These are command-oriented checklists for common project operations.
 
 Related operations runbook:
 
-- `docs/operations/SUPABASE_WORKFLOW.md`
+- `docs/operations/CONVEX_WORKFLOW.md`
 
 ---
 
@@ -195,7 +195,7 @@ Check:
 - [ ] Group training form submits
 - [ ] Success message appears
 - [ ] Reference ID displayed
-- [ ] Row inserted in Supabase
+- [ ] Row inserted in Convex
 - [ ] `status = new`
 - [ ] `source = website`
 - [ ] `ipHash` stored

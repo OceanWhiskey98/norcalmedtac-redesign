@@ -9,14 +9,14 @@ Impact:
 Medium now, high if traffic increases or payments are introduced.
 
 Mitigation options:
-- Supabase RPC for atomic registration insert
+- Convex RPC for atomic registration insert
 - Postgres transaction with locking
 - Class capacity ledger/table
 - Reservation hold model
 - Queue/manual approval workflow
 
 Status:
-Mitigated by atomic Supabase RPC (`create_registration_request_atomic`) using transaction-scoped advisory locking by `classSlug`. Continue monitoring operationally.
+Mitigated by atomic Convex RPC (`create_registration_request_atomic`) using transaction-scoped advisory locking by `classSlug`. Continue monitoring operationally.
 
 ---
 
@@ -47,7 +47,7 @@ Docs, README, and handoffs may lag behind code. Older handoffs may describe outd
 Examples:
 - README saying all registrations store `pending`, while waitlist now stores `waitlist_requested`
 - Old handoffs saying contact/group forms are front-end-only after backend implementation
-- Original project brief saying backend/CMS are non-goals, while current repo has Sanity/Supabase implemented
+- Original project brief saying backend/CMS are non-goals, while current repo has Sanity/Convex implemented
 
 Mitigation:
 - Treat current code and repo docs as authoritative for runtime
@@ -147,13 +147,13 @@ Accept for current phase.
 ## 8. No Notification Workflow Yet
 
 Risk:
-Inquiries and registrations land in Supabase but do not notify staff by email/SMS.
+Inquiries and registrations land in Convex but do not notify staff by email/SMS.
 
 Impact:
-Operational risk if staff forget to check Supabase.
+Operational risk if staff forget to check Convex.
 
 Mitigation:
-- Short-term: document Supabase table viewing workflow
+- Short-term: document Convex table viewing workflow
 - Later: add email notifications or dashboard as separate milestone
 
 Status:
@@ -161,17 +161,20 @@ Known future milestone.
 
 ---
 
-## 9. No Admin Dashboard
+## 9. Admin Dashboard V1
 
 Risk:
-Business workflow currently depends on Supabase Table Editor for registrations/inquiries.
+The staff admin panel is now available, but v1 only supports viewing and status
+triage.
 
 Impact:
-Acceptable for beta, awkward for production operations.
+Medium if staff need exports, internal notes, or notification automation before
+those are scoped.
 
 Mitigation:
-- Define admin workflow later
-- Build dashboard only after deployment baseline is stable
+- Use `/admin` for daily registration/inquiry triage.
+- Keep Convex Table Editor as a privileged fallback/debug surface.
+- Scope CSV export, internal notes, and email notifications separately.
 
 Status:
-Deferred intentionally.
+Partially mitigated by `/admin`; expanded operations remain future milestones.

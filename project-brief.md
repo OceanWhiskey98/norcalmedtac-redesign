@@ -32,10 +32,10 @@ The implementation has since evolved beyond the original prototype phase. The cu
 - TypeScript
 - Tailwind CSS
 - Sanity CMS
-- Supabase-backed registrations
-- Supabase-backed waitlist requests
-- Supabase-backed contact inquiries
-- Supabase-backed group training inquiries
+- Convex-backed registrations
+- Convex-backed waitlist requests
+- Convex-backed contact inquiries
+- Convex-backed group training inquiries
 - Local fallback data when CMS content is unavailable
 - Deployment readiness documentation
 
@@ -50,7 +50,7 @@ For current runtime architecture, known risks, deployment status, AI operating c
 
 If this brief appears to conflict with current implementation docs, use this brief for product/design/language decisions and use current code plus `docs/ai` for runtime architecture.
 
-Do not remove implemented Sanity or Supabase functionality simply because the original brief described a front-end-only prototype phase.
+Do not remove implemented Sanity or Convex functionality simply because the original brief described a front-end-only prototype phase.
 
 ---
 
@@ -176,8 +176,8 @@ The product should preserve the current implementation direction:
 - TypeScript
 - Tailwind CSS
 - Sanity CMS for editable site content
-- Supabase Postgres for operational submissions
-- Server-side Supabase writes only
+- Convex for operational submissions
+- Server-side Convex writes only
 - Local fallback data for CMS resilience
 - No app user authentication yet
 - No Stripe or payment collection yet
@@ -185,7 +185,7 @@ The product should preserve the current implementation direction:
 - No CAPTCHA/Turnstile yet
 - No admin dashboard yet
 
-Sanity CMS is used for non-technical content editing. Supabase is used for operational submissions such as registrations, waitlists, contact inquiries, and group training inquiries.
+Sanity CMS is used for non-technical content editing. Convex is used for operational submissions such as registrations, waitlists, contact inquiries, and group training inquiries.
 
 Fallback content remains mandatory. The public site must continue to render usable content if Sanity is empty, partially populated, or temporarily unavailable.
 
@@ -782,7 +782,7 @@ Lead capture fields:
 Current runtime behavior:
 
 - Group training inquiries are submitted through the site.
-- Submissions are stored in Supabase.
+- Submissions are stored in Convex.
 - The form may include basic spam controls.
 - No email notification automation is currently assumed.
 - No CRM integration is currently assumed.
@@ -826,7 +826,7 @@ Contact form may collect:
 Current runtime behavior:
 
 - Contact inquiries are submitted through the site.
-- Submissions are stored in Supabase.
+- Submissions are stored in Convex.
 - The form may include basic spam controls.
 - No email notification automation is currently assumed.
 - No CRM integration is currently assumed.
@@ -1108,13 +1108,13 @@ The following original prototype constraints have been superseded by current imp
 - No operational form storage
 - No real seat/status persistence
 
-Current implementation includes Sanity CMS and Supabase-backed operational submissions. Do not remove these systems unless explicitly requested.
+Current implementation includes Sanity CMS and Convex-backed operational submissions. Do not remove these systems unless explicitly requested.
 
 Still-current implementation guardrails:
 
 - Do not expose secrets.
 - Do not commit `.env.local`.
-- Do not place Supabase service role keys in client code.
+- Do not place Convex deploy/admin keys in client code.
 - Do not remove fallback data.
 - Do not casually bump Sanity package versions.
 - Do not run `npm audit fix --force`.
@@ -1138,7 +1138,7 @@ Inquiry behavior:
 
 - Contact inquiries are submitted through the website.
 - Group training inquiries are submitted through the website.
-- Inquiry submissions are stored in Supabase.
+- Inquiry submissions are stored in Convex.
 - Inquiry workflows currently do not assume email notification automation.
 
 CMS behavior:
@@ -1149,7 +1149,7 @@ CMS behavior:
 
 Known limitations:
 
-- Registration seat enforcement still needs transaction-safe hardening before high-volume use.
+- Registration seat enforcement uses transactional Convex mutation checks.
 - `/studio` production access policy should be decided before launch.
 - Staff currently need an operational workflow for checking registrations, waitlists, and inquiries.
 - Documentation must stay synced with runtime behavior.

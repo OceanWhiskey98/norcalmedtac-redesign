@@ -14,10 +14,10 @@ The project has evolved beyond the original static prototype. The current implem
 - TypeScript
 - Tailwind CSS
 - Sanity CMS
-- Supabase-backed registrations
-- Supabase-backed waitlist requests
-- Supabase-backed contact inquiries
-- Supabase-backed group training inquiries
+- Convex-backed registrations
+- Convex-backed waitlist requests
+- Convex-backed contact inquiries
+- Convex-backed group training inquiries
 - Local fallback data for CMS resilience
 
 ## Source of truth
@@ -54,7 +54,7 @@ Older handoffs are historical reference only.
 
 If `project-brief.md` conflicts with current implementation docs, use the brief for product/design/language decisions and use current code plus `docs/ai` for runtime architecture.
 
-Do not remove implemented Sanity or Supabase functionality just because the original brief once described a front-end-only prototype.
+Do not remove implemented Sanity or Convex functionality just because the original brief once described a front-end-only prototype.
 
 ## Commands
 
@@ -83,10 +83,10 @@ If running outside Windows PowerShell, equivalent `npm run ...` commands are acc
 ## Current implementation rules
 
 - Preserve Sanity CMS integration.
-- Preserve Supabase-backed operational submissions.
+- Preserve Convex-backed operational submissions.
 - Preserve local fallback data.
-- Keep Supabase service-role usage server-side only.
-- Public forms should submit through server-side API routes, not directly to Supabase from client components.
+- Keep Convex operations server-side only.
+- Public forms should submit through server-side API routes, not directly to Convex from client components.
 - Waitlist requests should store `registrationStatus = waitlist_requested`.
 - Open/limited class registrations should store `registrationStatus = pending`.
 - Contact and group training inquiries should remain separate from class registrations.
@@ -173,7 +173,7 @@ Before finishing any task:
 - Confirm `.env.local` was not committed.
 - Confirm class language vs merch language.
 - Confirm fallback behavior was not removed.
-- Confirm Sanity/Supabase runtime assumptions were not broken.
+- Confirm Sanity/Convex runtime assumptions were not broken.
 - Confirm links do not 404 when routes exist.
 - Run `npm.cmd run build` if code/config/package files changed.
 - Summarize changed files.
@@ -189,7 +189,7 @@ Focus areas:
 - README/docs accuracy
 - Deployment readiness
 - Environment variable checklist
-- Supabase verification checklist
+- Convex verification checklist
 - Sanity verification checklist
 - Route/form smoke testing
 - Studio access policy risk
@@ -198,3 +198,17 @@ Focus areas:
 Do not jump ahead to payments, auth, email, CAPTCHA, or admin dashboard work without explicit instruction.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- convex-ai-start -->
+
+This project uses [Convex](https://convex.dev) as its backend.
+
+When working on Convex code, **always read
+`convex/_generated/ai/guidelines.md` first** for important guidelines on
+how to correctly use Convex APIs and patterns. The file contains rules that
+override what you may have learned about Convex from training data.
+
+Convex agent skills for common tasks can be installed by running
+`npx convex ai-files install`.
+
+<!-- convex-ai-end -->

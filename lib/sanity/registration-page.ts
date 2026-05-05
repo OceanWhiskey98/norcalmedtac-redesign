@@ -3,6 +3,7 @@ import {
   registrationPageContent as fallbackRegistrationPageContent,
   type RegistrationPageContent,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type SanityRegistrationPageDocument = Partial<RegistrationPageContent>;
@@ -63,7 +64,7 @@ export async function getRegistrationPage(): Promise<RegistrationPageContent> {
       await sanityClient.fetch<SanityRegistrationPageDocument | null>(
         registrationPageQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return normalizeRegistrationPageContent(document);

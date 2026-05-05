@@ -1,14 +1,27 @@
 import { NextResponse } from "next/server";
+import { fetchMutation } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
 import {
   isClassClosedToRequests,
   isClassRegistrationOpen,
   isClassWaitlist,
 } from "@/lib/data";
 import { getClassBySlug } from "@/lib/sanity/classes";
-import {
-  type RegistrationInsert,
-} from "@/lib/supabase/server";
-import { createRegistrationRequestAtomic } from "@/lib/supabase/registrations";
+
+type RegistrationInsert = {
+  amountDue: number;
+  classSlug: string;
+  currency: "usd";
+  firstName: string;
+  lastName: string;
+  email: string;
+  paymentStatus: "unpaid";
+  phone: string;
+  registrationStatus: "pending" | "waitlist_requested";
+  seats: number;
+  notes: string | null;
+  source: "website";
+};
 
 export const dynamic = "force-dynamic";
 
@@ -160,19 +173,16 @@ export async function POST(request: Request) {
     source: "website",
   };
 
-  const atomicResult = await createRegistrationRequestAtomic({
-    ...registrationInsertBase,
-    classCapacity: trainingClass.capacity,
-    isWaitlistRequest,
-  });
+  const atomicResult = await fetchMutation(
+    api.submissions.createRegistrationRequestAtomic,
+    {
+      ...registrationInsertBase,
+      classCapacity: trainingClass.capacity,
+      isWaitlistRequest,
+    },
+  );
 
   if (!atomicResult.ok) {
-    if (atomicResult.errorCode === "supabase_not_configured") {
-      return NextResponse.json(
-        { message: "Registration storage is not configured." },
-        { status: 503 },
-      );
-    }
 
     if (atomicResult.errorCode === "insufficient_seats") {
       return NextResponse.json(
@@ -190,9 +200,8 @@ export async function POST(request: Request) {
       );
     }
 
-    console.error("Supabase atomic registration insert failed.", {
+    console.error("Convex atomic registration insert failed.", {
       errorCode: atomicResult.errorCode,
-      error: atomicResult.error,
       message: atomicResult.message,
     });
 

@@ -56,7 +56,7 @@ function loadFallbackData() {
       target: ts.ScriptTarget.ES2022,
     },
   });
-  const module = { exports: {} };
+  const cjsModule = { exports: {} };
   const compiled = new Function(
     "exports",
     "require",
@@ -66,11 +66,11 @@ function loadFallbackData() {
     transpiled.outputText,
   );
 
-  compiled(module.exports, require, module, dataPath, path.dirname(dataPath));
+  compiled(cjsModule.exports, require, cjsModule, dataPath, path.dirname(dataPath));
 
   return {
-    classes: module.exports.classes,
-    instructors: module.exports.instructors,
+    classes: cjsModule.exports.classes,
+    instructors: cjsModule.exports.instructors,
   };
 }
 

@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -k -n next,convex -c blue,green \"npm.cmd run dev:next\" \"npm.cmd run dev:convex\"",
+    "dev:next": "next dev",
+    "dev:convex": "convex dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -11,8 +13,10 @@
     "sanity:seed:fallback:dry": "node scripts/seed-sanity-fallback.mjs --dry-run"
   },
   "dependencies": {
+    "@auth/core": "^0.37.0",
+    "@convex-dev/auth": "^0.0.92",
     "@sanity/client": "^7.22.0",
-    "@supabase/supabase-js": "^2.105.1",
+    "convex": "^1.37.0",
     "next": "16.2.4",
     "next-sanity": "^12.3.2",
     "react": "19.2.4",
@@ -25,6 +29,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^9.2.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",

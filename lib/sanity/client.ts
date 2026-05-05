@@ -12,7 +12,7 @@ export const sanityClient = hasSanityConfig
       projectId: sanityProjectId,
       dataset: sanityDataset,
       apiVersion: sanityApiVersion,
-      useCdn: true,
+      useCdn: false,
       perspective: "published",
     })
   : null;

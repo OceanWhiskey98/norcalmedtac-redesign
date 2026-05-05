@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { fetchQuery } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
 import { ClassRegistrationForm } from "@/components/forms/class-registration-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +17,6 @@ import {
 } from "@/lib/data";
 import { getClassBySlug, getClassStaticParams } from "@/lib/sanity/classes";
 import { getRegistrationPage } from "@/lib/sanity/registration-page";
-import { getRemainingSeatsForClass } from "@/lib/supabase/registrations";
 
 export const dynamic = "force-dynamic";
 
@@ -55,15 +56,11 @@ export default async function RegisterPage({ params }: RegisterPageProps) {
   const isWaitlist = isClassWaitlist(trainingClass.status);
   const isUnavailable = isClassClosedToRequests(trainingClass.status);
   const remainingSeatCount = showLiveSeatCount
-    ? await getRemainingSeatsForClass(trainingClass.slug, trainingClass.capacity)
-    : { remainingSeats: null, error: null };
-
-  if (remainingSeatCount.error) {
-    console.error(
-      "Supabase registration seat lookup failed.",
-      remainingSeatCount.error,
-    );
-  }
+    ? await fetchQuery(api.submissions.getRemainingSeatsForClass, {
+        classSlug: trainingClass.slug,
+        classCapacity: trainingClass.capacity,
+      })
+    : { remainingSeats: null };
 
   const remainingSeats = remainingSeatCount.remainingSeats;
   const heroLabel = isWaitlist ? "Waitlist" : content.heroLabel;

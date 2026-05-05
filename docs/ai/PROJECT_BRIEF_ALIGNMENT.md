@@ -5,7 +5,7 @@ Use this file when reviewing changes against `project-brief.md`.
 This file does not replace `project-brief.md`. The brief remains the source of truth for product intent, UX priorities, language, content model, and visual style.
 
 Important:
-The original project brief says the build is front-end/mock-only. The current repo has evolved beyond that into Sanity CMS and Supabase-backed submissions. Do not remove current backend/CMS behavior solely because the original brief described an earlier prototype phase.
+The original project brief says the build is front-end/mock-only. The current repo has evolved beyond that into Sanity CMS and Convex-backed submissions. Do not remove current backend/CMS behavior solely because the original brief described an earlier prototype phase.
 
 ---
 
@@ -225,7 +225,7 @@ Lead fields from brief:
 - Message
 
 Current implementation note:
-The brief said front-end only, but the repo now stores group inquiries in Supabase. Copy should reflect current behavior without overpromising email/CRM automation.
+The brief said front-end only, but the repo now stores group inquiries in Convex. Copy should reflect current behavior without overpromising email/CRM automation.
 
 ---
 

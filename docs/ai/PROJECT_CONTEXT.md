@@ -34,7 +34,7 @@ When working in the repo, use this priority order:
 
 Important nuance:
 
-The original project brief describes a front-end prototype with static/mock data only. The repo has since evolved beyond that prototype stage. Sanity CMS and Supabase-backed submissions now exist. Keep the brief as the source of truth for product language, UX, content model, and design direction, but follow current code/docs for implemented backend/CMS reality.
+The original project brief describes a front-end prototype with static/mock data only. The repo has since evolved beyond that prototype stage. Sanity CMS and Convex-backed submissions now exist. Keep the brief as the source of truth for product language, UX, content model, and design direction, but follow current code/docs for implemented backend/CMS reality.
 
 ---
 
@@ -89,11 +89,12 @@ Merchandise may use ecommerce language, but merch must stay separate from class 
 - TypeScript
 - Tailwind CSS
 - Sanity CMS with embedded Studio at `/studio`
-- Supabase Postgres for operational submissions
-- Server-side Supabase service-role usage
+- Convex for operational submissions
+- Convex Auth with Google OAuth for staff-only admin access
+- Server-side Convex mutations/queries via Next.js route handlers
 - npm on Windows PowerShell, usually via `npm.cmd`
 
-No app user auth, no Stripe, no payment collection, no email notifications, no CAPTCHA/Turnstile, and no admin dashboard are implemented yet.
+No Stripe, no payment collection, no public student accounts, no email notifications, and no CAPTCHA/Turnstile are implemented yet.
 
 ---
 
@@ -110,6 +111,11 @@ No app user auth, no Stripe, no payment collection, no email notifications, no C
  /merch
  /register/[slug]
  /studio
+ /admin
+ /admin/sign-in
+ /admin/registrations
+ /admin/inquiries/contact
+ /admin/inquiries/group-training
 ```
 
 API routes:
@@ -255,17 +261,20 @@ CMS content areas include:
 
 ## Operational Data Model
 
-Supabase stores operational submissions.
+Convex stores operational submissions.
 
 Tables:
 
 ```text
-public.registrations
-public.contact_inquiries
-public.group_training_inquiries
+registrations
+contactInquiries
+groupTrainingInquiries
 ```
 
-Supabase is not used directly from client components. Public forms post to server-side API routes.
+Convex is not used directly from client components. Public forms post to server-side API routes.
+
+Staff admin routes use Convex Auth Google OAuth and protected Convex
+queries/mutations. Access is restricted by `ADMIN_EMAIL_ALLOWLIST`.
 
 ---
 
@@ -323,9 +332,7 @@ closed:
 
 ### Registration Concurrency
 
-The current seat check is not fully transaction-safe. Near-simultaneous submissions could pass availability checks before inserts become visible.
-
-Before high-volume launch or payment integration, harden registration with a transactional seat-reservation strategy, Supabase RPC, locking, or equivalent atomic approach.
+Registration writes use a transactional Convex mutation for capacity checks and inserts.
 
 ### Studio Access
 
@@ -353,18 +360,19 @@ Implemented:
 
 - CMS expansion and Studio polish
 - Fallback-to-Sanity content flow
-- Registration backend with Supabase persistence
+- Registration backend with Convex persistence
 - Inquiry backends for contact and group training
 - Class status normalization
 - Waitlist storage as distinct registration status
+- Staff admin panel with Convex Auth Google OAuth
+- Admin registration/inquiry viewing and status triage
 - Sanity seed workflow restored/documented
-- Supabase constraints/indexes/RLS posture established
+- Convex schema/indexes and operations workflow established
 
 Not implemented:
 
 - Payments
-- Auth
 - Email notifications
 - CAPTCHA/Turnstile
-- Admin dashboard
-- Transaction-safe seat reservation
+- Public student accounts
+- App-managed password reset for staff auth

@@ -1,4 +1,5 @@
 import { groq } from "next-sanity";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 import {
   classes as fallbackClasses,
@@ -202,7 +203,7 @@ async function fetchSanityClasses(): Promise<NormalizedTrainingClass[] | null> {
     const documents = await sanityClient.fetch<SanityScheduledClassDocument[]>(
       allClassesQuery,
       {},
-      { next: { revalidate: 60 } },
+      sanityFetchOptions(),
     );
 
     if (!documents.length) {
@@ -231,7 +232,7 @@ async function fetchSanityClassBySlug(
       await sanityClient.fetch<SanityScheduledClassDocument | null>(
         classBySlugQuery,
         { slug },
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return document

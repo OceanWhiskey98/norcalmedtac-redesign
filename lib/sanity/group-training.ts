@@ -4,6 +4,7 @@ import {
   type GroupTrainingPageContent,
   type TitledSummary,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type SanityTitledSummary = Partial<TitledSummary>;
@@ -135,7 +136,7 @@ export async function getGroupTrainingPage(): Promise<GroupTrainingPageContent> 
       await sanityClient.fetch<SanityGroupTrainingPageDocument | null>(
         groupTrainingPageQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return normalizeGroupTrainingPageContent(document);

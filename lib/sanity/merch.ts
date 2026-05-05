@@ -3,6 +3,7 @@ import {
   merchandise as fallbackMerchandise,
   type Merchandise,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type MerchCategory = Merchandise["category"];
@@ -165,7 +166,7 @@ export async function getMerchProducts(): Promise<Merchandise[]> {
     const documents = await sanityClient.fetch<SanityMerchProductDocument[]>(
       merchProductsQuery,
       {},
-      { next: { revalidate: 60 } },
+      sanityFetchOptions(),
     );
 
     const products = documents

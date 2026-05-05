@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
+import { fetchMutation, fetchQuery } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
 import {
   getIpHash,
   getUserAgent,
   hasSpamSignal,
   isNonEmptyString,
-  isRateLimited,
   isValidEmail,
   normalizeOptionalText,
 } from "@/lib/inquiries/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -108,15 +108,6 @@ function parseContactInquiryPayload(
 }
 
 export async function POST(request: Request) {
-  const supabase = getSupabaseAdminClient();
-
-  if (!supabase) {
-    return NextResponse.json(
-      { message: "Inquiry storage is not configured." },
-      { status: 500 },
-    );
-  }
-
   let body: ContactInquiryRequestBody;
 
   try {
@@ -147,8 +138,8 @@ export async function POST(request: Request) {
   const ipHash = getIpHash(request);
   const userAgent = getUserAgent(request);
 
-  const rateLimited = await isRateLimited(supabase, {
-    tableName: "contact_inquiries",
+  const rateLimited = await fetchQuery(api.submissions.isInquiryRateLimited, {
+    tableName: "contactInquiries",
     ipHash,
   });
 
@@ -159,21 +150,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data, error } = await supabase
-    .from("contact_inquiries")
-    .insert({
+  let inquiryId: string;
+  try {
+    inquiryId = await fetchMutation(api.submissions.createContactInquiry, {
       ...parsedPayload.inquiry,
-      status: "new",
-      source: "website",
       userAgent,
       ipHash,
-    })
-    .select("id")
-    .single();
-
-  if (error) {
-    console.error("Supabase contact inquiry insert failed.", error);
-
+    });
+  } catch (error) {
+    console.error("Convex contact inquiry insert failed.", error);
     return NextResponse.json(
       { message: "Inquiry could not be saved." },
       { status: 500 },
@@ -183,7 +168,7 @@ export async function POST(request: Request) {
   return NextResponse.json(
     {
       message: "Inquiry received.",
-      inquiryId: data.id,
+      inquiryId,
     },
     { status: 201 },
   );

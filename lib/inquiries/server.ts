@@ -1,16 +1,8 @@
 import { createHash } from "crypto";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const defaultIpHashSalt = "norcalmedtac-inquiry";
 const maxUserAgentLength = 512;
-
-type RateLimitOptions = {
-  ipHash: string | null;
-  maxSubmissions?: number;
-  tableName: "contact_inquiries" | "group_training_inquiries";
-  windowMinutes?: number;
-};
 
 export function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -97,30 +89,4 @@ export function hasSpamSignal(
   }
 
   return false;
-}
-
-export async function isRateLimited(
-  supabase: SupabaseClient,
-  options: RateLimitOptions,
-): Promise<boolean> {
-  if (!options.ipHash) {
-    return false;
-  }
-
-  const windowMinutes = options.windowMinutes ?? 10;
-  const maxSubmissions = options.maxSubmissions ?? 5;
-  const cutoff = new Date(Date.now() - windowMinutes * 60_000).toISOString();
-
-  const { count, error } = await supabase
-    .from(options.tableName)
-    .select("id", { count: "exact", head: true })
-    .eq("ipHash", options.ipHash)
-    .gte("createdAt", cutoff);
-
-  if (error) {
-    console.error("Inquiry rate-limit check failed.", error);
-    return false;
-  }
-
-  return (count ?? 0) >= maxSubmissions;
 }

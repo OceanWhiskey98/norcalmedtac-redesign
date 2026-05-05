@@ -3,6 +3,7 @@ import {
   calendarPageContent as fallbackCalendarPageContent,
   type CalendarPageContent,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type SanityCalendarPageDocument = Partial<CalendarPageContent>;
@@ -47,7 +48,7 @@ export async function getCalendarPage(): Promise<CalendarPageContent> {
       await sanityClient.fetch<SanityCalendarPageDocument | null>(
         calendarPageQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return normalizeCalendarPageContent(document);

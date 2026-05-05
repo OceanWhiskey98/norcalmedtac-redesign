@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -12,6 +15,8 @@ const navItems = [
 ];
 
 export function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-charcoal text-white">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -19,16 +24,28 @@ export function Header() {
           <Link className="font-semibold tracking-[0.02em]" href="/">
             NorCal MedTac
           </Link>
-          <Button
-            className="lg:hidden"
-            href="/classes"
-            size="sm"
-            variant="primary"
-          >
-            View Upcoming Classes
-          </Button>
+          <div className="flex items-center gap-2 md:hidden">
+            <Button href="/classes" size="sm" variant="primary">
+              View Upcoming Classes
+            </Button>
+            <button
+              aria-controls="mobile-primary-nav"
+              aria-expanded={isMenuOpen}
+              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/20 text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              type="button"
+            >
+              <span className="sr-only">Menu</span>
+              <span className="flex flex-col gap-1.5">
+                <span className="block h-0.5 w-5 rounded bg-current" />
+                <span className="block h-0.5 w-5 rounded bg-current" />
+                <span className="block h-0.5 w-5 rounded bg-current" />
+              </span>
+            </button>
+          </div>
         </div>
-        <nav aria-label="Primary navigation">
+        <nav aria-label="Primary navigation" className="hidden md:block">
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/82">
             {navItems.map((item) => (
               <li key={item.href}>
@@ -39,9 +56,48 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <Button className="hidden lg:inline-flex" href="/classes" variant="primary">
-          View Upcoming Classes
-        </Button>
+        <div className="hidden items-center gap-2 md:flex">
+          <Button
+            className="border-white/20 text-white hover:bg-white/10"
+            href="/admin/sign-in"
+            variant="ghost"
+          >
+            Staff Login
+          </Button>
+          <Button href="/classes" variant="primary">
+            View Upcoming Classes
+          </Button>
+        </div>
+        {isMenuOpen ? (
+          <nav
+            aria-label="Mobile primary navigation"
+            className="md:hidden"
+            id="mobile-primary-nav"
+          >
+            <ul className="space-y-2 border-t border-white/10 pt-2">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    className="block rounded-md px-3 py-3 text-base text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                    href={item.href}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  className="block rounded-md px-3 py-3 text-base font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                  href="/admin/sign-in"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Staff Login
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        ) : null}
       </div>
     </header>
   );

@@ -52,7 +52,7 @@ Priority order:
 
 Important nuance:
 
-The original project brief described the project as a front-end/mock prototype. The repo has since evolved into a pre-deployment beta with Sanity CMS and Supabase-backed submissions. Keep using the brief for product/design/language truth, but do not remove implemented Sanity/Supabase functionality unless explicitly requested.
+The original project brief described the project as a front-end/mock prototype. The repo has since evolved into a pre-deployment beta with Sanity CMS and Convex-backed submissions. Keep using the brief for product/design/language truth, but do not remove implemented Sanity/Convex functionality unless explicitly requested.
 
 ---
 
@@ -82,8 +82,8 @@ Merchandise remains separate and may use ecommerce language.
 - Next.js App Router, TypeScript, Tailwind
 - Sanity CMS for editable content
 - Local fallback data remains mandatory
-- Supabase stores operational submissions
-- Supabase service role is server-only
+- Convex stores operational submissions
+- Convex service role is server-only
 - Public forms submit to API routes
 - Small, scoped changes over broad refactors
 - No secrets in repo, logs, screenshots, or chat
@@ -120,10 +120,11 @@ Use these status markers throughout the roadmap:
 - Scheduled classes editable in Sanity
 - Instructors editable in Sanity
 - Merch products editable in Sanity
-- Supabase registration backend
+- Convex registration backend
 - Waitlist request storage
 - Contact inquiry backend
 - Group training inquiry backend
+- Staff admin panel with Convex Auth Google OAuth
 - Class status normalization
 - Sanity fallback seeding workflow
 - Deployment readiness docs/checklists
@@ -131,10 +132,9 @@ Use these status markers throughout the roadmap:
 ### Not implemented yet
 
 - Stripe/payments
-- User authentication
+- Public user authentication
 - Email notifications
 - CAPTCHA/Turnstile
-- Admin dashboard
 - Real merch checkout
 - Full analytics/SEO strategy
 - Blog/resource migration
@@ -142,7 +142,7 @@ Use these status markers throughout the roadmap:
 ### Known important risks
 
 - `/studio` production access policy should be revisited later if business/security needs change.
-- Inquiry and registration records currently require staff to check Supabase manually.
+- Inquiry and registration records currently require staff to check Convex manually.
 - Documentation can drift from runtime behavior if not updated after feature work.
 - Any exposed Sanity write token should be revoked.
 
@@ -153,8 +153,8 @@ Use these status markers throughout the roadmap:
 | Phase | Name | Status | Goal |
 |---|---|---|---|
 | Phase 0 | Foundation / Prototype | Done | Build core public site and front-end structure |
-| Phase 1 | CMS + Operational Backends | Done | Add Sanity CMS and Supabase-backed submissions |
-| Phase 2 | Deployment Stabilization | Done | Prepare stable Vercel/Supabase/Sanity preview/production path |
+| Phase 1 | CMS + Operational Backends | Done | Add Sanity CMS and Convex-backed submissions |
+| Phase 2 | Deployment Stabilization | Done | Prepare stable Vercel/Convex/Sanity preview/production path |
 | Phase 3 | Production Readiness Hardening | Current | Resolve high-risk operational gaps before real public use |
 | Phase 4 | Business Operations Workflow | Next | Improve staff visibility and follow-up workflow |
 | Phase 5 | Payments Planning | Later | Plan payment flow without turning classes into products |
@@ -215,7 +215,7 @@ Move from static prototype toward a manageable pre-deployment beta.
 - Fallback-to-Sanity content flow
 - Sanity seed workflow restored/documented
 
-### Supabase
+### Convex
 
 - `public.registrations`
 - `public.contact_inquiries`
@@ -252,7 +252,7 @@ Get the project into a stable preview/production-ready deployment posture withou
 ## Primary outcomes
 
 - Vercel environment configured
-- Supabase production readiness verified
+- Convex production readiness verified
 - Sanity production readiness verified
 - Public routes smoke-tested
 - Form submissions smoke-tested
@@ -281,7 +281,7 @@ Get the project into a stable preview/production-ready deployment posture withou
 - [ ] Confirm Vercel Production env vars
 - [ ] Confirm Vercel Preview env vars
 - [ ] Confirm Vercel Development env vars if used
-- [ ] Confirm `SUPABASE_SERVICE_ROLE_KEY` is server-only
+- [ ] Confirm `CONVEX_DEPLOY_KEY` is server-only
 - [ ] Confirm no secret is prefixed with `NEXT_PUBLIC_`
 - [ ] Confirm `INQUIRY_IP_HASH_SALT` exists in production
 - [ ] Confirm any exposed Sanity write token has been revoked
@@ -292,13 +292,14 @@ Required/recommended variables:
 NEXT_PUBLIC_SANITY_PROJECT_ID
 NEXT_PUBLIC_SANITY_DATASET
 NEXT_PUBLIC_SANITY_API_VERSION
-NEXT_PUBLIC_SUPABASE_URL
-SUPABASE_SERVICE_ROLE_KEY
+NEXT_PUBLIC_CONVEX_URL
+CONVEX_DEPLOY_KEY
 INQUIRY_IP_HASH_SALT
+ADMIN_EMAIL_ALLOWLIST
 SANITY_API_WRITE_TOKEN      # seed-only, not runtime
 ```
 
-### 2.3 Supabase verification
+### 2.3 Convex verification
 
 **Status:** Done
 
@@ -371,7 +372,7 @@ Phase 2 is complete when:
 - Preview deployment works
 - All public routes smoke-test cleanly
 - Registration/waitlist/contact/group forms submit successfully
-- Supabase rows are verified
+- Convex rows are verified
 - Sanity content/fallback behavior is verified
 - Studio access decision is documented
 - README and docs are synced
@@ -382,7 +383,7 @@ Phase 2 is complete when:
 - Production environment variables confirmed present.
 - Public routes confirmed loading.
 - `/studio` confirmed loading, Sanity-connected, and isolated from public header/footer.
-- Supabase write verification confirmed:
+- Convex write verification confirmed:
   - Open/limited registration requests store `registrationStatus = pending`, `paymentStatus = unpaid`, `source = website`.
   - Waitlist requests store `registrationStatus = waitlist_requested`, `paymentStatus = unpaid`, `source = website`.
   - Contact inquiries store `status = new`, `source = website`, with `ipHash` present.
@@ -409,7 +410,7 @@ Current registration seat checking is not transaction-safe. Two near-simultaneou
 
 ### Options to evaluate
 
-- Supabase RPC function for atomic registration insert
+- Convex RPC function for atomic registration insert
 - Postgres transaction with row locking
 - Capacity ledger table
 - Reservation holds with expiration
@@ -417,7 +418,7 @@ Current registration seat checking is not transaction-safe. Two near-simultaneou
 
 ### Preferred near-term direction
 
-Implement an atomic server-side registration/write path, likely with a Supabase RPC or database function, while preserving the current user-facing registration flow.
+Implement an atomic server-side registration/write path, likely with a Convex RPC or database function, while preserving the current user-facing registration flow.
 
 ### Guardrails
 
@@ -433,11 +434,11 @@ Implement an atomic server-side registration/write path, likely with a Supabase 
 - Waitlist behavior still works
 - Full/closed classes remain blocked
 - Build passes
-- Supabase SQL/docs updated
+- Convex SQL/docs updated
 
 ### Verification closeout (2026-05-03)
 
-- Atomic Supabase RPC is implemented for registration inserts.
+- Atomic Convex RPC is implemented for registration inserts.
 - Transaction-scoped advisory locking by `classSlug` is in use.
 - Active capacity counting uses `pending` + `confirmed` and excludes canceled rows.
 - Live registration writes verified:
@@ -529,7 +530,7 @@ Make registrations, waitlists, and inquiries easier for staff to manage.
 
 ## Current workflow
 
-Staff currently use Supabase Table Editor:
+Staff currently use Convex Table Editor:
 
 - `public.registrations`
 - `public.contact_inquiries`
@@ -552,7 +553,7 @@ Create a staff-facing or internal runbook documenting:
 Recommended file:
 
 ```text
-docs/operations/SUPABASE_WORKFLOW.md
+docs/operations/CONVEX_WORKFLOW.md
 ```
 
 ## 4.2 Notification workflow
@@ -564,9 +565,9 @@ Potential options:
 - Email notification on registration/inquiry
 - Daily summary email
 - Slack/Discord notification
-- Supabase Edge Function
+- Convex Edge Function
 - Server route-triggered email provider
-- Manual Supabase-only workflow for beta
+- Manual Convex-only workflow for beta
 
 Guardrail:
 
@@ -574,21 +575,29 @@ Do not add email notifications until explicitly requested as its own milestone.
 
 ## 4.3 Admin dashboard
 
-**Status:** Deferred
+**Status:** Current
 
-Potential dashboard features:
+Implemented v1 features:
 
 - Registration roster
 - Waitlist view
 - Contact inquiry queue
 - Group inquiry queue
 - Status updates
+- Convex Auth Google OAuth
+- Email allowlist authorization
+
+Deferred features:
+
 - Export CSV
 - Basic internal notes
+- Full record editing
+- Delete/archive actions
 
 Guardrail:
 
-Do not build an admin dashboard until deployment baseline and operational workflow are stable.
+Do not add payments, email notifications, CAPTCHA/Turnstile, public user
+accounts, or full record editing as part of admin v1.
 
 ---
 
@@ -618,7 +627,7 @@ Plan payment collection without breaking the core rule that classes are registra
 - Are refunds/transfers/cancellations defined?
 - Are legal waivers required before payment?
 - Should classes use Stripe Checkout, Payment Links, or custom PaymentIntents?
-- How will payment status sync back to Supabase?
+- How will payment status sync back to Convex?
 
 ## Guardrails
 
@@ -634,7 +643,7 @@ Plan payment collection without breaking the core rule that classes are registra
 2. Payment architecture decision record
 3. Stripe sandbox proof of concept
 4. Webhook design
-5. Supabase payment status update path
+5. Convex payment status update path
 6. UX copy review
 7. Production rollout
 
@@ -729,7 +738,7 @@ These should not be implemented unless explicitly requested and scoped as their 
 
 ### Objective
 
-Complete hardening closeout tasks and provide an explicit staff Supabase operations workflow without adding major product features.
+Complete hardening closeout tasks and provide an explicit staff Convex operations workflow without adding major product features.
 
 ### Suggested branch
 
@@ -748,7 +757,7 @@ Continue Phase 3 closeout and Phase 4 prep from docs/ai/ROADMAP.md.
 Scope:
 - Secret/token hygiene closeout checklist
 - API error/response/logging posture review
-- Supabase staff operations runbook
+- Convex staff operations runbook
 - Resolve roadmap/risk/doc drift from Phase 3.1 completion
 
 Guardrails:
@@ -772,7 +781,7 @@ Report files changed, commands run, assumptions, blockers, and next exact steps.
 
 - Secret/token hygiene checklist is explicit and current
 - API error/response/logging posture is documented with no sensitive leakage
-- Staff Supabase workflow doc exists and is linked
+- Staff Convex workflow doc exists and is linked
 - Roadmap/risk/readiness docs match Phase 3.1 completion status
 
 ---

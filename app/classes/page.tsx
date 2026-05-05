@@ -54,7 +54,7 @@ export default async function ClassesPage() {
       </Section>
 
       <Section className="bg-neutral-50" tone="light">
-        <div className="mb-10 grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm md:grid-cols-3 xl:grid-cols-6">
+        <div className="mb-12 grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm md:mb-14 md:grid-cols-3 xl:grid-cols-6">
           {filters.map((filter) => (
             <label
               className="grid gap-2 text-sm font-medium text-neutral-900"
@@ -69,7 +69,7 @@ export default async function ClassesPage() {
         </div>
 
         {featuredClass ? (
-          <div className="mb-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch">
+          <div className="mb-14 grid gap-8 lg:mb-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch">
             <div>
               <Badge tone="olive">{content.featuredClassLabel}</Badge>
               <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
@@ -126,7 +126,7 @@ export default async function ClassesPage() {
             <ClassCard trainingClass={featuredClass} />
           </div>
         ) : (
-          <Card className="mb-12 p-6">
+          <Card className="mb-14 p-6 lg:mb-16">
             <h2 className="font-semibold text-neutral-900">
               No scheduled classes are published.
             </h2>
@@ -136,7 +136,7 @@ export default async function ClassesPage() {
           </Card>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-7 md:grid-cols-2 md:gap-8 xl:grid-cols-4">
           {classes.map((trainingClass) => (
             <div id={trainingClass.slug} key={trainingClass.id}>
               <ClassCard trainingClass={trainingClass} />

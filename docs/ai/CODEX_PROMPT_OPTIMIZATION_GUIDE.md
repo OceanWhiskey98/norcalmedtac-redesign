@@ -126,10 +126,10 @@ Then include only the relevant file snippets or errors.
 
 ## Brief-Conflict Pattern
 
-Because the original brief says the build is front-end/mock-only, but the repo now has Sanity and Supabase, use this when needed:
+Because the original brief says the build is front-end/mock-only, but the repo now has Sanity and Convex, use this when needed:
 
 ```text
-Use project-brief.md for product intent, language, visual style, and UX rules. Use current code and /docs/ai for implemented runtime architecture. Do not remove existing Sanity/Supabase functionality just because the original brief was mock-only.
+Use project-brief.md for product intent, language, visual style, and UX rules. Use current code and /docs/ai for implemented runtime architecture. Do not remove existing Sanity/Convex functionality just because the original brief was mock-only.
 ```
 
 ---
@@ -209,7 +209,7 @@ Review the current diff for:
 - Secret exposure
 - Class/product language violations
 - Waitlist behavior mismatch
-- Supabase/server-only safety
+- Convex/server-only safety
 
 Do not edit files unless asked.
 ```
@@ -248,7 +248,7 @@ Run deployment readiness review.
 Check:
 - env var matrix
 - Next.js build assumptions
-- Supabase table/constraint/index readiness
+- Convex table/constraint/index readiness
 - Sanity config and seed workflow
 - /studio access policy risk
 - public route smoke test list

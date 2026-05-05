@@ -147,7 +147,7 @@ Fields:
 
 Public wiring:
 
-- Do not touch Supabase registration behavior in this pass.
+- Do not touch Convex registration behavior in this pass.
 - Continue showing dynamic class date, time, location, price, status, and remaining seats.
 
 ## Implementation Order
@@ -162,7 +162,7 @@ Public wiring:
 ## Guardrails
 
 - Do not add Stripe yet.
-- Do not change Supabase registration logic unless explicitly requested.
+- Do not change Convex registration logic unless explicitly requested.
 - Do not remove local fallback data.
 - Do not model classes as products.
 - Do not use `Add to Cart` for classes.

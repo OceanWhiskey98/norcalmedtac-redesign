@@ -7,6 +7,7 @@ import {
   type FaqSummary,
   type SiteSettings,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 import { getSiteSettings } from "@/lib/sanity/site-settings";
 
@@ -174,7 +175,7 @@ export async function getContactPage(): Promise<ContactPageContent> {
       await sanityClient.fetch<SanityContactPageDocument | null>(
         contactPageQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return normalizeContactPageContent(document, fallback);

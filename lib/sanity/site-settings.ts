@@ -3,6 +3,7 @@ import {
   siteSettings as fallbackSiteSettings,
   type SiteSettings,
 } from "@/lib/data";
+import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
 
 type SanitySiteSettingsDocument = Partial<SiteSettings>;
@@ -49,7 +50,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       await sanityClient.fetch<SanitySiteSettingsDocument | null>(
         siteSettingsQuery,
         {},
-        { next: { revalidate: 60 } },
+        sanityFetchOptions(),
       );
 
     return normalizeSiteSettings(document);

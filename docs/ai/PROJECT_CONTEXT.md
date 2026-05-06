@@ -114,6 +114,7 @@ No Stripe, no payment collection, no email notifications, and no CAPTCHA/Turnsti
  /admin
  /admin/sign-in
  /admin/registrations
+ /admin/classes/[id]/roster
  /admin/inquiries/contact
  /admin/inquiries/group-training
 ```
@@ -376,6 +377,9 @@ Implemented:
 - Staff admin panel with Convex Auth Google OAuth
 - Public account portal with Google sign-in, view-only submissions, and profile basics
 - Admin registration/inquiry viewing and status triage
+- Class-specific admin roster pages for confirmed students, waitlists, drops,
+  waitlist promotion, explicit over-capacity promotion, and print-friendly
+  roster output
 - Sanity seed workflow restored/documented
 - Convex schema/indexes and operations workflow established
 

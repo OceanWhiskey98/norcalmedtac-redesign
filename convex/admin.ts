@@ -189,6 +189,127 @@ export const getRegistration = query({
   },
 });
 
+async function getRosterByClassSlug(ctx: QueryCtx | MutationCtx, classSlug: string) {
+  const [confirmed, waitlist] = await Promise.all([
+    ctx.db
+      .query("registrations")
+      .withIndex("by_classSlug_and_registrationStatus", (q) =>
+        q.eq("classSlug", classSlug).eq("registrationStatus", "confirmed"),
+      )
+      .order("asc")
+      .take(2000),
+    ctx.db
+      .query("registrations")
+      .withIndex("by_classSlug_and_registrationStatus", (q) =>
+        q.eq("classSlug", classSlug).eq("registrationStatus", "waitlist_requested"),
+      )
+      .order("asc")
+      .take(2000),
+  ]);
+
+  const activeConfirmed = confirmed.filter((row) => !row.canceledAt);
+  const activeWaitlist = waitlist.filter((row) => !row.canceledAt);
+
+  return {
+    confirmed: activeConfirmed,
+    confirmedSeatCount: activeConfirmed.reduce((total, row) => total + row.seats, 0),
+    waitlist: activeWaitlist,
+    waitlistSeatCount: activeWaitlist.reduce((total, row) => total + row.seats, 0),
+  };
+}
+
+export const getClassRoster = query({
+  args: { classSlug: v.string() },
+  handler: async (ctx, args) => {
+    await getAdminEmail(ctx);
+    return await getRosterByClassSlug(ctx, args.classSlug);
+  },
+});
+
+export const promoteWaitlistRegistration = mutation({
+  args: {
+    classCapacity: v.number(),
+    classSlug: v.string(),
+    id: v.id("registrations"),
+    overrideCapacity: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const adminEmail = await getAdminEmail(ctx);
+    const registration = await ctx.db.get(args.id);
+
+    if (!registration) {
+      throw new ConvexError("Registration not found.");
+    }
+
+    if (registration.registrationStatus !== "waitlist_requested") {
+      throw new ConvexError("Only active waitlist requests can be promoted.");
+    }
+
+    if (registration.classSlug !== args.classSlug) {
+      throw new ConvexError("Registration does not belong to this class.");
+    }
+
+    if (
+      !Number.isFinite(args.classCapacity) ||
+      args.classCapacity < 0
+    ) {
+      throw new ConvexError("Class capacity is required to promote from waitlist.");
+    }
+
+    const roster = await getRosterByClassSlug(ctx, registration.classSlug);
+
+    if (
+      !args.overrideCapacity &&
+      roster.confirmedSeatCount + registration.seats > args.classCapacity
+    ) {
+      throw new ConvexError(
+        "Promoting this waitlist request would exceed capacity. Use the explicit over-capacity action if needed.",
+      );
+    }
+
+    await ctx.db.patch(args.id, {
+      canceledAt: null,
+      registrationStatus: "confirmed",
+      updatedAt: Date.now(),
+      updatedByEmail: adminEmail,
+    });
+
+    return await getRosterByClassSlug(ctx, registration.classSlug);
+  },
+});
+
+export const dropConfirmedRegistration = mutation({
+  args: {
+    classSlug: v.string(),
+    id: v.id("registrations"),
+  },
+  handler: async (ctx, args) => {
+    const adminEmail = await getAdminEmail(ctx);
+    const registration = await ctx.db.get(args.id);
+
+    if (!registration) {
+      throw new ConvexError("Registration not found.");
+    }
+
+    if (registration.registrationStatus !== "confirmed") {
+      throw new ConvexError("Only confirmed roster entries can be dropped.");
+    }
+
+    if (registration.classSlug !== args.classSlug) {
+      throw new ConvexError("Registration does not belong to this class.");
+    }
+
+    await ctx.db.patch(args.id, {
+      canceledAt: Date.now(),
+      registrationStatus: "canceled",
+      updatedAt: Date.now(),
+      updatedByEmail: adminEmail,
+    });
+
+    return await getRosterByClassSlug(ctx, registration.classSlug);
+  },
+});
+
 export const listRegistrationNotes = query({
   args: { registrationId: v.id("registrations") },
   handler: async (ctx, args) => {

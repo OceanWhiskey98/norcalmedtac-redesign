@@ -301,6 +301,9 @@ function ClassListRow({ classItem }: { classItem: AdminClassListItem }) {
           <Button href={`/classes/${classItem.slug}`} variant="outline">
             View Public Page
           </Button>
+          <Button href={`/admin/classes/${classItem.id}/roster`} variant="outline">
+            Roster
+          </Button>
           <Button href={`/admin/classes/${classItem.id}`} variant="outline">
             Edit
           </Button>

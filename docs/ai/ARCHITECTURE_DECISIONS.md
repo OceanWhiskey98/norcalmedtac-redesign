@@ -319,3 +319,29 @@ Consequences:
   submissions.
 - Public accounts do not add payments, email notifications, self-service
   cancellation, or admin privileges.
+
+---
+
+## ADR-017: Class Rosters Use Convex Registrations With Sanity Seat Display Sync
+
+Decision:
+Class-specific admin rosters are derived from Convex `registrations`, with
+Sanity retaining only the public display value for available seats.
+
+Reason:
+- Convex is the operational source of truth for registration workflow state.
+- Sanity remains the editable class content system and public class-data source.
+- Staff need roster actions without modeling classes as products or adding
+  payment/checkout behavior.
+
+Consequences:
+- `confirmed` registrations are the active roster.
+- `waitlist_requested` registrations are shown as the waitlist, oldest first by
+  `_creationTime`.
+- `pending` registrations remain in registration triage and outside roster v1.
+- Dropping a roster entry changes its status to `canceled`; no destructive
+  delete is added.
+- Normal waitlist promotion checks capacity. Over-capacity promotion requires a
+  distinct explicit action.
+- After roster changes, Sanity `seatsAvailable` is recalculated as
+  `max(capacity - confirmedSeatCount, 0)`, so public seat display is clamped.

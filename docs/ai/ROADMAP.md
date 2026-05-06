@@ -599,6 +599,8 @@ Do not add email notifications until explicitly requested as its own milestone.
 Implemented v1 features:
 
 - Registration roster
+- Class-specific roster pages with confirmed students, waitlists, drops,
+  waitlist promotion, explicit over-capacity promotion, and print output
 - Waitlist view
 - Contact inquiry queue
 - Group inquiry queue
@@ -845,5 +847,4 @@ docs/ai/OPERATOR_CHECKLISTS.md
 docs/ai/CODEX_PROMPT_OPTIMIZATION_GUIDE.md
 docs/ai/HANDOFF_TEMPLATE.md
 ```
-
 

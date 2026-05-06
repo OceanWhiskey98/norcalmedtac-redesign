@@ -141,6 +141,12 @@ function normalizeStatus(
 function normalizeClass(
   document: SanityScheduledClassDocument,
 ): NormalizedTrainingClass {
+  const capacity = Math.max(document.capacity, 0);
+  const seatsAvailable = Math.min(
+    Math.max(document.seatsAvailable, 0),
+    capacity,
+  );
+
   return {
     id: document.id,
     title: document.title,
@@ -158,8 +164,8 @@ function normalizeClass(
     locationAddress: document.locationAddress ?? "",
     price: document.price,
     currency: "USD",
-    capacity: document.capacity,
-    seatsAvailable: document.seatsAvailable,
+    capacity,
+    seatsAvailable,
     status: normalizeStatus(document.status),
     skillLevel: document.skillLevel ?? "allLevels",
     certification: document.certification ?? "none",

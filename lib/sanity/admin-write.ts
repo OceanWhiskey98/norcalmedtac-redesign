@@ -478,6 +478,19 @@ export async function updateAdminClass(
   return updated;
 }
 
+export async function updateAdminClassSeatDisplay(
+  id: string,
+  seatsAvailable: number,
+): Promise<void> {
+  if (!Number.isFinite(seatsAvailable) || seatsAvailable < 0) {
+    throw new Error("Seats available must be zero or greater.");
+  }
+
+  const client = requireSanityWriteClient();
+  await client.patch(id).set({ seatsAvailable }).commit();
+  revalidateTag(SANITY_CACHE_TAG, { expire: 0 });
+}
+
 export async function duplicateAdminClassPayload(
   id: string,
 ): Promise<AdminClassFormData | null> {

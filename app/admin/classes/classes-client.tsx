@@ -38,6 +38,93 @@ function formatLabel(value: string) {
     .join(" ");
 }
 
+function parseTimeToMinutes(value: string): number | null {
+  const trimmed = value.trim();
+  const browserMatch = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
+
+  if (browserMatch) {
+    const hours = Number(browserMatch[1]);
+    const minutes = Number(browserMatch[2]);
+
+    return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59
+      ? hours * 60 + minutes
+      : null;
+  }
+
+  const displayMatch = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(trimmed);
+
+  if (!displayMatch) {
+    return null;
+  }
+
+  let hours = Number(displayMatch[1]);
+  const minutes = Number(displayMatch[2]);
+  const period = displayMatch[3].toUpperCase();
+
+  if (hours < 1 || hours > 12 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+
+  if (period === "AM" && hours === 12) {
+    hours = 0;
+  } else if (period === "PM" && hours !== 12) {
+    hours += 12;
+  }
+
+  return hours * 60 + minutes;
+}
+
+function minutesToTimeInput(value: string): string {
+  const minutes = parseTimeToMinutes(value);
+
+  if (minutes === null) {
+    return "";
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+
+  return `${String(hours).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+}
+
+function minutesToDisplayTime(value: string): string {
+  const minutes = parseTimeToMinutes(value);
+
+  if (minutes === null) {
+    return value;
+  }
+
+  const hours24 = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  const period = hours24 >= 12 ? "PM" : "AM";
+  const hours12 = hours24 % 12 || 12;
+
+  return `${String(hours12).padStart(2, "0")}:${String(remainder).padStart(2, "0")} ${period}`;
+}
+
+function calculateDuration(startTime: string, endTime: string): string {
+  const startMinutes = parseTimeToMinutes(startTime);
+  const endMinutes = parseTimeToMinutes(endTime);
+
+  if (startMinutes === null || endMinutes === null || endMinutes <= startMinutes) {
+    return "";
+  }
+
+  const totalMinutes = endMinutes - startMinutes;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours && minutes) {
+    return `${hours} ${hours === 1 ? "hour" : "hours"} ${minutes} minutes`;
+  }
+
+  if (hours) {
+    return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+  }
+
+  return `${minutes} minutes`;
+}
+
 function isUpcoming(date: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -319,6 +406,22 @@ export function AdminClassFormView({
     }));
   }
 
+  function updateClassTime(field: "startTime" | "endTime", value: string) {
+    const displayTime = minutesToDisplayTime(value);
+
+    setFormData((current) => {
+      const next = {
+        ...current,
+        [field]: displayTime,
+      };
+
+      return {
+        ...next,
+        duration: calculateDuration(next.startTime, next.endTime),
+      };
+    });
+  }
+
   function saveClass() {
     setSaveMessage(null);
 
@@ -434,23 +537,22 @@ export function AdminClassFormView({
               value={formData.date}
               onChange={(value) => updateField("date", value)}
             />
-            <TextInput
+            <TimeInput
               required
-              help="Example: 09:00 AM"
               label="Start time"
               value={formData.startTime}
-              onChange={(value) => updateField("startTime", value)}
+              onChange={(value) => updateClassTime("startTime", value)}
             />
-            <TextInput
+            <TimeInput
               required
-              help="Example: 01:00 PM"
               label="End time"
               value={formData.endTime}
-              onChange={(value) => updateField("endTime", value)}
+              onChange={(value) => updateClassTime("endTime", value)}
             />
             <TextInput
               required
-              help="Example: 4 hours"
+              readOnly
+              help="Automatically calculated from the start and end times."
               label="Duration"
               value={formData.duration}
               onChange={(value) => updateField("duration", value)}
@@ -704,6 +806,7 @@ function TextInput({
   help,
   label,
   onChange,
+  readOnly,
   required,
   type = "text",
   value,
@@ -711,6 +814,7 @@ function TextInput({
   help?: string;
   label: string;
   onChange: (value: string) => void;
+  readOnly?: boolean;
   required?: boolean;
   type?: string;
   value: string;
@@ -720,12 +824,39 @@ function TextInput({
       {label}
       <input
         className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3 py-3 text-sm font-normal outline-none transition focus:border-muted-gold focus:ring-2 focus:ring-muted-gold/30"
+        readOnly={readOnly}
         required={required}
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
       {help ? <span className="mt-1 block text-xs leading-5 text-steel-gray">{help}</span> : null}
+    </label>
+  );
+}
+
+function TimeInput({
+  label,
+  onChange,
+  required,
+  value,
+}: {
+  label: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  value: string;
+}) {
+  return (
+    <label className="text-sm font-semibold text-charcoal">
+      {label}
+      <input
+        className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3 py-3 text-sm font-normal outline-none transition focus:border-muted-gold focus:ring-2 focus:ring-muted-gold/30"
+        required={required}
+        step={900}
+        type="time"
+        value={minutesToTimeInput(value)}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </label>
   );
 }
@@ -866,14 +997,7 @@ function ListInput({
         className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3 py-3 text-sm font-normal outline-none transition focus:border-muted-gold focus:ring-2 focus:ring-muted-gold/30"
         rows={4}
         value={value.join("\n")}
-        onChange={(event) =>
-          onChange(
-            event.target.value
-              .split("\n")
-              .map((item) => item.trim())
-              .filter(Boolean),
-          )
-        }
+        onChange={(event) => onChange(event.target.value.split("\n"))}
       />
       <span className="mt-1 block text-xs leading-5 text-steel-gray">
         Put each item on its own line.

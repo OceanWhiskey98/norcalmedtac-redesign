@@ -185,6 +185,80 @@ function numberOrZero(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+function parseTimeToMinutes(value: string): number | null {
+  const trimmed = value.trim();
+  const browserMatch = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
+
+  if (browserMatch) {
+    const hours = Number(browserMatch[1]);
+    const minutes = Number(browserMatch[2]);
+
+    return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59
+      ? hours * 60 + minutes
+      : null;
+  }
+
+  const displayMatch = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(trimmed);
+
+  if (!displayMatch) {
+    return null;
+  }
+
+  let hours = Number(displayMatch[1]);
+  const minutes = Number(displayMatch[2]);
+  const period = displayMatch[3].toUpperCase();
+
+  if (hours < 1 || hours > 12 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+
+  if (period === "AM" && hours === 12) {
+    hours = 0;
+  } else if (period === "PM" && hours !== 12) {
+    hours += 12;
+  }
+
+  return hours * 60 + minutes;
+}
+
+function minutesToDisplayTime(value: string): string {
+  const minutes = parseTimeToMinutes(value);
+
+  if (minutes === null) {
+    return value.trim();
+  }
+
+  const hours24 = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  const period = hours24 >= 12 ? "PM" : "AM";
+  const hours12 = hours24 % 12 || 12;
+
+  return `${String(hours12).padStart(2, "0")}:${String(remainder).padStart(2, "0")} ${period}`;
+}
+
+function calculateDuration(startTime: string, endTime: string): string {
+  const startMinutes = parseTimeToMinutes(startTime);
+  const endMinutes = parseTimeToMinutes(endTime);
+
+  if (startMinutes === null || endMinutes === null || endMinutes <= startMinutes) {
+    return "";
+  }
+
+  const totalMinutes = endMinutes - startMinutes;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours && minutes) {
+    return `${hours} ${hours === 1 ? "hour" : "hours"} ${minutes} minutes`;
+  }
+
+  if (hours) {
+    return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+  }
+
+  return `${minutes} minutes`;
+}
+
 function normalizeAdminClassDocument(
   document: SanityAdminClassDocument,
 ): AdminClassListItem {
@@ -234,7 +308,6 @@ function validateClassPayload(payload: AdminClassFormData): string[] {
     ["date", "Class date is required."],
     ["startTime", "Start time is required."],
     ["endTime", "End time is required."],
-    ["duration", "Duration is required."],
     ["locationName", "Location name is required."],
     ["locationCity", "Location city is required."],
     ["locationState", "Location state is required."],
@@ -269,6 +342,21 @@ function validateClassPayload(payload: AdminClassFormData): string[] {
     errors.push("Class date must use YYYY-MM-DD format.");
   }
 
+  const startMinutes = parseTimeToMinutes(payload.startTime);
+  const endMinutes = parseTimeToMinutes(payload.endTime);
+
+  if (startMinutes === null) {
+    errors.push("Start time must be selected from the time picker.");
+  }
+
+  if (endMinutes === null) {
+    errors.push("End time must be selected from the time picker.");
+  }
+
+  if (startMinutes !== null && endMinutes !== null && endMinutes <= startMinutes) {
+    errors.push("End time must be later than start time.");
+  }
+
   return errors;
 }
 
@@ -291,8 +379,8 @@ function toSanityClassDocument(
     certificationBody: payload.certificationBody,
     date: payload.date,
     description: payload.description.trim(),
-    duration: payload.duration.trim(),
-    endTime: payload.endTime.trim(),
+    duration: calculateDuration(payload.startTime, payload.endTime),
+    endTime: minutesToDisplayTime(payload.endTime),
     ...(instructor ? { instructor } : { instructor: null }),
     legalRequirements: asStringList(payload.legalRequirements),
     locationAddress: payload.locationAddress.trim(),
@@ -308,7 +396,7 @@ function toSanityClassDocument(
       _type: "slug",
       current: slugifyClassTitle(payload.slug) || slugifyClassTitle(payload.title),
     },
-    startTime: payload.startTime.trim(),
+    startTime: minutesToDisplayTime(payload.startTime),
     status: payload.status,
     summary: payload.summary.trim(),
     title: payload.title.trim(),

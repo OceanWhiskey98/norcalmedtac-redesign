@@ -39,6 +39,12 @@ export default defineSchema({
     .index("by_emailNormalized", ["emailNormalized"])
     .index("by_registrationStatus", ["registrationStatus"]),
 
+  registrationAdminNotes: defineTable({
+    body: v.string(),
+    createdByEmail: v.string(),
+    registrationId: v.id("registrations"),
+  }).index("by_registrationId", ["registrationId"]),
+
   contactInquiries: defineTable({
     accountTokenIdentifier: v.optional(v.string()),
     email: v.string(),

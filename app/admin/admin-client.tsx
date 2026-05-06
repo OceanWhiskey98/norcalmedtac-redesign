@@ -8,6 +8,7 @@ import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
+import type { ClassSummary, ClassSummaryMap } from "@/lib/class-summaries";
 
 type RegistrationStatus =
   | "pending"
@@ -54,6 +55,40 @@ function formatMoney(cents: number) {
     currency: "USD",
     style: "currency",
   }).format(cents / 100);
+}
+
+function formatClassDate(date: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+function formatClassTime(classSummary: ClassSummary) {
+  return `${classSummary.startTime} - ${classSummary.endTime}`;
+}
+
+function formatClassLocation(classSummary: ClassSummary) {
+  return [
+    classSummary.locationName,
+    [classSummary.locationCity, classSummary.locationState]
+      .filter(Boolean)
+      .join(", "),
+  ]
+    .filter(Boolean)
+    .join(" - ");
+}
+
+function classStatusLabel(status: ClassSummary["status"]) {
+  const labels: Record<ClassSummary["status"], string> = {
+    closed: "Closed",
+    full: "Sold Out",
+    limited: "Limited Seats",
+    open: "Open",
+    waitlist: "Waitlist",
+  };
+
+  return labels[status];
 }
 
 function formatStatus(status: string) {
@@ -397,7 +432,11 @@ function RecentPanel({
   );
 }
 
-export function RegistrationsView() {
+export function RegistrationsView({
+  classSummaries,
+}: {
+  classSummaries: ClassSummaryMap;
+}) {
   const [status, setStatus] = useState<RegistrationStatus | "all">("all");
   const [classSlug, setClassSlug] = useState("");
   const [search, setSearch] = useState("");
@@ -434,7 +473,11 @@ export function RegistrationsView() {
       ) : (
         <div className="space-y-4">
           {registrations.results.map((registration) => (
-            <RegistrationRow key={registration._id} registration={registration} />
+            <RegistrationRow
+              classSummary={classSummaries[registration.classSlug]}
+              key={registration._id}
+              registration={registration}
+            />
           ))}
           {registrations.results.length === 0 ? <EmptyState label="No registrations found." /> : null}
           {registrations.status === "CanLoadMore" ? (
@@ -449,11 +492,14 @@ export function RegistrationsView() {
 }
 
 function RegistrationRow({
+  classSummary,
   registration,
 }: {
+  classSummary?: ClassSummary;
   registration: Doc<"registrations">;
 }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -470,36 +516,44 @@ function RegistrationRow({
             {registration.classSlug} · {formatDate(registration._creationTime)}
           </p>
         </div>
-        <select
-          className="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-semibold text-charcoal"
-          disabled={isPending}
-          value={registration.registrationStatus}
-          onChange={(event) => {
-            const nextStatus = event.target.value as RegistrationStatus;
-            setMessage(null);
-            startTransition(() => {
-              void fetch(`/api/admin/registrations/${registration._id}/status`, {
-                body: JSON.stringify({ status: nextStatus }),
-                headers: { "Content-Type": "application/json" },
-                method: "POST",
-              })
-                .then(async (response) => {
-                  const body = (await response.json()) as { message?: string };
-                  if (!response.ok) {
-                    throw new Error(body.message ?? "Status update failed.");
-                  }
-                  setMessage("Status updated.");
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button
+            className="min-h-11 rounded-lg border border-neutral-300 px-3 text-sm font-semibold text-charcoal transition hover:border-field-olive hover:text-field-olive"
+            type="button"
+            onClick={() => setIsExpanded((current) => !current)}
+          >
+            {isExpanded ? "Collapse" : "View Details"}
+          </button>
+          <select
+            className="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-semibold text-charcoal"
+            disabled={isPending}
+            value={registration.registrationStatus}
+            onChange={(event) => {
+              const nextStatus = event.target.value as RegistrationStatus;
+              setMessage(null);
+              startTransition(() => {
+                void fetch(`/api/admin/registrations/${registration._id}/status`, {
+                  body: JSON.stringify({ status: nextStatus }),
+                  headers: { "Content-Type": "application/json" },
+                  method: "POST",
                 })
-                .catch((error) => {
-                  setMessage(
-                    error instanceof Error
-                      ? error.message
-                      : "Status update failed.",
-                  );
-                });
-            });
-          }}
-        >
+                  .then(async (response) => {
+                    const body = (await response.json()) as { message?: string };
+                    if (!response.ok) {
+                      throw new Error(body.message ?? "Status update failed.");
+                    }
+                    setMessage("Status updated.");
+                  })
+                  .catch((error) => {
+                    setMessage(
+                      error instanceof Error
+                        ? error.message
+                        : "Status update failed.",
+                    );
+                  });
+              });
+            }}
+          >
           {registrationStatuses
             .filter((item) => item !== "all")
             .map((item) => (
@@ -507,7 +561,8 @@ function RegistrationRow({
                 {formatStatus(item)}
               </option>
             ))}
-        </select>
+          </select>
+        </div>
       </div>
       <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Field label="Email" value={registration.email} />
@@ -521,8 +576,181 @@ function RegistrationRow({
           <Field label="Notes" value={registration.notes} />
         </div>
       ) : null}
+      {isExpanded ? (
+        <RegistrationDetailPanel
+          classSummary={classSummary}
+          registration={registration}
+        />
+      ) : null}
       {message ? <p className="mt-4 text-sm font-semibold text-field-olive">{message}</p> : null}
     </article>
+  );
+}
+
+function RegistrationDetailPanel({
+  classSummary,
+  registration,
+}: {
+  classSummary?: ClassSummary;
+  registration: Doc<"registrations">;
+}) {
+  return (
+    <div className="mt-5 border-t border-neutral-200 pt-5">
+      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+        <section className="rounded-lg bg-neutral-50 p-4">
+          <h3 className="text-sm font-bold text-charcoal">Registration Details</h3>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Field
+              label="Attendee"
+              value={`${registration.firstName} ${registration.lastName}`}
+            />
+            <Field label="Email" value={registration.email} />
+            <Field label="Phone" value={registration.phone} />
+            <Field label="Seats" value={registration.seats} />
+            <Field label="Amount due" value={formatMoney(registration.amountDue)} />
+            <Field label="Payment status" value={formatStatus(registration.paymentStatus)} />
+            <Field
+              label="Registration status"
+              value={formatStatus(registration.registrationStatus)}
+            />
+            <Field label="Submitted" value={formatDate(registration._creationTime)} />
+            <Field
+              label="Last updated"
+              value={
+                registration.updatedAt
+                  ? `${formatDate(registration.updatedAt)} by ${registration.updatedByEmail ?? "staff"}`
+                  : "Not updated"
+              }
+            />
+            <Field
+              label="Account token"
+              value={registration.accountTokenIdentifier ? "Present" : "Not linked"}
+            />
+            <Field
+              label="Normalized email"
+              value={registration.emailNormalized ? "Present" : "Missing"}
+            />
+          </dl>
+          <div className="mt-5 rounded-lg bg-white p-4">
+            <Field
+              label="Submitted public notes"
+              value={registration.notes ?? "No public notes submitted."}
+            />
+          </div>
+        </section>
+
+        <section className="rounded-lg bg-neutral-50 p-4">
+          <h3 className="text-sm font-bold text-charcoal">Class Context</h3>
+          {classSummary ? (
+            <dl className="mt-4 grid gap-4">
+              <Field label="Class" value={classSummary.title} />
+              <Field label="Date" value={formatClassDate(classSummary.date)} />
+              <Field label="Time" value={formatClassTime(classSummary)} />
+              <Field label="Location" value={formatClassLocation(classSummary)} />
+              <Field label="Class status" value={classStatusLabel(classSummary.status)} />
+            </dl>
+          ) : (
+            <p className="mt-4 rounded-lg border border-muted-gold/30 bg-muted-gold/10 p-4 text-sm leading-6 text-charcoal/70">
+              Current class details are not available. Submitted class slug:{" "}
+              <span className="font-semibold">{registration.classSlug}</span>.
+            </p>
+          )}
+        </section>
+      </div>
+      <InternalNotes registrationId={registration._id} />
+    </div>
+  );
+}
+
+function InternalNotes({
+  registrationId,
+}: {
+  registrationId: Id<"registrations">;
+}) {
+  const notes = useQuery(api.admin.listRegistrationNotes, { registrationId });
+  const addNote = useMutation(api.admin.addRegistrationNote);
+  const [body, setBody] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [messageTone, setMessageTone] = useState<"error" | "success">("success");
+  const [isPending, startTransition] = useTransition();
+
+  return (
+    <section className="mt-5 rounded-lg border border-neutral-200 bg-white p-4">
+      <h3 className="text-sm font-bold text-charcoal">Internal Staff Notes</h3>
+      <div className="mt-4 space-y-3">
+        {notes === undefined ? (
+          <p className="text-sm font-semibold text-steel-gray">Loading notes...</p>
+        ) : notes.length ? (
+          notes.map((note) => (
+            <article
+              className="rounded-lg border border-neutral-200 bg-neutral-50 p-4"
+              key={note._id}
+            >
+              <p className="text-sm leading-6 text-charcoal">{note.body}</p>
+              <p className="mt-3 text-xs font-semibold text-steel-gray">
+                {formatDate(note._creationTime)} by {note.createdByEmail}
+              </p>
+            </article>
+          ))
+        ) : (
+          <p className="text-sm text-steel-gray">No internal notes yet.</p>
+        )}
+      </div>
+      <form
+        className="mt-5 grid gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setMessage(null);
+
+          if (!body.trim()) {
+            setMessageTone("error");
+            setMessage("Internal note cannot be empty.");
+            return;
+          }
+
+          startTransition(() => {
+            void addNote({ body, registrationId })
+              .then(() => {
+                setBody("");
+                setMessageTone("success");
+                setMessage("Internal note saved.");
+              })
+              .catch((error) => {
+                setMessageTone("error");
+                setMessage(
+                  error instanceof Error
+                    ? error.message
+                    : "Internal note could not be saved.",
+                );
+              });
+          });
+        }}
+      >
+        <label className="grid gap-2 text-sm font-semibold text-charcoal">
+          Add internal note
+          <textarea
+            className="min-h-28 rounded-lg border border-neutral-300 bg-white p-3 text-sm font-normal outline-none transition focus:border-muted-gold focus:ring-2 focus:ring-muted-gold/30"
+            disabled={isPending}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+          />
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button disabled={isPending} type="submit">
+            {isPending ? "Saving..." : "Save Note"}
+          </Button>
+          {message ? (
+            <p
+              className={`text-sm font-semibold ${
+                messageTone === "error" ? "text-medical-red" : "text-field-olive"
+              }`}
+            >
+              {message}
+            </p>
+          ) : null}
+        </div>
+      </form>
+    </section>
   );
 }
 

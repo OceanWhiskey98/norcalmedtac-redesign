@@ -189,6 +189,48 @@ export const getRegistration = query({
   },
 });
 
+export const listRegistrationNotes = query({
+  args: { registrationId: v.id("registrations") },
+  handler: async (ctx, args) => {
+    await getAdminEmail(ctx);
+
+    return await ctx.db
+      .query("registrationAdminNotes")
+      .withIndex("by_registrationId", (q) =>
+        q.eq("registrationId", args.registrationId),
+      )
+      .order("asc")
+      .take(200);
+  },
+});
+
+export const addRegistrationNote = mutation({
+  args: {
+    body: v.string(),
+    registrationId: v.id("registrations"),
+  },
+  handler: async (ctx, args) => {
+    const adminEmail = await getAdminEmail(ctx);
+    const registration = await ctx.db.get(args.registrationId);
+
+    if (!registration) {
+      throw new ConvexError("Registration not found.");
+    }
+
+    const body = args.body.trim();
+
+    if (!body) {
+      throw new ConvexError("Internal note cannot be empty.");
+    }
+
+    return await ctx.db.insert("registrationAdminNotes", {
+      body,
+      createdByEmail: adminEmail,
+      registrationId: args.registrationId,
+    });
+  },
+});
+
 export const updateRegistrationStatus = mutation({
   args: {
     classCapacity: v.optional(v.number()),

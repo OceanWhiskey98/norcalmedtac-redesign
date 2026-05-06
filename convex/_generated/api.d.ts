@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as account from "../account.js";
+import type * as accountMaintenance from "../accountMaintenance.js";
 import type * as admin from "../admin.js";
 import type * as adminAllowlist from "../adminAllowlist.js";
 import type * as auth from "../auth.js";
@@ -21,6 +23,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
+  accountMaintenance: typeof accountMaintenance;
   admin: typeof admin;
   adminAllowlist: typeof adminAllowlist;
   auth: typeof auth;

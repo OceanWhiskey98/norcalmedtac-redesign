@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
@@ -16,6 +17,9 @@ const navItems = [
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isAuthenticated } = useConvexAuth();
+  const { signOut } = useAuthActions();
+  const [isPending, startTransition] = useTransition();
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-charcoal text-white">
@@ -59,6 +63,27 @@ export function Header() {
         <div className="hidden items-center gap-2 md:flex">
           <Button
             className="border-white/20 text-white hover:bg-white/10"
+            href={isAuthenticated ? "/account" : "/account/sign-in"}
+            variant="ghost"
+          >
+            {isAuthenticated ? "Account" : "Sign in"}
+          </Button>
+          {isAuthenticated ? (
+            <Button
+              className="border-white/20 text-white hover:bg-white/10"
+              disabled={isPending}
+              variant="ghost"
+              onClick={() =>
+                startTransition(() => {
+                  void signOut();
+                })
+              }
+            >
+              Sign out
+            </Button>
+          ) : null}
+          <Button
+            className="border-white/20 text-white hover:bg-white/10"
             href="/admin/sign-in"
             variant="ghost"
           >
@@ -86,6 +111,32 @@ export function Header() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  className="block rounded-md px-3 py-3 text-base font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                  href={isAuthenticated ? "/account" : "/account/sign-in"}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {isAuthenticated ? "Account" : "Sign in"}
+                </Link>
+              </li>
+              {isAuthenticated ? (
+                <li>
+                  <button
+                    className="block w-full rounded-md px-3 py-3 text-left text-base font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                    disabled={isPending}
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      startTransition(() => {
+                        void signOut();
+                      });
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </li>
+              ) : null}
               <li>
                 <Link
                   className="block rounded-md px-3 py-3 text-base font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white"

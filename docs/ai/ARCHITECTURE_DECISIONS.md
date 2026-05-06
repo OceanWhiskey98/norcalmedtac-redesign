@@ -56,7 +56,9 @@ Context:
 The original project brief described front-end placeholder interactions only. The repo has evolved to include Convex-backed operational submissions.
 
 Consequences:
-- No direct client writes to Convex.
+- Public operational form writes go through server-side API routes; authenticated
+  admin/account screens may use protected Convex client mutations for workflow
+  and profile updates.
 - `CONVEX_DEPLOY_KEY` must stay server-only.
 - Form components submit to API routes, not Convex directly.
 
@@ -94,7 +96,7 @@ Reason:
 
 Consequences:
 - App auth exists only for privileged staff admin access.
-- No public student accounts or account-specific registration tracking.
+- Public account access is handled separately and does not grant admin access.
 - Google OAuth credentials must be configured separately for development and
   production Convex deployments.
 - Sanity Studio relies on Sanity auth.
@@ -290,3 +292,30 @@ Consequences:
 - Registration confirmation checks class capacity before updating to
   `confirmed`.
 - Inquiry statuses are `new`, `in_review`, `responded`, and `closed`.
+
+---
+
+## ADR-016: Public Accounts Use Convex Auth Google OAuth
+
+Decision:
+Use Convex Auth with Google OAuth for public account access at `/account`.
+Public accounts are not allowlist-gated and are separate from staff admin
+authorization.
+
+Reason:
+- Reuses the existing Convex Auth foundation without adding passwords or email
+  delivery.
+- Keeps public forms low-friction by making sign-in optional.
+- Lets students review registrations, waitlist requests, and inquiries without
+  changing staff workflow.
+
+Consequences:
+- Signed-in public submissions are linked server-side from authenticated Convex
+  identity, not client-supplied user ids.
+- Existing anonymous submissions can be shown by verified normalized email after
+  email-normalization backfill.
+- The v1 account portal is view-only for operational records.
+- Profile edits support future form prefill and do not rewrite historical
+  submissions.
+- Public accounts do not add payments, email notifications, self-service
+  cancellation, or admin privileges.

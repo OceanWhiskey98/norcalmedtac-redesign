@@ -6,11 +6,13 @@ export default defineSchema({
   ...authTables,
 
   registrations: defineTable({
+    accountTokenIdentifier: v.optional(v.string()),
     amountDue: v.number(),
     canceledAt: v.union(v.number(), v.null()),
     classSlug: v.string(),
     currency: v.literal("usd"),
     email: v.string(),
+    emailNormalized: v.optional(v.string()),
     firstName: v.string(),
     lastName: v.string(),
     notes: v.union(v.string(), v.null()),
@@ -27,15 +29,20 @@ export default defineSchema({
     updatedAt: v.optional(v.number()),
     updatedByEmail: v.optional(v.string()),
   })
+    .index("by_accountTokenIdentifier", ["accountTokenIdentifier"])
     .index("by_classSlug_and_registrationStatus", [
       "classSlug",
       "registrationStatus",
     ])
     .index("by_classSlug", ["classSlug"])
+    .index("by_email", ["email"])
+    .index("by_emailNormalized", ["emailNormalized"])
     .index("by_registrationStatus", ["registrationStatus"]),
 
   contactInquiries: defineTable({
+    accountTokenIdentifier: v.optional(v.string()),
     email: v.string(),
+    emailNormalized: v.optional(v.string()),
     fullName: v.string(),
     ipHash: v.union(v.string(), v.null()),
     message: v.string(),
@@ -52,11 +59,16 @@ export default defineSchema({
     updatedByEmail: v.optional(v.string()),
     userAgent: v.union(v.string(), v.null()),
   })
+    .index("by_accountTokenIdentifier", ["accountTokenIdentifier"])
+    .index("by_email", ["email"])
+    .index("by_emailNormalized", ["emailNormalized"])
     .index("by_ipHash", ["ipHash"])
     .index("by_status", ["status"]),
 
   groupTrainingInquiries: defineTable({
+    accountTokenIdentifier: v.optional(v.string()),
     email: v.string(),
+    emailNormalized: v.optional(v.string()),
     fullName: v.string(),
     groupSize: v.union(v.number(), v.null()),
     ipHash: v.union(v.string(), v.null()),
@@ -77,6 +89,23 @@ export default defineSchema({
     updatedByEmail: v.optional(v.string()),
     userAgent: v.union(v.string(), v.null()),
   })
+    .index("by_accountTokenIdentifier", ["accountTokenIdentifier"])
+    .index("by_email", ["email"])
+    .index("by_emailNormalized", ["emailNormalized"])
     .index("by_ipHash", ["ipHash"])
     .index("by_status", ["status"]),
+
+  userProfiles: defineTable({
+    authTokenIdentifier: v.string(),
+    createdAt: v.number(),
+    displayName: v.union(v.string(), v.null()),
+    emailNormalized: v.string(),
+    firstName: v.union(v.string(), v.null()),
+    lastName: v.union(v.string(), v.null()),
+    notes: v.union(v.string(), v.null()),
+    phone: v.union(v.string(), v.null()),
+    updatedAt: v.number(),
+  })
+    .index("by_authTokenIdentifier", ["authTokenIdentifier"])
+    .index("by_emailNormalized", ["emailNormalized"]),
 });

@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useConvexAuth } from "@convex-dev/auth/react";
+import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button";
+import { api } from "@/convex/_generated/api";
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -10,9 +13,18 @@ export function ContactForm() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [inquiryId, setInquiryId] = useState<string | null>(null);
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
+  const { isAuthenticated } = useConvexAuth();
+  const profile = useQuery(
+    api.account.getProfile,
+    isAuthenticated ? {} : "skip",
+  );
+  const profileFullName = [profile?.firstName, profile?.lastName]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <form
+      key={profile?._id ?? "anonymous-contact"}
       className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm md:p-8"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -68,10 +80,29 @@ export function ContactForm() {
     >
       <div className="grid gap-4 md:grid-cols-2">
         {[
-          { label: "Name", name: "fullName", type: "text", required: true },
-          { label: "Email", name: "email", type: "email", required: true },
-          { label: "Phone", name: "phone", type: "tel", required: false },
           {
+            defaultValue: profileFullName,
+            label: "Name",
+            name: "fullName",
+            type: "text",
+            required: true,
+          },
+          {
+            defaultValue: profile?.emailNormalized ?? "",
+            label: "Email",
+            name: "email",
+            type: "email",
+            required: true,
+          },
+          {
+            defaultValue: profile?.phone ?? "",
+            label: "Phone",
+            name: "phone",
+            type: "tel",
+            required: false,
+          },
+          {
+            defaultValue: "",
             label: "Training interest",
             name: "trainingInterest",
             type: "text",
@@ -85,6 +116,7 @@ export function ContactForm() {
             {field.label}
             <input
               className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+              defaultValue={field.defaultValue}
               name={field.name}
               placeholder={field.label}
               required={field.required}

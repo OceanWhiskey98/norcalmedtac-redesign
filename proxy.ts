@@ -6,13 +6,31 @@ import {
 
 const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 const isAdminSignInRoute = createRouteMatcher(["/admin/sign-in"]);
+const isAccountRoute = createRouteMatcher(["/account(.*)"]);
+const isAccountSignInRoute = createRouteMatcher(["/account/sign-in"]);
 
 export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
-  if (!isAdminRoute(request)) {
+  if (!isAdminRoute(request) && !isAccountRoute(request)) {
     return;
   }
 
   const isAuthenticated = await convexAuth.isAuthenticated();
+
+  if (isAccountSignInRoute(request) && isAuthenticated) {
+    return nextjsMiddlewareRedirect(request, "/account");
+  }
+
+  if (
+    isAccountRoute(request) &&
+    !isAccountSignInRoute(request) &&
+    !isAuthenticated
+  ) {
+    const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    return nextjsMiddlewareRedirect(
+      request,
+      `/account/sign-in?next=${encodeURIComponent(next)}`,
+    );
+  }
 
   if (isAdminSignInRoute(request) && isAuthenticated) {
     return nextjsMiddlewareRedirect(request, "/admin");
@@ -32,5 +50,10 @@ export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) 
 });
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*", "/api/auth/:path*"],
+  matcher: [
+    "/account/:path*",
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/api/auth/:path*",
+  ],
 };

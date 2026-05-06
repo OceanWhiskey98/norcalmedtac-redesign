@@ -1,5 +1,17 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import type { MutationCtx } from "./_generated/server";
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+async function getAccountTokenIdentifier(
+  ctx: MutationCtx,
+): Promise<string | undefined> {
+  const identity = await ctx.auth.getUserIdentity();
+  return identity?.tokenIdentifier;
+}
 
 export const createRegistrationRequestAtomic = mutation({
   args: {
@@ -17,6 +29,9 @@ export const createRegistrationRequestAtomic = mutation({
     source: v.literal("website"),
   },
   handler: async (ctx, args) => {
+    const accountTokenIdentifier = await getAccountTokenIdentifier(ctx);
+    const emailNormalized = normalizeEmail(args.email);
+
     if (!Number.isInteger(args.seats) || args.seats < 1 || args.seats > 10) {
       return {
         errorCode: "invalid_input",
@@ -39,11 +54,13 @@ export const createRegistrationRequestAtomic = mutation({
 
     if (args.isWaitlistRequest) {
       const registrationId = await ctx.db.insert("registrations", {
+        accountTokenIdentifier,
         amountDue: args.amountDue,
         canceledAt: null,
         classSlug: args.classSlug,
         currency: args.currency,
         email: args.email,
+        emailNormalized,
         firstName: args.firstName,
         lastName: args.lastName,
         notes: args.notes,
@@ -93,11 +110,13 @@ export const createRegistrationRequestAtomic = mutation({
     }
 
     const registrationId = await ctx.db.insert("registrations", {
+      accountTokenIdentifier,
       amountDue: args.amountDue,
       canceledAt: null,
       classSlug: args.classSlug,
       currency: args.currency,
       email: args.email,
+      emailNormalized,
       firstName: args.firstName,
       lastName: args.lastName,
       notes: args.notes,
@@ -200,8 +219,12 @@ export const createContactInquiry = mutation({
     userAgent: v.union(v.string(), v.null()),
   },
   handler: async (ctx, args) => {
+    const accountTokenIdentifier = await getAccountTokenIdentifier(ctx);
+
     return await ctx.db.insert("contactInquiries", {
       ...args,
+      accountTokenIdentifier,
+      emailNormalized: normalizeEmail(args.email),
       source: "website",
       status: "new",
     });
@@ -223,8 +246,12 @@ export const createGroupTrainingInquiry = mutation({
     userAgent: v.union(v.string(), v.null()),
   },
   handler: async (ctx, args) => {
+    const accountTokenIdentifier = await getAccountTokenIdentifier(ctx);
+
     return await ctx.db.insert("groupTrainingInquiries", {
       ...args,
+      accountTokenIdentifier,
+      emailNormalized: normalizeEmail(args.email),
       source: "website",
       status: "new",
     });

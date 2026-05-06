@@ -125,6 +125,7 @@ Use these status markers throughout the roadmap:
 - Contact inquiry backend
 - Group training inquiry backend
 - Staff admin panel with Convex Auth Google OAuth
+- Public account portal with Google OAuth, profile basics, and view-only submission history
 - Class status normalization
 - Sanity fallback seeding workflow
 - Deployment readiness docs/checklists
@@ -132,7 +133,6 @@ Use these status markers throughout the roadmap:
 ### Not implemented yet
 
 - Stripe/payments
-- Public user authentication
 - Email notifications
 - CAPTCHA/Turnstile
 - Real merch checkout
@@ -500,6 +500,25 @@ README.md
 - Runtime secrets documented
 - Seed token process documented
 
+## 3.5 Public account portal
+
+**Status:** Done
+
+Implemented v1 features:
+
+- Google-only public sign-in via Convex Auth
+- Optional sign-in for public registration and inquiry forms
+- Server-side account linking for signed-in registrations, waitlist requests, contact inquiries, and group training inquiries
+- View-only account portal for registrations, waitlists, and inquiries
+- Basic profile fields for future form prefill
+
+Deferred features:
+
+- Passwords or magic-link auth
+- User self-service cancellation or record editing
+- Payment collection
+- Email notifications
+
 ---
 
 ## 3.4 Error and abuse handling
@@ -718,7 +737,7 @@ These should not be implemented unless explicitly requested and scoped as their 
 
 - Stripe/payment processing
 - Real checkout for classes
-- App user accounts
+- Expanded app user account self-service
 - Admin dashboard
 - Email notification automation
 - CAPTCHA/Turnstile

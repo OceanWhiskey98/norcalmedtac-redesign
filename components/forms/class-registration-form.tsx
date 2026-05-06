@@ -1,9 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useConvexAuth } from "@convex-dev/auth/react";
+import { useQuery } from "convex/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { api } from "@/convex/_generated/api";
 import {
   formatCurrency,
   getClassStatusLabel,
@@ -53,6 +56,11 @@ export function ClassRegistrationForm({
   const [seatsRemainingAfterRegistration, setSeatsRemainingAfterRegistration] =
     useState<number | null>(null);
   const [seats, setSeats] = useState(1);
+  const { isAuthenticated } = useConvexAuth();
+  const profile = useQuery(
+    api.account.getProfile,
+    isAuthenticated ? {} : "skip",
+  );
   const total = useMemo(
     () => trainingClass.price * seats,
     [seats, trainingClass.price],
@@ -167,6 +175,7 @@ export function ClassRegistrationForm({
           {formHelpText}
         </p>
         <form
+          key={profile?._id ?? "anonymous-registration"}
           className="mt-8 grid gap-5"
           onSubmit={async (event) => {
             event.preventDefault();
@@ -224,22 +233,43 @@ export function ClassRegistrationForm({
         >
           <div className="grid gap-4 md:grid-cols-2">
             {[
-              ["First name", "firstName"],
-              ["Last name", "lastName"],
-              ["Email", "email"],
-              ["Phone", "phone"],
-            ].map(([label, name]) => (
+              {
+                defaultValue: profile?.firstName ?? "",
+                label: "First name",
+                name: "firstName",
+                type: "text",
+              },
+              {
+                defaultValue: profile?.lastName ?? "",
+                label: "Last name",
+                name: "lastName",
+                type: "text",
+              },
+              {
+                defaultValue: profile?.emailNormalized ?? "",
+                label: "Email",
+                name: "email",
+                type: "email",
+              },
+              {
+                defaultValue: profile?.phone ?? "",
+                label: "Phone",
+                name: "phone",
+                type: "text",
+              },
+            ].map((field) => (
               <label
                 className="grid gap-2 text-sm font-medium text-neutral-900"
-                key={label}
+                key={field.name}
               >
-                {label}
+                {field.label}
                 <input
                   className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
-                  name={name}
-                  placeholder={label}
+                  defaultValue={field.defaultValue}
+                  name={field.name}
+                  placeholder={field.label}
                   required
-                  type={name === "email" ? "email" : "text"}
+                  type={field.type}
                 />
               </label>
             ))}

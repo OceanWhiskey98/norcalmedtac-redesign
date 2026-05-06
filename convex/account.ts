@@ -1,0 +1,340 @@
+import { ConvexError, v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
+
+type AccountIdentity = {
+  emailNormalized: string;
+  name: string | null;
+  tokenIdentifier: string;
+};
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function normalizeOptionalText(value: string | null | undefined): string | null {
+  const normalized = value?.trim() ?? "";
+  return normalized ? normalized : null;
+}
+
+async function getAccountIdentity(
+  ctx: QueryCtx | MutationCtx,
+): Promise<AccountIdentity> {
+  const identity = await ctx.auth.getUserIdentity();
+  const email = identity?.email ? normalizeEmail(identity.email) : null;
+
+  if (!identity?.tokenIdentifier || !email) {
+    throw new ConvexError("Sign in is required.");
+  }
+
+  return {
+    emailNormalized: email,
+    name: identity.name ?? null,
+    tokenIdentifier: identity.tokenIdentifier,
+  };
+}
+
+async function getProfileByTokenIdentifier(
+  ctx: QueryCtx | MutationCtx,
+  tokenIdentifier: string,
+) {
+  return await ctx.db
+    .query("userProfiles")
+    .withIndex("by_authTokenIdentifier", (q) =>
+      q.eq("authTokenIdentifier", tokenIdentifier),
+    )
+    .unique();
+}
+
+function dedupeById<T extends { _creationTime: number; _id: string }>(
+  rows: T[],
+): T[] {
+  return Array.from(new Map(rows.map((row) => [row._id, row])).values()).sort(
+    (a, b) => b._creationTime - a._creationTime,
+  );
+}
+
+export const viewer = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    const emailNormalized = identity?.email ? normalizeEmail(identity.email) : null;
+
+    return {
+      displayName: identity?.name ?? null,
+      email: emailNormalized,
+      isAuthenticated: Boolean(identity),
+    };
+  },
+});
+
+export const getOrCreateProfile = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const accountIdentity = await getAccountIdentity(ctx);
+    const existing = await getProfileByTokenIdentifier(
+      ctx,
+      accountIdentity.tokenIdentifier,
+    );
+    const now = Date.now();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        displayName: existing.displayName ?? accountIdentity.name,
+        emailNormalized: accountIdentity.emailNormalized,
+        updatedAt: now,
+      });
+
+      return await ctx.db.get(existing._id);
+    }
+
+    const profileId = await ctx.db.insert("userProfiles", {
+      authTokenIdentifier: accountIdentity.tokenIdentifier,
+      createdAt: now,
+      displayName: accountIdentity.name,
+      emailNormalized: accountIdentity.emailNormalized,
+      firstName: null,
+      lastName: null,
+      notes: null,
+      phone: null,
+      updatedAt: now,
+    });
+
+    return await ctx.db.get(profileId);
+  },
+});
+
+export const getProfile = query({
+  args: {},
+  handler: async (ctx) => {
+    const accountIdentity = await getAccountIdentity(ctx);
+    return await getProfileByTokenIdentifier(
+      ctx,
+      accountIdentity.tokenIdentifier,
+    );
+  },
+});
+
+export const updateProfile = mutation({
+  args: {
+    firstName: v.union(v.string(), v.null()),
+    lastName: v.union(v.string(), v.null()),
+    notes: v.union(v.string(), v.null()),
+    phone: v.union(v.string(), v.null()),
+  },
+  handler: async (ctx, args) => {
+    const accountIdentity = await getAccountIdentity(ctx);
+    const existing = await getProfileByTokenIdentifier(
+      ctx,
+      accountIdentity.tokenIdentifier,
+    );
+    const now = Date.now();
+    const patch = {
+      displayName: accountIdentity.name,
+      emailNormalized: accountIdentity.emailNormalized,
+      firstName: normalizeOptionalText(args.firstName),
+      lastName: normalizeOptionalText(args.lastName),
+      notes: normalizeOptionalText(args.notes),
+      phone: normalizeOptionalText(args.phone),
+      updatedAt: now,
+    };
+
+    if (existing) {
+      await ctx.db.patch(existing._id, patch);
+      return await ctx.db.get(existing._id);
+    }
+
+    const profileId = await ctx.db.insert("userProfiles", {
+      authTokenIdentifier: accountIdentity.tokenIdentifier,
+      createdAt: now,
+      ...patch,
+    });
+
+    return await ctx.db.get(profileId);
+  },
+});
+
+export const linkMatchingEmailRecords = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const accountIdentity = await getAccountIdentity(ctx);
+    let updated = 0;
+
+    const registrations = await ctx.db
+      .query("registrations")
+      .withIndex("by_email", (q) => q.eq("email", accountIdentity.emailNormalized))
+      .take(100);
+    for (const row of registrations) {
+      if (
+        row.accountTokenIdentifier !== accountIdentity.tokenIdentifier ||
+        row.emailNormalized !== accountIdentity.emailNormalized
+      ) {
+        await ctx.db.patch(row._id, {
+          accountTokenIdentifier: accountIdentity.tokenIdentifier,
+          emailNormalized: accountIdentity.emailNormalized,
+        });
+        updated += 1;
+      }
+    }
+
+    const contactInquiries = await ctx.db
+      .query("contactInquiries")
+      .withIndex("by_email", (q) => q.eq("email", accountIdentity.emailNormalized))
+      .take(100);
+    for (const row of contactInquiries) {
+      if (
+        row.accountTokenIdentifier !== accountIdentity.tokenIdentifier ||
+        row.emailNormalized !== accountIdentity.emailNormalized
+      ) {
+        await ctx.db.patch(row._id, {
+          accountTokenIdentifier: accountIdentity.tokenIdentifier,
+          emailNormalized: accountIdentity.emailNormalized,
+        });
+        updated += 1;
+      }
+    }
+
+    const groupTrainingInquiries = await ctx.db
+      .query("groupTrainingInquiries")
+      .withIndex("by_email", (q) => q.eq("email", accountIdentity.emailNormalized))
+      .take(100);
+    for (const row of groupTrainingInquiries) {
+      if (
+        row.accountTokenIdentifier !== accountIdentity.tokenIdentifier ||
+        row.emailNormalized !== accountIdentity.emailNormalized
+      ) {
+        await ctx.db.patch(row._id, {
+          accountTokenIdentifier: accountIdentity.tokenIdentifier,
+          emailNormalized: accountIdentity.emailNormalized,
+        });
+        updated += 1;
+      }
+    }
+
+    return { updated };
+  },
+});
+
+async function getAccountRegistrations(ctx: QueryCtx) {
+  const accountIdentity = await getAccountIdentity(ctx);
+  const byAccount = await ctx.db
+    .query("registrations")
+    .withIndex("by_accountTokenIdentifier", (q) =>
+      q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
+    )
+    .order("desc")
+    .take(100);
+  const byEmail = await ctx.db
+    .query("registrations")
+    .withIndex("by_emailNormalized", (q) =>
+      q.eq("emailNormalized", accountIdentity.emailNormalized),
+    )
+    .order("desc")
+    .take(100);
+
+  return dedupeById([...byAccount, ...byEmail]);
+}
+
+async function getAccountContactInquiries(ctx: QueryCtx) {
+  const accountIdentity = await getAccountIdentity(ctx);
+  const byAccount = await ctx.db
+    .query("contactInquiries")
+    .withIndex("by_accountTokenIdentifier", (q) =>
+      q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
+    )
+    .order("desc")
+    .take(100);
+  const byEmail = await ctx.db
+    .query("contactInquiries")
+    .withIndex("by_emailNormalized", (q) =>
+      q.eq("emailNormalized", accountIdentity.emailNormalized),
+    )
+    .order("desc")
+    .take(100);
+
+  return dedupeById([...byAccount, ...byEmail]);
+}
+
+async function getAccountGroupTrainingInquiries(ctx: QueryCtx) {
+  const accountIdentity = await getAccountIdentity(ctx);
+  const byAccount = await ctx.db
+    .query("groupTrainingInquiries")
+    .withIndex("by_accountTokenIdentifier", (q) =>
+      q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
+    )
+    .order("desc")
+    .take(100);
+  const byEmail = await ctx.db
+    .query("groupTrainingInquiries")
+    .withIndex("by_emailNormalized", (q) =>
+      q.eq("emailNormalized", accountIdentity.emailNormalized),
+    )
+    .order("desc")
+    .take(100);
+
+  return dedupeById([...byAccount, ...byEmail]);
+}
+
+export const dashboard = query({
+  args: {},
+  handler: async (ctx) => {
+    const [registrations, contactInquiries, groupTrainingInquiries] =
+      await Promise.all([
+        getAccountRegistrations(ctx),
+        getAccountContactInquiries(ctx),
+        getAccountGroupTrainingInquiries(ctx),
+      ]);
+
+    return {
+      contactInquiries: contactInquiries.slice(0, 5),
+      groupTrainingInquiries: groupTrainingInquiries.slice(0, 5),
+      registrations: registrations.slice(0, 5),
+      totals: {
+        confirmedRegistrations: registrations.filter(
+          (row) => row.registrationStatus === "confirmed",
+        ).length,
+        contactInquiries: contactInquiries.length,
+        groupTrainingInquiries: groupTrainingInquiries.length,
+        registrations: registrations.filter(
+          (row) => row.registrationStatus !== "waitlist_requested",
+        ).length,
+        waitlistRequests: registrations.filter(
+          (row) => row.registrationStatus === "waitlist_requested",
+        ).length,
+      },
+    };
+  },
+});
+
+export const listRegistrations = query({
+  args: { kind: v.union(v.literal("registration"), v.literal("waitlist")) },
+  handler: async (ctx, args) => {
+    const registrations = await getAccountRegistrations(ctx);
+
+    return registrations.filter((row) =>
+      args.kind === "waitlist"
+        ? row.registrationStatus === "waitlist_requested"
+        : row.registrationStatus !== "waitlist_requested",
+    );
+  },
+});
+
+export const listInquiries = query({
+  args: {},
+  handler: async (ctx) => {
+    const [contactInquiries, groupTrainingInquiries] = await Promise.all([
+      getAccountContactInquiries(ctx),
+      getAccountGroupTrainingInquiries(ctx),
+    ]);
+
+    return {
+      contactInquiries,
+      groupTrainingInquiries,
+    };
+  },
+});
+
+export type AccountRegistration = Doc<"registrations">;
+export type AccountContactInquiry = Doc<"contactInquiries">;
+export type AccountGroupTrainingInquiry = Doc<"groupTrainingInquiries">;

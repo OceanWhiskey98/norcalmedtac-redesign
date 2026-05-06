@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import {
@@ -208,13 +209,19 @@ export async function POST(request: Request) {
     );
   }
 
+  const authToken = await convexAuthNextjsToken();
   let inquiryId: string;
   try {
-    inquiryId = await fetchMutation(api.submissions.createGroupTrainingInquiry, {
+    const mutationArgs = {
       ...parsedPayload.inquiry,
       userAgent,
       ipHash,
-    });
+    };
+    inquiryId = authToken
+      ? await fetchMutation(api.submissions.createGroupTrainingInquiry, mutationArgs, {
+          token: authToken,
+        })
+      : await fetchMutation(api.submissions.createGroupTrainingInquiry, mutationArgs);
   } catch (error) {
     console.error("Convex group training inquiry insert failed.", error);
 

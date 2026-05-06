@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { fetchMutation } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import {
@@ -173,14 +174,17 @@ export async function POST(request: Request) {
     source: "website",
   };
 
-  const atomicResult = await fetchMutation(
-    api.submissions.createRegistrationRequestAtomic,
-    {
-      ...registrationInsertBase,
-      classCapacity: trainingClass.capacity,
-      isWaitlistRequest,
-    },
-  );
+  const authToken = await convexAuthNextjsToken();
+  const atomicArgs = {
+    ...registrationInsertBase,
+    classCapacity: trainingClass.capacity,
+    isWaitlistRequest,
+  };
+  const atomicResult = authToken
+    ? await fetchMutation(api.submissions.createRegistrationRequestAtomic, atomicArgs, {
+        token: authToken,
+      })
+    : await fetchMutation(api.submissions.createRegistrationRequestAtomic, atomicArgs);
 
   if (!atomicResult.ok) {
 

@@ -90,11 +90,11 @@ Merchandise may use ecommerce language, but merch must stay separate from class 
 - Tailwind CSS
 - Sanity CMS with embedded Studio at `/studio`
 - Convex for operational submissions
-- Convex Auth with Google OAuth for staff-only admin access
+- Convex Auth with Google OAuth for staff admin access and public account access
 - Server-side Convex mutations/queries via Next.js route handlers
 - npm on Windows PowerShell, usually via `npm.cmd`
 
-No Stripe, no payment collection, no public student accounts, no email notifications, and no CAPTCHA/Turnstile are implemented yet.
+No Stripe, no payment collection, no email notifications, and no CAPTCHA/Turnstile are implemented yet.
 
 ---
 
@@ -269,12 +269,21 @@ Tables:
 registrations
 contactInquiries
 groupTrainingInquiries
+userProfiles
 ```
 
-Convex is not used directly from client components. Public forms post to server-side API routes.
+Public operational forms post to server-side API routes. Authenticated admin
+and account screens may use Convex client hooks for protected queries and
+profile/workflow mutations.
 
 Staff admin routes use Convex Auth Google OAuth and protected Convex
 queries/mutations. Access is restricted by `ADMIN_EMAIL_ALLOWLIST`.
+
+Public account routes use Convex Auth Google OAuth without the admin allowlist.
+Signed-in public submissions are linked to the authenticated Convex identity and
+to normalized verified email for account review. Existing anonymous submissions
+can appear in the account portal after normalized-email backfill when the
+submitted email matches the verified Google email.
 
 ---
 
@@ -365,6 +374,7 @@ Implemented:
 - Class status normalization
 - Waitlist storage as distinct registration status
 - Staff admin panel with Convex Auth Google OAuth
+- Public account portal with Google sign-in, view-only submissions, and profile basics
 - Admin registration/inquiry viewing and status triage
 - Sanity seed workflow restored/documented
 - Convex schema/indexes and operations workflow established
@@ -374,5 +384,4 @@ Not implemented:
 - Payments
 - Email notifications
 - CAPTCHA/Turnstile
-- Public student accounts
 - App-managed password reset for staff auth

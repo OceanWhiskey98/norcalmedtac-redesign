@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useConvexAuth } from "@convex-dev/auth/react";
+import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button";
+import { api } from "@/convex/_generated/api";
 
 export function GroupInquiryForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -10,9 +13,18 @@ export function GroupInquiryForm() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [inquiryId, setInquiryId] = useState<string | null>(null);
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
+  const { isAuthenticated } = useConvexAuth();
+  const profile = useQuery(
+    api.account.getProfile,
+    isAuthenticated ? {} : "skip",
+  );
+  const profileFullName = [profile?.firstName, profile?.lastName]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <form
+      key={profile?._id ?? "anonymous-group"}
       className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm md:p-8"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -72,16 +84,36 @@ export function GroupInquiryForm() {
     >
       <div className="grid gap-4 md:grid-cols-2">
         {[
-          { label: "Name", name: "fullName", type: "text", required: true },
           {
+            defaultValue: profileFullName,
+            label: "Name",
+            name: "fullName",
+            type: "text",
+            required: true,
+          },
+          {
+            defaultValue: "",
             label: "Organization",
             name: "organization",
             type: "text",
             required: false,
           },
-          { label: "Email", name: "email", type: "email", required: true },
-          { label: "Phone", name: "phone", type: "tel", required: false },
           {
+            defaultValue: profile?.emailNormalized ?? "",
+            label: "Email",
+            name: "email",
+            type: "email",
+            required: true,
+          },
+          {
+            defaultValue: profile?.phone ?? "",
+            label: "Phone",
+            name: "phone",
+            type: "tel",
+            required: false,
+          },
+          {
+            defaultValue: "",
             label: "Group size",
             name: "groupSize",
             type: "number",
@@ -90,18 +122,21 @@ export function GroupInquiryForm() {
             max: 5000,
           },
           {
+            defaultValue: "",
             label: "Training type",
             name: "trainingType",
             type: "text",
             required: false,
           },
           {
+            defaultValue: "",
             label: "Preferred date range",
             name: "preferredDateRange",
             type: "text",
             required: false,
           },
           {
+            defaultValue: "",
             label: "Location",
             name: "location",
             type: "text",
@@ -115,6 +150,7 @@ export function GroupInquiryForm() {
             {field.label}
             <input
               className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+              defaultValue={field.defaultValue}
               max={field.max}
               min={field.min}
               name={field.name}

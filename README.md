@@ -148,10 +148,27 @@ Registration and waitlist behavior:
 8. Full/closed classes do not allow normal registration.
 9. The page shows the registration confirmation state.
 
-No payment is collected. There is no Stripe integration, class checkout, public
-student account system, email notification system, or password reset flow.
+No payment is collected. There is no Stripe integration, class checkout, email
+notification system, or password reset flow.
 
 Capacity enforcement is transaction-safe via a Convex mutation transaction.
+
+### Public Accounts
+
+Public account access is available at `/account` and uses the same Convex Auth
+Google OAuth foundation as the staff admin panel. Public accounts are not
+allowlist-gated and do not grant staff access.
+
+Account behavior:
+
+- Sign-in remains optional for public forms.
+- Signed-in registration, waitlist, contact, and group training submissions are
+  linked server-side to the authenticated Convex identity.
+- Older submissions can appear in the portal when their normalized submitted
+  email matches the verified Google email.
+- The account portal is view-only for operational submissions.
+- Profile edits save contact basics for future form prefill and do not rewrite
+  historical registrations or inquiries.
 
 ### Inquiry Backend
 

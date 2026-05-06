@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import {
@@ -150,13 +151,19 @@ export async function POST(request: Request) {
     );
   }
 
+  const authToken = await convexAuthNextjsToken();
   let inquiryId: string;
   try {
-    inquiryId = await fetchMutation(api.submissions.createContactInquiry, {
+    const mutationArgs = {
       ...parsedPayload.inquiry,
       userAgent,
       ipHash,
-    });
+    };
+    inquiryId = authToken
+      ? await fetchMutation(api.submissions.createContactInquiry, mutationArgs, {
+          token: authToken,
+        })
+      : await fetchMutation(api.submissions.createContactInquiry, mutationArgs);
   } catch (error) {
     console.error("Convex contact inquiry insert failed.", error);
     return NextResponse.json(

@@ -397,7 +397,7 @@ function RosterTable({
                       >
                         {activeActionId === registration._id
                           ? "Updating..."
-                          : actionLabel ?? "Promote"}
+                          : actionLabel ?? "Add to roster"}
                       </button>
                       {onOverrideAction ? (
                         <button
@@ -406,7 +406,7 @@ function RosterTable({
                           type="button"
                           onClick={() => onOverrideAction(registration._id)}
                         >
-                          Promote over capacity
+                          Add over capacity
                         </button>
                       ) : null}
                     </div>

@@ -94,10 +94,13 @@ export const getOrCreateProfile = mutation({
       createdAt: now,
       displayName: accountIdentity.name,
       emailNormalized: accountIdentity.emailNormalized,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
       firstName: null,
       lastName: null,
       notes: null,
       phone: null,
+      trainingInterests: null,
       updatedAt: now,
     });
 
@@ -118,10 +121,13 @@ export const getProfile = query({
 
 export const updateProfile = mutation({
   args: {
+    emergencyContactName: v.union(v.string(), v.null()),
+    emergencyContactPhone: v.union(v.string(), v.null()),
     firstName: v.union(v.string(), v.null()),
     lastName: v.union(v.string(), v.null()),
     notes: v.union(v.string(), v.null()),
     phone: v.union(v.string(), v.null()),
+    trainingInterests: v.union(v.string(), v.null()),
   },
   handler: async (ctx, args) => {
     const accountIdentity = await getAccountIdentity(ctx);
@@ -133,10 +139,13 @@ export const updateProfile = mutation({
     const patch = {
       displayName: accountIdentity.name,
       emailNormalized: accountIdentity.emailNormalized,
+      emergencyContactName: normalizeOptionalText(args.emergencyContactName),
+      emergencyContactPhone: normalizeOptionalText(args.emergencyContactPhone),
       firstName: normalizeOptionalText(args.firstName),
       lastName: normalizeOptionalText(args.lastName),
       notes: normalizeOptionalText(args.notes),
       phone: normalizeOptionalText(args.phone),
+      trainingInterests: normalizeOptionalText(args.trainingInterests),
       updatedAt: now,
     };
 
@@ -317,6 +326,25 @@ export const listRegistrations = query({
         ? row.registrationStatus === "waitlist_requested"
         : row.registrationStatus !== "waitlist_requested",
     );
+  },
+});
+
+export const getRegistration = query({
+  args: { id: v.id("registrations") },
+  handler: async (ctx, args) => {
+    const accountIdentity = await getAccountIdentity(ctx);
+    const registration = await ctx.db.get(args.id);
+
+    if (!registration) {
+      return null;
+    }
+
+    const belongsToAccount =
+      registration.accountTokenIdentifier === accountIdentity.tokenIdentifier ||
+      registration.emailNormalized === accountIdentity.emailNormalized ||
+      registration.email === accountIdentity.emailNormalized;
+
+    return belongsToAccount ? registration : null;
   },
 });
 

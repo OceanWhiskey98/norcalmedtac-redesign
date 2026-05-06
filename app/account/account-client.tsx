@@ -6,10 +6,14 @@ import { useEffect, useState, useTransition } from "react";
 import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import type { Doc } from "@/convex/_generated/dataModel";
+import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type {
+  AccountClassSummary,
+  AccountClassSummaryMap,
+} from "@/app/account/class-summaries";
 
 type RegistrationStatus =
   | "pending"
@@ -38,6 +42,40 @@ function formatMoney(cents: number) {
     currency: "USD",
     style: "currency",
   }).format(cents / 100);
+}
+
+function formatClassDate(date: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+function formatClassTime(classSummary: AccountClassSummary) {
+  return `${classSummary.startTime} - ${classSummary.endTime}`;
+}
+
+function formatClassLocation(classSummary: AccountClassSummary) {
+  return [
+    classSummary.locationName,
+    [classSummary.locationCity, classSummary.locationState]
+      .filter(Boolean)
+      .join(", "),
+  ]
+    .filter(Boolean)
+    .join(" - ");
+}
+
+function accountClassStatusLabel(status: AccountClassSummary["status"]) {
+  const labels: Record<AccountClassSummary["status"], string> = {
+    closed: "Closed",
+    full: "Sold Out",
+    limited: "Limited Seats",
+    open: "Open",
+    waitlist: "Waitlist",
+  };
+
+  return labels[status];
 }
 
 function registrationStatusLabel(status: RegistrationStatus) {
@@ -71,6 +109,21 @@ function statusTone(status: RegistrationStatus | InquiryStatus) {
     return "neutral";
   }
   return "red";
+}
+
+function nextStepCopy(status: RegistrationStatus) {
+  const copy: Record<RegistrationStatus, string> = {
+    canceled:
+      "This record is no longer active. Contact NorCal MedTac if you have questions about this class record.",
+    confirmed:
+      "Staff has marked this registration confirmed. Review the class details, arrival expectations, and what to bring before attending.",
+    pending:
+      "Your registration request was received. Staff will review the request and follow up as needed. No payment has been collected.",
+    waitlist_requested:
+      "Your waitlist request was received. Staff can follow up if a seat becomes available or if another class date is a better fit. No payment has been collected.",
+  };
+
+  return copy[status];
 }
 
 function EmptyState({ label }: { label: string }) {
@@ -220,7 +273,11 @@ export function AccountFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AccountDashboard() {
+export function AccountDashboard({
+  classSummaries,
+}: {
+  classSummaries: AccountClassSummaryMap;
+}) {
   const dashboard = useQuery(api.account.dashboard);
 
   if (dashboard === undefined) {
@@ -252,7 +309,11 @@ export function AccountDashboard() {
         ))}
       </section>
       <section className="grid gap-5 lg:grid-cols-3">
-        <RecentRegistrations rows={dashboard.registrations} title="Recent registrations" />
+        <RecentRegistrations
+          classSummaries={classSummaries}
+          rows={dashboard.registrations}
+          title="Recent registrations"
+        />
         <RecentInquiries rows={dashboard.contactInquiries} title="Recent contact inquiries" />
         <RecentInquiries rows={dashboard.groupTrainingInquiries} title="Recent group inquiries" />
       </section>
@@ -261,9 +322,11 @@ export function AccountDashboard() {
 }
 
 function RecentRegistrations({
+  classSummaries,
   rows,
   title,
 }: {
+  classSummaries: AccountClassSummaryMap;
   rows: Doc<"registrations">[];
   title: string;
 }) {
@@ -272,7 +335,13 @@ function RecentRegistrations({
       <h2 className="text-lg font-bold text-charcoal">{title}</h2>
       <div className="mt-4 space-y-3">
         {rows.length ? (
-          rows.map((row) => <RegistrationSummary key={row._id} registration={row} />)
+          rows.map((row) => (
+            <RegistrationSummary
+              classSummary={classSummaries[row.classSlug]}
+              key={row._id}
+              registration={row}
+            />
+          ))
         ) : (
           <p className="text-sm text-charcoal/62">No records found.</p>
         )}
@@ -303,17 +372,28 @@ function RecentInquiries({
 }
 
 function RegistrationSummary({
+  classSummary,
   registration,
 }: {
+  classSummary?: AccountClassSummary;
   registration: Doc<"registrations">;
 }) {
+  const detailHref =
+    registration.registrationStatus === "waitlist_requested"
+      ? `/account/waitlist/${registration._id}`
+      : `/account/registrations/${registration._id}`;
+
   return (
     <article className="border-t border-neutral-100 pt-3 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-charcoal">{registration.classSlug}</p>
+          <Link className="font-semibold text-charcoal hover:text-medical-red" href={detailHref}>
+            {classSummary?.title ?? registration.classSlug}
+          </Link>
           <p className="mt-1 text-xs text-charcoal/58">
-            {formatDate(registration._creationTime)}
+            {classSummary
+              ? `${formatClassDate(classSummary.date)} - ${formatClassTime(classSummary)} - ${formatClassLocation(classSummary)} - ${accountClassStatusLabel(classSummary.status)}`
+              : `Submitted ${formatDate(registration._creationTime)}`}
           </p>
         </div>
         <Badge tone={statusTone(registration.registrationStatus)}>
@@ -347,8 +427,10 @@ function InquirySummary({
 }
 
 export function AccountRegistrationsView({
+  classSummaries,
   kind,
 }: {
+  classSummaries: AccountClassSummaryMap;
   kind: "registration" | "waitlist";
 }) {
   const registrations = useQuery(api.account.listRegistrations, { kind });
@@ -370,7 +452,11 @@ export function AccountRegistrationsView({
       />
       <div className="space-y-4">
         {registrations.map((registration) => (
-          <RegistrationRecord key={registration._id} registration={registration} />
+          <RegistrationRecord
+            classSummary={classSummaries[registration.classSlug]}
+            key={registration._id}
+            registration={registration}
+          />
         ))}
         {registrations.length === 0 ? (
           <EmptyState
@@ -387,35 +473,188 @@ export function AccountRegistrationsView({
 }
 
 function RegistrationRecord({
+  classSummary,
   registration,
 }: {
+  classSummary?: AccountClassSummary;
   registration: Doc<"registrations">;
 }) {
+  const detailHref =
+    registration.registrationStatus === "waitlist_requested"
+      ? `/account/waitlist/${registration._id}`
+      : `/account/registrations/${registration._id}`;
+
   return (
     <Card className="p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-charcoal">{registration.classSlug}</h2>
+          <h2 className="text-xl font-bold text-charcoal">
+            {classSummary?.title ?? registration.classSlug}
+          </h2>
           <p className="mt-2 text-sm text-charcoal/62">
-            Submitted {formatDate(registration._creationTime)}
+            {classSummary
+              ? `${formatClassDate(classSummary.date)} - ${formatClassTime(classSummary)}`
+              : `Submitted ${formatDate(registration._creationTime)}`}
           </p>
+          {classSummary ? (
+            <p className="mt-1 text-sm text-charcoal/62">
+              {formatClassLocation(classSummary)}
+            </p>
+          ) : null}
         </div>
         <Badge tone={statusTone(registration.registrationStatus)}>
           {registrationStatusLabel(registration.registrationStatus)}
         </Badge>
       </div>
-      <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Field label="Attendee" value={`${registration.firstName} ${registration.lastName}`} />
         <Field label="Seats" value={registration.seats} />
+        {classSummary ? (
+          <Field
+            label="Class status"
+            value={accountClassStatusLabel(classSummary.status)}
+          />
+        ) : null}
         <Field label="Class price" value={formatMoney(registration.amountDue)} />
         <Field label="Payment" value="Unpaid" />
       </dl>
+      <p className="mt-5 rounded-lg bg-neutral-50 p-4 text-sm leading-6 text-charcoal/70">
+        {nextStepCopy(registration.registrationStatus)}
+      </p>
       {registration.notes ? (
         <div className="mt-5 rounded-lg bg-neutral-50 p-4">
           <Field label="Notes" value={registration.notes} />
         </div>
       ) : null}
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <Button href={detailHref} size="sm">
+          View Record
+        </Button>
+        {classSummary ? (
+          <Button href={`/classes/${classSummary.slug}`} size="sm" variant="outline">
+            Class Details
+          </Button>
+        ) : null}
+      </div>
     </Card>
+  );
+}
+
+export function AccountRegistrationDetailView({
+  classSummaries,
+  id,
+  kind,
+}: {
+  classSummaries: AccountClassSummaryMap;
+  id: string;
+  kind: "registration" | "waitlist";
+}) {
+  const registration = useQuery(api.account.getRegistration, {
+    id: id as Id<"registrations">,
+  });
+  const isWaitlist = kind === "waitlist";
+
+  if (registration === undefined) {
+    return <EmptyState label="Loading account record..." />;
+  }
+
+  if (!registration) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Record Not Found"
+          body="This account could not access the requested registration or waitlist record."
+        />
+        <Button href={isWaitlist ? "/account/waitlist" : "/account/registrations"}>
+          Back to Records
+        </Button>
+      </div>
+    );
+  }
+
+  const classSummary = classSummaries[registration.classSlug];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={isWaitlist ? "Waitlist Record" : "Registration Record"}
+        body="Review the class information and submitted attendee details connected to this account."
+      />
+      <Card className="p-6 md:p-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-medical-red">
+              {isWaitlist ? "Waitlist Request" : "Training Registration"}
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-charcoal">
+              {classSummary?.title ?? registration.classSlug}
+            </h2>
+            <p className="mt-2 text-sm text-charcoal/62">
+              Submitted {formatDate(registration._creationTime)}
+            </p>
+          </div>
+          <Badge tone={statusTone(registration.registrationStatus)}>
+            {registrationStatusLabel(registration.registrationStatus)}
+          </Badge>
+        </div>
+
+        {classSummary ? (
+          <dl className="mt-6 grid gap-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label="Class date" value={formatClassDate(classSummary.date)} />
+            <Field label="Time" value={formatClassTime(classSummary)} />
+            <Field label="Location" value={formatClassLocation(classSummary)} />
+            <Field
+              label="Class status"
+              value={accountClassStatusLabel(classSummary.status)}
+            />
+          </dl>
+        ) : (
+          <p className="mt-6 rounded-lg border border-muted-gold/30 bg-muted-gold/10 p-4 text-sm leading-6 text-charcoal/70">
+            Current class details are not available. The submitted class slug is{" "}
+            <span className="font-semibold">{registration.classSlug}</span>.
+          </p>
+        )}
+
+        <section className="mt-6">
+          <h3 className="text-lg font-bold text-charcoal">Attendee Information</h3>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Field
+              label="Attendee"
+              value={`${registration.firstName} ${registration.lastName}`}
+            />
+            <Field label="Email" value={registration.email} />
+            <Field label="Phone" value={registration.phone} />
+            <Field label="Seats" value={registration.seats} />
+            <Field label="Class price" value={formatMoney(registration.amountDue)} />
+            <Field label="Payment" value="Unpaid" />
+          </dl>
+        </section>
+
+        <section className="mt-6 rounded-lg bg-neutral-50 p-4">
+          <h3 className="text-sm font-bold text-charcoal">What Happens Next</h3>
+          <p className="mt-2 text-sm leading-6 text-charcoal/70">
+            {nextStepCopy(registration.registrationStatus)}
+          </p>
+        </section>
+
+        {registration.notes ? (
+          <section className="mt-6 rounded-lg bg-neutral-50 p-4">
+            <Field label="Submitted notes" value={registration.notes} />
+          </section>
+        ) : null}
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Button href={isWaitlist ? "/account/waitlist" : "/account/registrations"}>
+            Back to Records
+          </Button>
+          {classSummary ? (
+            <Button href={`/classes/${classSummary.slug}`} variant="outline">
+              Class Details
+            </Button>
+          ) : null}
+        </div>
+      </Card>
+    </div>
   );
 }
 
@@ -509,10 +748,19 @@ export function AccountProfileView() {
             const formData = new FormData(event.currentTarget);
             startTransition(() => {
               void updateProfile({
+                emergencyContactName: String(
+                  formData.get("emergencyContactName") ?? "",
+                ),
+                emergencyContactPhone: String(
+                  formData.get("emergencyContactPhone") ?? "",
+                ),
                 firstName: String(formData.get("firstName") ?? ""),
                 lastName: String(formData.get("lastName") ?? ""),
                 notes: String(formData.get("notes") ?? ""),
                 phone: String(formData.get("phone") ?? ""),
+                trainingInterests: String(
+                  formData.get("trainingInterests") ?? "",
+                ),
               })
                 .then(() => setMessage("Profile saved."))
                 .catch((error) =>
@@ -557,7 +805,33 @@ export function AccountProfileView() {
                 {profile?.emailNormalized ?? "Signed in with Google"}
               </p>
             </div>
+            <label className="grid gap-2 text-sm font-medium text-neutral-900">
+              Emergency contact name
+              <input
+                className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+                defaultValue={profile?.emergencyContactName ?? ""}
+                name="emergencyContactName"
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-medium text-neutral-900">
+              Emergency contact phone
+              <input
+                className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+                defaultValue={profile?.emergencyContactPhone ?? ""}
+                name="emergencyContactPhone"
+                type="tel"
+              />
+            </label>
           </div>
+          <label className="grid gap-2 text-sm font-medium text-neutral-900">
+            Training interests
+            <textarea
+              className="min-h-24 rounded-xl border border-neutral-300 bg-white p-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+              defaultValue={profile?.trainingInterests ?? ""}
+              name="trainingInterests"
+              placeholder="CPR, first aid, concealed carry, group training, or other areas of interest."
+            />
+          </label>
           <label className="grid gap-2 text-sm font-medium text-neutral-900">
             Notes/preferences
             <textarea

@@ -100,10 +100,13 @@ export default defineSchema({
     createdAt: v.number(),
     displayName: v.union(v.string(), v.null()),
     emailNormalized: v.string(),
+    emergencyContactName: v.optional(v.union(v.string(), v.null())),
+    emergencyContactPhone: v.optional(v.union(v.string(), v.null())),
     firstName: v.union(v.string(), v.null()),
     lastName: v.union(v.string(), v.null()),
     notes: v.union(v.string(), v.null()),
     phone: v.union(v.string(), v.null()),
+    trainingInterests: v.optional(v.union(v.string(), v.null())),
     updatedAt: v.number(),
   })
     .index("by_authTokenIdentifier", ["authTokenIdentifier"])

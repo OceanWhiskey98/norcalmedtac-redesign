@@ -1,12 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useConvexAuth } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
 
+function setFormValue(
+  form: HTMLFormElement | null,
+  name: string,
+  value: string | null | undefined,
+) {
+  const field = form?.elements.namedItem(name);
+
+  if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+    field.value = value ?? "";
+  }
+}
+
 export function GroupInquiryForm() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -24,6 +37,7 @@ export function GroupInquiryForm() {
 
   return (
     <form
+      ref={formRef}
       key={profile?._id ?? "anonymous-group"}
       className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm md:p-8"
       onSubmit={async (event) => {
@@ -82,6 +96,33 @@ export function GroupInquiryForm() {
         }
       }}
     >
+      {profile ? (
+        <div className="mb-5 rounded-xl border border-field-olive/20 bg-field-olive/5 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm leading-6 text-charcoal/70">
+              Use your saved account profile to fill contact fields. Changes
+              here only affect this group training inquiry.
+            </p>
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setFormValue(formRef.current, "fullName", profileFullName);
+                setFormValue(formRef.current, "email", profile.emailNormalized);
+                setFormValue(formRef.current, "phone", profile.phone);
+                setFormValue(
+                  formRef.current,
+                  "trainingType",
+                  profile.trainingInterests,
+                );
+              }}
+            >
+              Use Profile Info
+            </Button>
+          </div>
+        </div>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         {[
           {
@@ -122,7 +163,7 @@ export function GroupInquiryForm() {
             max: 5000,
           },
           {
-            defaultValue: "",
+            defaultValue: profile?.trainingInterests ?? "",
             label: "Training type",
             name: "trainingType",
             type: "text",

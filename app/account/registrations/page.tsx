@@ -2,11 +2,17 @@ import {
   AccountFrame,
   AccountRegistrationsView,
 } from "@/app/account/account-client";
+import { getAccountClassSummaryMap } from "@/app/account/class-summaries";
 
-export default function AccountRegistrationsPage() {
+export default async function AccountRegistrationsPage() {
+  const classSummaries = await getAccountClassSummaryMap();
+
   return (
     <AccountFrame>
-      <AccountRegistrationsView kind="registration" />
+      <AccountRegistrationsView
+        classSummaries={classSummaries}
+        kind="registration"
+      />
     </AccountFrame>
   );
 }

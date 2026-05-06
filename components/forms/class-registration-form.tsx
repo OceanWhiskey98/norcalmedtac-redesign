@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useConvexAuth } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { Badge } from "@/components/ui/badge";
@@ -45,11 +45,24 @@ function normalizeRegistrationErrorMessage(message: string): string {
   return `${formatRemainingSeats(Number(remainingSeatsMatch[1]))} for this class.`;
 }
 
+function setFormValue(
+  form: HTMLFormElement | null,
+  name: string,
+  value: string | null | undefined,
+) {
+  const field = form?.elements.namedItem(name);
+
+  if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+    field.value = value ?? "";
+  }
+}
+
 export function ClassRegistrationForm({
   content,
   remainingSeats,
   trainingClass,
 }: ClassRegistrationFormProps) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -175,6 +188,7 @@ export function ClassRegistrationForm({
           {formHelpText}
         </p>
         <form
+          ref={formRef}
           key={profile?._id ?? "anonymous-registration"}
           className="mt-8 grid gap-5"
           onSubmit={async (event) => {
@@ -231,6 +245,33 @@ export function ClassRegistrationForm({
             }
           }}
         >
+          {profile ? (
+            <div className="rounded-xl border border-field-olive/20 bg-field-olive/5 p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm leading-6 text-charcoal/70">
+                  Use your saved account profile to fill attendee contact
+                  fields. Changes here only affect this submission.
+                </p>
+                <Button
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setFormValue(formRef.current, "firstName", profile.firstName);
+                    setFormValue(formRef.current, "lastName", profile.lastName);
+                    setFormValue(
+                      formRef.current,
+                      "email",
+                      profile.emailNormalized,
+                    );
+                    setFormValue(formRef.current, "phone", profile.phone);
+                  }}
+                >
+                  Use Profile Info
+                </Button>
+              </div>
+            </div>
+          ) : null}
           <div className="grid gap-4 md:grid-cols-2">
             {[
               {

@@ -38,6 +38,7 @@ const inquiryStatuses: Array<InquiryStatus | "all"> = [
 
 const navItems = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/classes", label: "Classes" },
   { href: "/admin/registrations", label: "Registrations" },
   { href: "/admin/inquiries/contact", label: "Contact Inquiries" },
   { href: "/admin/inquiries/group-training", label: "Group Training" },
@@ -349,8 +350,27 @@ export function DashboardView() {
     <div className="space-y-8">
       <PageHeader
         title="Operations Dashboard"
-        body="Current registration and inquiry queues from Convex."
+        body="Current class management, registration, and inquiry workflows."
       />
+      <section className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-medical-red">
+              Content Management
+            </p>
+            <h2 className="mt-2 text-xl font-bold text-charcoal">
+              Guided class editor
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-steel-gray">
+              Add, edit, close, or duplicate scheduled classes without using
+              Sanity Studio. Use Studio only for images and advanced content.
+            </p>
+          </div>
+          <Button href="/admin/classes" variant="primary">
+            Manage Classes
+          </Button>
+        </div>
+      </section>
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {metrics.map(([label, value]) => (
           <div className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm" key={label}>

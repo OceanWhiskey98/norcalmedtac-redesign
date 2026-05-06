@@ -27,6 +27,7 @@ For Phase 3 closeout and Phase 4 operations prep, use:
 - `docs/ai/ARCHITECTURE_DECISIONS.md`
 - `docs/ai/KNOWN_RISKS.md`
 - `docs/operations/CONVEX_WORKFLOW.md`
+- `docs/operations/CLASS_ADMIN_GUIDE.md`
 
 ## Environment
 
@@ -111,6 +112,13 @@ Sanity webhook setup:
 Run the dev server and open [http://localhost:3000/studio](http://localhost:3000/studio)
 to edit content. Classes are registrations, not products. Merchandise remains
 separate from class registration.
+
+Routine scheduled class editing should happen through
+[http://localhost:3000/admin/classes](http://localhost:3000/admin/classes)
+for allowlisted staff. The guided class admin supports adding, editing,
+duplicating, closing, and publishing classes without exposing the Sanity write
+token to client code. Use `/studio` as the advanced fallback for class images,
+related classes, instructor profiles, and broader page content.
 
 Initial production policy: `/studio` remains publicly reachable and relies on
 Sanity authentication; no additional Vercel/middleware gate is applied for the
@@ -204,6 +212,7 @@ Google OAuth setup:
 
 The panel currently supports:
 
+- Guided scheduled class management at `/admin/classes`
 - Dashboard counts and recent registrations/inquiries
 - Registration and waitlist triage
 - Contact inquiry triage

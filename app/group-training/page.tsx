@@ -8,6 +8,11 @@ import { getGroupTrainingPage } from "@/lib/sanity/group-training";
 
 export default async function GroupTrainingPage() {
   const content = await getGroupTrainingPage();
+  const heroImage = content.heroImage || PLACEHOLDER_IMAGES.groupTraining.workplace;
+  const privateClassImage =
+    content.privateClassImage || PLACEHOLDER_IMAGES.groupTraining.privateClass;
+  const teamTrainingImage =
+    content.teamTrainingImage || PLACEHOLDER_IMAGES.groupTraining.teamTraining;
 
   return (
     <>
@@ -24,10 +29,10 @@ export default async function GroupTrainingPage() {
         <Card className="relative mt-10 aspect-[16/9] max-w-5xl overflow-hidden p-0">
           <Image
             fill
-            alt="Workplace group training placeholder"
+            alt={content.heroImageAlt || "Workplace group training"}
             className="object-cover object-center"
             sizes="(max-width: 768px) 100vw, 960px"
-            src={PLACEHOLDER_IMAGES.groupTraining.workplace}
+            src={heroImage}
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/28 via-black/9 to-transparent" />
         </Card>
@@ -50,20 +55,20 @@ export default async function GroupTrainingPage() {
           <Card className="relative aspect-[16/9] overflow-hidden p-0">
             <Image
               fill
-              alt="Private class group training placeholder"
+              alt={content.privateClassImageAlt || "Private class group training"}
               className="object-cover object-center"
               sizes="(max-width: 768px) 100vw, 50vw"
-              src={PLACEHOLDER_IMAGES.groupTraining.privateClass}
+              src={privateClassImage}
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/18 via-black/4 to-transparent" />
           </Card>
           <Card className="relative aspect-[16/9] overflow-hidden p-0">
             <Image
               fill
-              alt="Team medical training placeholder"
+              alt={content.teamTrainingImageAlt || "Team medical training"}
               className="object-cover object-center"
               sizes="(max-width: 768px) 100vw, 50vw"
-              src={PLACEHOLDER_IMAGES.groupTraining.teamTraining}
+              src={teamTrainingImage}
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/18 via-black/4 to-transparent" />
           </Card>
@@ -117,8 +122,20 @@ export default async function GroupTrainingPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-900" tone="dark">
-        <div className="max-w-3xl">
+      <Section className="relative overflow-hidden bg-neutral-900" tone="dark">
+        {content.credentialsBackgroundImage ? (
+          <>
+            <Image
+              fill
+              alt={content.credentialsBackgroundImageAlt || ""}
+              className="object-cover object-center"
+              sizes="100vw"
+              src={content.credentialsBackgroundImage}
+            />
+            <div className="absolute inset-0 bg-black/62" />
+          </>
+        ) : null}
+        <div className="relative max-w-3xl">
           <Badge tone="gold">{content.credentialsLabel}</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-white md:text-3xl">
             {content.credentialsHeadline}

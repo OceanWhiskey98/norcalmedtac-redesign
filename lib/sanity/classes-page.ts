@@ -19,10 +19,14 @@ const classesPageQuery = groq`
     heroLabel,
     heroHeadline,
     heroBody,
+    "heroImage": heroImage.asset->url,
+    heroImageAlt,
     filterHelperText,
     featuredClassLabel,
     groupTrainingCtaHeadline,
     groupTrainingCtaBody,
+    groupTrainingCtaLabel,
+    groupTrainingCtaHref,
     supportSectionHeadline,
     supportCards[] {
       title,
@@ -68,6 +72,9 @@ function normalizeClassesPageContent(
     heroHeadline:
       document?.heroHeadline ?? fallbackClassesPageContent.heroHeadline,
     heroBody: document?.heroBody ?? fallbackClassesPageContent.heroBody,
+    heroImage: document?.heroImage ?? fallbackClassesPageContent.heroImage,
+    heroImageAlt:
+      document?.heroImageAlt ?? fallbackClassesPageContent.heroImageAlt,
     filterHelperText:
       document?.filterHelperText ?? fallbackClassesPageContent.filterHelperText,
     featuredClassLabel:
@@ -79,6 +86,12 @@ function normalizeClassesPageContent(
     groupTrainingCtaBody:
       document?.groupTrainingCtaBody ??
       fallbackClassesPageContent.groupTrainingCtaBody,
+    groupTrainingCtaLabel:
+      document?.groupTrainingCtaLabel ??
+      fallbackClassesPageContent.groupTrainingCtaLabel,
+    groupTrainingCtaHref:
+      document?.groupTrainingCtaHref ??
+      fallbackClassesPageContent.groupTrainingCtaHref,
     supportSectionHeadline:
       document?.supportSectionHeadline ??
       fallbackClassesPageContent.supportSectionHeadline,

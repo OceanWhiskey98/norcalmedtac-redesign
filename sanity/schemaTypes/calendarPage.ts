@@ -47,6 +47,21 @@ export const calendarPageType = defineType({
       fieldset: "hero",
     }),
     defineField({
+      name: "heroImage",
+      title: "Hero Image",
+      type: "image",
+      fieldset: "hero",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "heroImageAlt",
+      title: "Hero Image Alt Text",
+      type: "string",
+      fieldset: "hero",
+    }),
+    defineField({
       name: "filterIntroCopy",
       title: "Filter Intro Copy",
       description: "Short helper copy for navigating months and class dates.",

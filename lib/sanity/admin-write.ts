@@ -134,7 +134,7 @@ const instructorOptionsQuery = groq`
   }
 `;
 
-function requireSanityWriteClient() {
+export function requireSanityWriteClient() {
   if (!sanityWriteClient) {
     throw new Error("Sanity write access is not configured.");
   }

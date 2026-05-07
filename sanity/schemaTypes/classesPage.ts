@@ -52,6 +52,21 @@ export const classesPageType = defineType({
       fieldset: "hero",
     }),
     defineField({
+      name: "heroImage",
+      title: "Hero Image",
+      type: "image",
+      fieldset: "hero",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "heroImageAlt",
+      title: "Hero Image Alt Text",
+      type: "string",
+      fieldset: "hero",
+    }),
+    defineField({
       name: "filterHelperText",
       title: "Filter Helper Copy",
       description: "Short helper line near class filter controls.",
@@ -77,6 +92,19 @@ export const classesPageType = defineType({
       title: "Group Training CTA Body",
       type: "text",
       rows: 3,
+      fieldset: "groupCta",
+    }),
+    defineField({
+      name: "groupTrainingCtaLabel",
+      title: "Group Training CTA Label",
+      type: "string",
+      fieldset: "groupCta",
+    }),
+    defineField({
+      name: "groupTrainingCtaHref",
+      title: "Group Training CTA Link",
+      description: "Internal route such as /group-training.",
+      type: "string",
       fieldset: "groupCta",
     }),
     defineField({

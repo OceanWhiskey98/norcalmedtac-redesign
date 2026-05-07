@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ClassCard } from "@/components/domain/class-card";
 import { ProductCard } from "@/components/domain/product-card";
 import { Badge } from "@/components/ui/badge";
@@ -30,29 +31,85 @@ export default async function Home() {
 
   return (
     <>
-      <Section tone="light" className="border-b border-neutral-200 bg-white">
-        <div className="grid min-h-[70vh] gap-10 lg:grid-cols-[1fr_0.82fr] lg:items-center">
+      <Section
+        tone={homepageContent.heroBackgroundImage ? "dark" : "light"}
+        className={`relative overflow-hidden border-b ${
+          homepageContent.heroBackgroundImage
+            ? "border-black/20 bg-charcoal"
+            : "border-neutral-200 bg-white"
+        }`}
+      >
+        {homepageContent.heroBackgroundImage ? (
+          <>
+            <Image
+              fill
+              priority
+              alt={homepageContent.heroBackgroundImageAlt || ""}
+              className="object-cover object-center"
+              sizes="100vw"
+              src={homepageContent.heroBackgroundImage}
+            />
+            <div className="absolute inset-0 bg-black/58" />
+          </>
+        ) : null}
+        <div className="relative grid min-h-[70vh] gap-10 lg:grid-cols-[1fr_0.82fr] lg:items-center">
           <div className="max-w-3xl">
             <Badge tone="olive">{homepageContent.heroLabel}</Badge>
-            <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.04] tracking-tight text-charcoal md:text-5xl lg:text-6xl">
+            <h1
+              className={`mt-5 max-w-3xl text-4xl font-semibold leading-[1.04] tracking-tight md:text-5xl lg:text-6xl ${
+                homepageContent.heroBackgroundImage ? "text-white" : "text-charcoal"
+              }`}
+            >
               {homepageContent.heroHeadline}
             </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-charcoal/62">
+            <p
+              className={`mt-5 max-w-2xl text-lg leading-relaxed ${
+                homepageContent.heroBackgroundImage
+                  ? "text-white/78"
+                  : "text-charcoal/62"
+              }`}
+            >
               {homepageContent.heroBody}
             </p>
-            <p className="mt-4 max-w-2xl text-sm font-medium text-charcoal/58">
+            <p
+              className={`mt-4 max-w-2xl text-sm font-medium ${
+                homepageContent.heroBackgroundImage
+                  ? "text-white/70"
+                  : "text-charcoal/58"
+              }`}
+            >
               {homepageContent.heroTrustLine}
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Button href="/classes" size="lg" variant="primary">
-                View Upcoming Classes
+              <Button href={homepageContent.primaryCtaHref} size="lg" variant="primary">
+                {homepageContent.primaryCtaLabel}
               </Button>
-              <Button href="/group-training" size="lg" variant="ghost">
-                Request Group Training
+              <Button
+                className={
+                  homepageContent.heroBackgroundImage
+                    ? "border-white/30 text-white hover:bg-white/10"
+                    : undefined
+                }
+                href={homepageContent.secondaryCtaHref}
+                size="lg"
+                variant="ghost"
+              >
+                {homepageContent.secondaryCtaLabel}
               </Button>
             </div>
           </div>
           <div className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl md:p-8">
+            {homepageContent.sectionImage ? (
+              <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-xl">
+                <Image
+                  fill
+                  alt={homepageContent.sectionImageAlt || "Training preview image"}
+                  className="object-cover object-center"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  src={homepageContent.sectionImage}
+                />
+              </div>
+            ) : null}
             <Badge tone="neutral">What you&apos;ll learn</Badge>
             <h2 className="text-2xl font-semibold tracking-tight text-neutral-900">
               Practical skills for high-pressure moments.
@@ -213,8 +270,12 @@ export default async function Home() {
               {homepageContent.groupTrainingBody}
             </p>
           </div>
-          <Button href="/group-training" size="lg" variant="outline">
-            Request Group Training
+          <Button
+            href={homepageContent.groupTrainingCtaHref}
+            size="lg"
+            variant="outline"
+          >
+            {homepageContent.groupTrainingCtaLabel}
           </Button>
         </div>
       </Section>
@@ -257,8 +318,23 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="dark" className="bg-neutral-900">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <Section
+        tone="dark"
+        className="relative overflow-hidden bg-neutral-900"
+      >
+        {homepageContent.finalCtaBackgroundImage ? (
+          <>
+            <Image
+              fill
+              alt={homepageContent.finalCtaBackgroundImageAlt || ""}
+              className="object-cover object-center"
+              sizes="100vw"
+              src={homepageContent.finalCtaBackgroundImage}
+            />
+            <div className="absolute inset-0 bg-black/62" />
+          </>
+        ) : null}
+        <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-white md:text-3xl">
               {homepageContent.finalCtaHeadline}
@@ -271,11 +347,19 @@ export default async function Home() {
             </p>
           </div>
           <div className="flex flex-col gap-4 sm:flex-row">
-            <Button href="/calendar" size="lg" variant="primary">
-              View Calendar
+            <Button
+              href={homepageContent.finalPrimaryCtaHref}
+              size="lg"
+              variant="primary"
+            >
+              {homepageContent.finalPrimaryCtaLabel}
             </Button>
-            <Button href="/contact" size="lg" variant="secondary">
-              Contact Us
+            <Button
+              href={homepageContent.finalSecondaryCtaHref}
+              size="lg"
+              variant="secondary"
+            >
+              {homepageContent.finalSecondaryCtaLabel}
             </Button>
           </div>
         </div>

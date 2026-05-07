@@ -13,6 +13,8 @@ const registrationPageQuery = groq`
     heroLabel,
     heroHeadline,
     heroBody,
+    "heroImage": heroImage.asset->url,
+    heroImageAlt,
     noPaymentNote,
     seatAvailabilityFallbackMessage,
     formIntroHeadline,
@@ -32,6 +34,10 @@ function normalizeRegistrationPageContent(
     heroHeadline:
       document?.heroHeadline ?? fallbackRegistrationPageContent.heroHeadline,
     heroBody: document?.heroBody ?? fallbackRegistrationPageContent.heroBody,
+    heroImage:
+      document?.heroImage ?? fallbackRegistrationPageContent.heroImage,
+    heroImageAlt:
+      document?.heroImageAlt ?? fallbackRegistrationPageContent.heroImageAlt,
     noPaymentNote:
       document?.noPaymentNote ??
       fallbackRegistrationPageContent.noPaymentNote,

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ContactForm } from "@/components/forms/contact-form";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -10,14 +11,27 @@ export default async function ContactPage() {
   return (
     <>
       <Section className="bg-white" tone="light">
-        <div className="max-w-3xl">
-          <Badge tone="red">{content.heroLabel}</Badge>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl">
-            {content.heroHeadline}
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-charcoal/62">
-            {content.heroBody}
-          </p>
+        <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+          <div className="max-w-3xl">
+            <Badge tone="red">{content.heroLabel}</Badge>
+            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl">
+              {content.heroHeadline}
+            </h1>
+            <p className="mt-5 text-lg leading-relaxed text-charcoal/62">
+              {content.heroBody}
+            </p>
+          </div>
+          {content.heroImage ? (
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-neutral-200">
+              <Image
+                fill
+                alt={content.heroImageAlt || "Contact page image"}
+                className="object-cover object-center"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                src={content.heroImage}
+              />
+            </div>
+          ) : null}
         </div>
       </Section>
 

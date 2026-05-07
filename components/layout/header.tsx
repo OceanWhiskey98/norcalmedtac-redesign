@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,15 @@ const navItems = [
   { label: "Contact", href: "/contact" },
 ];
 
-export function Header() {
+type HeaderProps = {
+  siteSettings: {
+    businessName: string;
+    logo: string;
+    logoAlt: string;
+  };
+};
+
+export function Header({ siteSettings }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { isAuthenticated } = useConvexAuth();
   const { signOut } = useAuthActions();
@@ -25,8 +34,18 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-charcoal text-white">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          <Link className="font-semibold tracking-[0.02em]" href="/">
-            NorCal MedTac
+          <Link className="flex min-h-10 items-center gap-3 font-semibold tracking-[0.02em]" href="/">
+            {siteSettings.logo ? (
+              <Image
+                alt={siteSettings.logoAlt || siteSettings.businessName}
+                className="h-9 w-auto max-w-40 object-contain"
+                height={36}
+                src={siteSettings.logo}
+                width={160}
+              />
+            ) : (
+              siteSettings.businessName || "NorCal MedTac"
+            )}
           </Link>
           <div className="flex items-center gap-2 md:hidden">
             <Button href="/classes" size="sm" variant="primary">

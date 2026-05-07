@@ -14,17 +14,33 @@ const homepageContentQuery = groq`
     heroHeadline,
     heroBody,
     heroTrustLine,
+    "heroBackgroundImage": heroBackgroundImage.asset->url,
+    heroBackgroundImageAlt,
     "heroImage": heroImage.asset->url,
     heroImageAlt,
+    "sectionImage": sectionImage.asset->url,
+    sectionImageAlt,
     learningPoints,
     trustStats,
     valuePoints,
     expectations,
     credentials,
+    primaryCtaLabel,
+    primaryCtaHref,
+    secondaryCtaLabel,
+    secondaryCtaHref,
     groupTrainingHeadline,
     groupTrainingBody,
+    groupTrainingCtaLabel,
+    groupTrainingCtaHref,
     finalCtaHeadline,
-    finalCtaBody
+    finalCtaBody,
+    "finalCtaBackgroundImage": finalCtaBackgroundImage.asset->url,
+    finalCtaBackgroundImageAlt,
+    finalPrimaryCtaLabel,
+    finalPrimaryCtaHref,
+    finalSecondaryCtaLabel,
+    finalSecondaryCtaHref
   }
 `;
 
@@ -45,9 +61,19 @@ function normalizeHomepageContent(
     heroBody: document?.heroBody ?? fallbackHomepageContent.heroBody,
     heroTrustLine:
       document?.heroTrustLine ?? fallbackHomepageContent.heroTrustLine,
+    heroBackgroundImage:
+      document?.heroBackgroundImage ??
+      fallbackHomepageContent.heroBackgroundImage,
+    heroBackgroundImageAlt:
+      document?.heroBackgroundImageAlt ??
+      fallbackHomepageContent.heroBackgroundImageAlt,
     heroImage: document?.heroImage ?? fallbackHomepageContent.heroImage,
     heroImageAlt:
       document?.heroImageAlt ?? fallbackHomepageContent.heroImageAlt,
+    sectionImage:
+      document?.sectionImage ?? fallbackHomepageContent.sectionImage,
+    sectionImageAlt:
+      document?.sectionImageAlt ?? fallbackHomepageContent.sectionImageAlt,
     learningPoints: stringListOrFallback(
       document?.learningPoints,
       fallbackHomepageContent.learningPoints,
@@ -68,15 +94,47 @@ function normalizeHomepageContent(
       document?.credentials,
       fallbackHomepageContent.credentials,
     ),
+    primaryCtaLabel:
+      document?.primaryCtaLabel ?? fallbackHomepageContent.primaryCtaLabel,
+    primaryCtaHref:
+      document?.primaryCtaHref ?? fallbackHomepageContent.primaryCtaHref,
+    secondaryCtaLabel:
+      document?.secondaryCtaLabel ?? fallbackHomepageContent.secondaryCtaLabel,
+    secondaryCtaHref:
+      document?.secondaryCtaHref ?? fallbackHomepageContent.secondaryCtaHref,
     groupTrainingHeadline:
       document?.groupTrainingHeadline ??
       fallbackHomepageContent.groupTrainingHeadline,
     groupTrainingBody:
       document?.groupTrainingBody ?? fallbackHomepageContent.groupTrainingBody,
+    groupTrainingCtaLabel:
+      document?.groupTrainingCtaLabel ??
+      fallbackHomepageContent.groupTrainingCtaLabel,
+    groupTrainingCtaHref:
+      document?.groupTrainingCtaHref ??
+      fallbackHomepageContent.groupTrainingCtaHref,
     finalCtaHeadline:
       document?.finalCtaHeadline ?? fallbackHomepageContent.finalCtaHeadline,
     finalCtaBody:
       document?.finalCtaBody ?? fallbackHomepageContent.finalCtaBody,
+    finalCtaBackgroundImage:
+      document?.finalCtaBackgroundImage ??
+      fallbackHomepageContent.finalCtaBackgroundImage,
+    finalCtaBackgroundImageAlt:
+      document?.finalCtaBackgroundImageAlt ??
+      fallbackHomepageContent.finalCtaBackgroundImageAlt,
+    finalPrimaryCtaLabel:
+      document?.finalPrimaryCtaLabel ??
+      fallbackHomepageContent.finalPrimaryCtaLabel,
+    finalPrimaryCtaHref:
+      document?.finalPrimaryCtaHref ??
+      fallbackHomepageContent.finalPrimaryCtaHref,
+    finalSecondaryCtaLabel:
+      document?.finalSecondaryCtaLabel ??
+      fallbackHomepageContent.finalSecondaryCtaLabel,
+    finalSecondaryCtaHref:
+      document?.finalSecondaryCtaHref ??
+      fallbackHomepageContent.finalSecondaryCtaHref,
   };
 }
 

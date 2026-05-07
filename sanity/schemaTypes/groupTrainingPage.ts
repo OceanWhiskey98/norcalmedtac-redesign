@@ -90,11 +90,52 @@ export const groupTrainingPageType = defineType({
       rows: 3,
       fieldset: "hero",
     }),
+    defineField({
+      name: "heroImage",
+      title: "Hero Image",
+      type: "image",
+      fieldset: "hero",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "heroImageAlt",
+      title: "Hero Image Alt Text",
+      type: "string",
+      fieldset: "hero",
+    }),
     titledSummaryArray(
       "useCases",
       "Use Cases",
       "Common group, workplace, club, and organization training needs.",
     ),
+    defineField({
+      name: "privateClassImage",
+      title: "Private Class Image",
+      type: "image",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "privateClassImageAlt",
+      title: "Private Class Image Alt Text",
+      type: "string",
+    }),
+    defineField({
+      name: "teamTrainingImage",
+      title: "Team Training Image",
+      type: "image",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "teamTrainingImageAlt",
+      title: "Team Training Image Alt Text",
+      type: "string",
+    }),
     defineField({
       name: "trainingOptionsLabel",
       title: "Training Options Label",
@@ -146,6 +187,21 @@ export const groupTrainingPageType = defineType({
       title: "Credentials Body",
       type: "text",
       rows: 3,
+      fieldset: "credentials",
+    }),
+    defineField({
+      name: "credentialsBackgroundImage",
+      title: "Credentials Background Image",
+      type: "image",
+      fieldset: "credentials",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "credentialsBackgroundImageAlt",
+      title: "Credentials Background Image Alt Text",
+      type: "string",
       fieldset: "credentials",
     }),
     defineField({

@@ -55,6 +55,21 @@ export const contactPageType = defineType({
       fieldset: "hero",
     }),
     defineField({
+      name: "heroImage",
+      title: "Hero Image",
+      type: "image",
+      fieldset: "hero",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "heroImageAlt",
+      title: "Hero Image Alt Text",
+      type: "string",
+      fieldset: "hero",
+    }),
+    defineField({
       name: "formLabel",
       title: "Form Label",
       type: "string",

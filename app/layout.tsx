@@ -3,6 +3,7 @@ import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ConvexClientProvider } from "@/app/convex-client-provider";
 import { AppShell } from "@/components/layout/app-shell";
+import { getSiteSettings } from "@/lib/sanity/site-settings";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,11 +22,13 @@ export const metadata: Metadata = {
     "Professional medical, defensive, workplace, and group training in Northern California.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const siteSettings = await getSiteSettings();
+
   return (
     <html
       lang="en"
@@ -34,7 +37,15 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col">
         <ConvexAuthNextjsServerProvider>
           <ConvexClientProvider>
-            <AppShell>{children}</AppShell>
+            <AppShell
+              siteSettings={{
+                businessName: siteSettings.businessName,
+                logo: siteSettings.logo,
+                logoAlt: siteSettings.logoAlt,
+              }}
+            >
+              {children}
+            </AppShell>
           </ConvexClientProvider>
         </ConvexAuthNextjsServerProvider>
       </body>

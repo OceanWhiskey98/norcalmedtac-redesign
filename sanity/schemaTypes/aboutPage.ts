@@ -119,6 +119,21 @@ export const aboutPageType = defineType({
       fieldset: "hero",
     }),
     defineField({
+      name: "heroImage",
+      title: "Hero Image",
+      type: "image",
+      fieldset: "hero",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "heroImageAlt",
+      title: "Hero Image Alt Text",
+      type: "string",
+      fieldset: "hero",
+    }),
+    defineField({
       name: "missionLabel",
       title: "Mission Label",
       type: "string",
@@ -138,6 +153,21 @@ export const aboutPageType = defineType({
         "You may use {businessName} and {serviceArea} from Site Settings.",
       type: "text",
       rows: 4,
+      fieldset: "mission",
+    }),
+    defineField({
+      name: "missionImage",
+      title: "Mission Image",
+      type: "image",
+      fieldset: "mission",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "missionImageAlt",
+      title: "Mission Image Alt Text",
+      type: "string",
       fieldset: "mission",
     }),
     defineField({
@@ -176,6 +206,21 @@ export const aboutPageType = defineType({
       fieldset: "instructorIntro",
     }),
     defineField({
+      name: "instructorImage",
+      title: "Instructor Section Image",
+      type: "image",
+      fieldset: "instructorIntro",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "instructorImageAlt",
+      title: "Instructor Section Image Alt Text",
+      type: "string",
+      fieldset: "instructorIntro",
+    }),
+    defineField({
       name: "finalCtaLabel",
       title: "Final CTA Label",
       type: "string",
@@ -192,6 +237,21 @@ export const aboutPageType = defineType({
       title: "Final CTA Body",
       type: "text",
       rows: 3,
+      fieldset: "finalCta",
+    }),
+    defineField({
+      name: "finalCtaBackgroundImage",
+      title: "Final CTA Background Image",
+      type: "image",
+      fieldset: "finalCta",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "finalCtaBackgroundImageAlt",
+      title: "Final CTA Background Image Alt Text",
+      type: "string",
       fieldset: "finalCta",
     }),
   ],

@@ -126,6 +126,8 @@ Use these status markers throughout the roadmap:
 - Group training inquiry backend
 - Staff admin panel with Convex Auth Google OAuth
 - Public account portal with Google OAuth, profile basics, and view-only submission history
+- Routine webpage content editor in `/admin/pages` for Sanity-backed singleton
+  pages, header logo, image slots, and approved CTA fields
 - Class status normalization
 - Sanity fallback seeding workflow
 - Deployment readiness docs/checklists
@@ -615,6 +617,24 @@ Deferred features:
 - Full record editing
 - Delete/archive actions
 
+## 4.4 Admin webpage editor
+
+**Status:** Done
+
+Implemented v1 features:
+
+- `/admin/pages` page list and guided editors for site settings, homepage,
+  about, group training, contact, classes, calendar, and registration shell
+  content
+- Server-side Sanity singleton reads/writes protected by staff admin auth
+- Sanity image uploads through `/api/admin/assets`
+- Public header logo support with text fallback
+- Homepage hero backdrop, selected page image slots, and approved CTA fields
+- Simplified inline admin preview and live-save workflow
+
+Sanity Studio remains the advanced fallback for history, recovery, and unusual
+content operations.
+
 Guardrail:
 
 Do not add payments, email notifications, CAPTCHA/Turnstile, public user
@@ -847,4 +867,3 @@ docs/ai/OPERATOR_CHECKLISTS.md
 docs/ai/CODEX_PROMPT_OPTIMIZATION_GUIDE.md
 docs/ai/HANDOFF_TEMPLATE.md
 ```
-

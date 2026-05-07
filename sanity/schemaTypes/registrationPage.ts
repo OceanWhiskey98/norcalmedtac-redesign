@@ -52,6 +52,21 @@ export const registrationPageType = defineType({
       fieldset: "hero",
     }),
     defineField({
+      name: "heroImage",
+      title: "Hero Image",
+      type: "image",
+      fieldset: "hero",
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
+      name: "heroImageAlt",
+      title: "Hero Image Alt Text",
+      type: "string",
+      fieldset: "hero",
+    }),
+    defineField({
       name: "noPaymentNote",
       title: "No-Payment Note",
       description: "Clarifies that submitting the form does not charge payment.",

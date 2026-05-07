@@ -13,6 +13,8 @@ const calendarPageQuery = groq`
     heroLabel,
     heroHeadline,
     heroBody,
+    "heroImage": heroImage.asset->url,
+    heroImageAlt,
     filterIntroCopy,
     emptyStateHeadline,
     emptyStateBody
@@ -27,6 +29,9 @@ function normalizeCalendarPageContent(
     heroHeadline:
       document?.heroHeadline ?? fallbackCalendarPageContent.heroHeadline,
     heroBody: document?.heroBody ?? fallbackCalendarPageContent.heroBody,
+    heroImage: document?.heroImage ?? fallbackCalendarPageContent.heroImage,
+    heroImageAlt:
+      document?.heroImageAlt ?? fallbackCalendarPageContent.heroImageAlt,
     filterIntroCopy:
       document?.filterIntroCopy ??
       fallbackCalendarPageContent.filterIntroCopy,

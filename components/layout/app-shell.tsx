@@ -6,9 +6,14 @@ import { Header } from "@/components/layout/header";
 
 type AppShellProps = {
   children: React.ReactNode;
+  siteSettings: {
+    businessName: string;
+    logo: string;
+    logoAlt: string;
+  };
 };
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, siteSettings }: AppShellProps) {
   const pathname = usePathname();
   const isStudioRoute = pathname.startsWith("/studio");
   const isAdminRoute = pathname.startsWith("/admin");
@@ -19,7 +24,7 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <>
-      <Header />
+      <Header siteSettings={siteSettings} />
       <main className="flex-1">{children}</main>
       <Footer />
     </>

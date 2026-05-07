@@ -39,6 +39,7 @@ const inquiryStatuses: Array<InquiryStatus | "all"> = [
 const navItems = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/classes", label: "Classes" },
+  { href: "/admin/pages", label: "Pages" },
   { href: "/admin/registrations", label: "Registrations" },
   { href: "/admin/inquiries/contact", label: "Contact Inquiries" },
   { href: "/admin/inquiries/group-training", label: "Group Training" },
@@ -368,6 +369,25 @@ export function DashboardView() {
           </div>
           <Button href="/admin/classes" variant="primary">
             Manage Classes
+          </Button>
+        </div>
+      </section>
+      <section className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-medical-red">
+              Website Content
+            </p>
+            <h2 className="mt-2 text-xl font-bold text-charcoal">
+              Guided webpage editor
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-steel-gray">
+              Update core page text, approved CTA fields, image slots, and the
+              header logo without using Sanity Studio.
+            </p>
+          </div>
+          <Button href="/admin/pages" variant="primary">
+            Manage Pages
           </Button>
         </div>
       </section>

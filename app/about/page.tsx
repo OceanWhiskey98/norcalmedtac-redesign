@@ -11,6 +11,11 @@ export default async function AboutPage() {
     getAboutPage(),
     getInstructors(),
   ]);
+  const heroImage = content.heroImage || PLACEHOLDER_IMAGES.about.trainingEnvironment;
+  const missionImage =
+    content.missionImage || PLACEHOLDER_IMAGES.about.equipmentLayout;
+  const instructorImage =
+    content.instructorImage || PLACEHOLDER_IMAGES.about.instructorDemo;
 
   return (
     <>
@@ -27,10 +32,10 @@ export default async function AboutPage() {
         <Card className="relative mt-10 aspect-[16/9] max-w-5xl overflow-hidden p-0">
           <Image
             fill
-            alt="Training environment placeholder"
+            alt={content.heroImageAlt || "Training environment"}
             className="object-cover object-center"
             sizes="(max-width: 768px) 100vw, 960px"
-            src={PLACEHOLDER_IMAGES.about.trainingEnvironment}
+            src={heroImage}
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-black/10 to-transparent" />
         </Card>
@@ -51,10 +56,10 @@ export default async function AboutPage() {
             <Card className="relative aspect-[16/9] overflow-hidden p-0">
               <Image
                 fill
-                alt="Equipment layout placeholder"
+                alt={content.missionImageAlt || "Equipment layout"}
                 className="object-cover object-center"
                 sizes="(max-width: 768px) 100vw, 50vw"
-                src={PLACEHOLDER_IMAGES.about.equipmentLayout}
+                src={missionImage}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-black/5 to-transparent" />
             </Card>
@@ -105,10 +110,10 @@ export default async function AboutPage() {
         <Card className="relative mb-8 aspect-[16/9] max-w-4xl overflow-hidden p-0">
           <Image
             fill
-            alt="Instructor demonstration placeholder"
+            alt={content.instructorImageAlt || "Instructor demonstration"}
             className="object-cover object-center"
             sizes="(max-width: 768px) 100vw, 900px"
-            src={PLACEHOLDER_IMAGES.about.instructorDemo}
+            src={instructorImage}
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/22 via-black/6 to-transparent" />
         </Card>
@@ -136,8 +141,20 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-900" tone="dark">
-        <div className="max-w-3xl">
+      <Section className="relative overflow-hidden bg-neutral-900" tone="dark">
+        {content.finalCtaBackgroundImage ? (
+          <>
+            <Image
+              fill
+              alt={content.finalCtaBackgroundImageAlt || ""}
+              className="object-cover object-center"
+              sizes="100vw"
+              src={content.finalCtaBackgroundImage}
+            />
+            <div className="absolute inset-0 bg-black/62" />
+          </>
+        ) : null}
+        <div className="relative max-w-3xl">
           <Badge tone="gold">{content.finalCtaLabel}</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-white md:text-3xl">
             {content.finalCtaHeadline}

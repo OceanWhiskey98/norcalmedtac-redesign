@@ -77,17 +77,33 @@ export type HomepageContent = {
   heroHeadline: string;
   heroBody: string;
   heroTrustLine: string;
+  heroBackgroundImage: string;
+  heroBackgroundImageAlt: string;
   heroImage: string;
   heroImageAlt: string;
+  sectionImage: string;
+  sectionImageAlt: string;
   learningPoints: string[];
   trustStats: string[];
   valuePoints: string[];
   expectations: string[];
   credentials: string[];
+  primaryCtaLabel: string;
+  primaryCtaHref: string;
+  secondaryCtaLabel: string;
+  secondaryCtaHref: string;
   groupTrainingHeadline: string;
   groupTrainingBody: string;
+  groupTrainingCtaLabel: string;
+  groupTrainingCtaHref: string;
   finalCtaHeadline: string;
   finalCtaBody: string;
+  finalCtaBackgroundImage: string;
+  finalCtaBackgroundImageAlt: string;
+  finalPrimaryCtaLabel: string;
+  finalPrimaryCtaHref: string;
+  finalSecondaryCtaLabel: string;
+  finalSecondaryCtaHref: string;
 };
 
 export type TitledSummary = {
@@ -99,7 +115,13 @@ export type GroupTrainingPageContent = {
   heroLabel: string;
   heroHeadline: string;
   heroBody: string;
+  heroImage: string;
+  heroImageAlt: string;
   useCases: TitledSummary[];
+  privateClassImage: string;
+  privateClassImageAlt: string;
+  teamTrainingImage: string;
+  teamTrainingImageAlt: string;
   trainingOptionsLabel: string;
   trainingOptionsHeadline: string;
   trainingOptions: TitledSummary[];
@@ -109,6 +131,8 @@ export type GroupTrainingPageContent = {
   credentialsLabel: string;
   credentialsHeadline: string;
   credentialsBody: string;
+  credentialsBackgroundImage: string;
+  credentialsBackgroundImageAlt: string;
   formLabel: string;
   formHeadline: string;
   formBody: string;
@@ -132,6 +156,8 @@ export type ContactPageContent = {
   heroLabel: string;
   heroHeadline: string;
   heroBody: string;
+  heroImage: string;
+  heroImageAlt: string;
   formLabel: string;
   formHeadline: string;
   formBody: string;
@@ -149,18 +175,26 @@ export type AboutPageContent = {
   heroLabel: string;
   heroHeadline: string;
   heroBody: string;
+  heroImage: string;
+  heroImageAlt: string;
   missionLabel: string;
   missionHeadline: string;
   missionBody: string;
+  missionImage: string;
+  missionImageAlt: string;
   audiencesLabel: string;
   audiencesHeadline: string;
   audiences: TextItem[];
   philosophyPoints: TitledSummary[];
   instructorLabel: string;
   instructorHeadline: string;
+  instructorImage: string;
+  instructorImageAlt: string;
   finalCtaLabel: string;
   finalCtaHeadline: string;
   finalCtaBody: string;
+  finalCtaBackgroundImage: string;
+  finalCtaBackgroundImageAlt: string;
 };
 
 export type LinkSummary = {
@@ -173,10 +207,14 @@ export type ClassesPageContent = {
   heroLabel: string;
   heroHeadline: string;
   heroBody: string;
+  heroImage: string;
+  heroImageAlt: string;
   filterHelperText: string;
   featuredClassLabel: string;
   groupTrainingCtaHeadline: string;
   groupTrainingCtaBody: string;
+  groupTrainingCtaLabel: string;
+  groupTrainingCtaHref: string;
   supportSectionHeadline: string;
   supportCards: LinkSummary[];
 };
@@ -185,6 +223,8 @@ export type CalendarPageContent = {
   heroLabel: string;
   heroHeadline: string;
   heroBody: string;
+  heroImage: string;
+  heroImageAlt: string;
   filterIntroCopy: string;
   emptyStateHeadline: string;
   emptyStateBody: string;
@@ -194,6 +234,8 @@ export type RegistrationPageContent = {
   heroLabel: string;
   heroHeadline: string;
   heroBody: string;
+  heroImage: string;
+  heroImageAlt: string;
   noPaymentNote: string;
   seatAvailabilityFallbackMessage: string;
   formIntroHeadline: string;
@@ -372,8 +414,12 @@ export const homepageContent: HomepageContent = {
     "Practical, safety-first, real-world readiness training for individuals, professionals, and groups.",
   heroTrustLine:
     "Trusted training aligned with AHA, ASHI, and real-world field experience.",
+  heroBackgroundImage: "",
+  heroBackgroundImageAlt: "",
   heroImage: "",
   heroImageAlt: "",
+  sectionImage: "",
+  sectionImageAlt: "",
   learningPoints: [
     "Bleeding control & trauma response",
     "Situational awareness & decision-making",
@@ -401,13 +447,25 @@ export const homepageContent: HomepageContent = {
     "Registration details stay separate from merchandise shopping.",
   ],
   credentials: ["AHA", "ASHI", "ITLS", "EMT skills", "Instructor credentials"],
+  primaryCtaLabel: "View Upcoming Classes",
+  primaryCtaHref: "/classes",
+  secondaryCtaLabel: "Request Group Training",
+  secondaryCtaHref: "/group-training",
   groupTrainingHeadline:
     "Custom training for businesses, clubs, and organizations.",
   groupTrainingBody:
     "Workplace CPR and first aid, emergency preparedness, tactical medicine, defensive skills, and team refreshers can be structured around group needs.",
+  groupTrainingCtaLabel: "Request Group Training",
+  groupTrainingCtaHref: "/group-training",
   finalCtaHeadline: "Ready to train with confidence?",
   finalCtaBody:
     "View upcoming classes or contact NorCal MedTac to find the right training for you.",
+  finalCtaBackgroundImage: "",
+  finalCtaBackgroundImageAlt: "",
+  finalPrimaryCtaLabel: "View Calendar",
+  finalPrimaryCtaHref: "/calendar",
+  finalSecondaryCtaLabel: "Contact Us",
+  finalSecondaryCtaHref: "/contact",
 };
 
 export const groupTrainingPageContent: GroupTrainingPageContent = {
@@ -416,6 +474,8 @@ export const groupTrainingPageContent: GroupTrainingPageContent = {
     "Custom training for teams, workplaces, clubs, and organizations.",
   heroBody:
     "NorCal MedTac provides mobile and custom training for groups that need practical medical, preparedness, tactical medicine, or defensive skills instruction.",
+  heroImage: "",
+  heroImageAlt: "",
   useCases: [
     {
       title: "Workplace CPR/first aid",
@@ -443,6 +503,10 @@ export const groupTrainingPageContent: GroupTrainingPageContent = {
         "Focused refreshers for teams that need practical repetition and instructor-led skills review.",
     },
   ],
+  privateClassImage: "",
+  privateClassImageAlt: "",
+  teamTrainingImage: "",
+  teamTrainingImageAlt: "",
   trainingOptionsLabel: "Training Options",
   trainingOptionsHeadline: "Build a class around your group needs.",
   trainingOptions: [
@@ -496,6 +560,8 @@ export const groupTrainingPageContent: GroupTrainingPageContent = {
     "Instruction aligned with recognized standards and real field experience.",
   credentialsBody:
     "Group training can reference AHA, ASHI, ITLS, EMT skills, instructor credentials, and class-specific safety expectations where applicable.",
+  credentialsBackgroundImage: "",
+  credentialsBackgroundImageAlt: "",
   formLabel: "Inquiry Form",
   formHeadline: "Request Group Training",
   formBody:
@@ -507,6 +573,8 @@ export const contactPageContent: ContactPageContent = {
   heroHeadline: "Contact NorCal MedTac",
   heroBody:
     "Ask a question before registering, request training guidance, or start a conversation about group instruction.",
+  heroImage: "",
+  heroImageAlt: "",
   formLabel: "Contact Form",
   formHeadline: "Send a training question.",
   formBody:
@@ -561,11 +629,15 @@ export const aboutPageContent: AboutPageContent = {
     "A professional training organization built around practical readiness.",
   heroBody:
     "{businessName} provides hands-on medical, defensive, workplace, and group training for students who need clear instruction before real situations happen.",
+  heroImage: "",
+  heroImageAlt: "",
   missionLabel: "Mission",
   missionHeadline:
     "Training that is serious, practical, and easy to understand.",
   missionBody:
     "{businessName} serves {serviceArea} as a professional training provider that accepts registrations, not as a store that sells classes. Course details, instructor credibility, safety expectations, and registration clarity come first.",
+  missionImage: "",
+  missionImageAlt: "",
   audiencesLabel: "Who The Training Serves",
   audiencesHeadline:
     "Practical training for individuals, professionals, and groups.",
@@ -610,11 +682,15 @@ export const aboutPageContent: AboutPageContent = {
   ],
   instructorLabel: "Instructor Credibility",
   instructorHeadline: "Instructors with relevant credentials and specialties.",
+  instructorImage: "",
+  instructorImageAlt: "",
   finalCtaLabel: "Why Choose NorCal MedTac",
   finalCtaHeadline:
     "Clear information, capable instruction, and safety-first training environments.",
   finalCtaBody:
     "Students can review prerequisites, what to bring, class expectations, and registration details before reserving a seat.",
+  finalCtaBackgroundImage: "",
+  finalCtaBackgroundImageAlt: "",
 };
 
 export const classesPageContent: ClassesPageContent = {
@@ -622,12 +698,16 @@ export const classesPageContent: ClassesPageContent = {
   heroHeadline: "Upcoming Classes",
   heroBody:
     "Browse scheduled medical, defensive, certification, and preparedness training.",
+  heroImage: "",
+  heroImageAlt: "",
   filterHelperText:
     "Filters are planned for a future browsing update.",
   featuredClassLabel: "Featured Next Class",
   groupTrainingCtaHeadline: "Need a private, workplace, or club class?",
   groupTrainingCtaBody:
     "Request training for your team, organization, or private group.",
+  groupTrainingCtaLabel: "Request Group Training",
+  groupTrainingCtaHref: "/group-training",
   supportSectionHeadline:
     "Review expectations, policies, and registration guidance before attending.",
   supportCards: [
@@ -655,6 +735,8 @@ export const calendarPageContent: CalendarPageContent = {
   heroHeadline: "Calendar",
   heroBody:
     "View upcoming classes in chronological order. Monthly browsing and filters are planned for a future calendar update.",
+  heroImage: "",
+  heroImageAlt: "",
   filterIntroCopy:
     "Calendar filters are planned for a future browsing update.",
   emptyStateHeadline: "No scheduled classes are published.",
@@ -667,6 +749,8 @@ export const registrationPageContent: RegistrationPageContent = {
   heroHeadline: "Reserve Seat",
   heroBody:
     "Complete the Attendee Information form to submit a training registration request. No payment is collected.",
+  heroImage: "",
+  heroImageAlt: "",
   noPaymentNote: "No payment is collected during this registration request.",
   seatAvailabilityFallbackMessage:
     "Live seat availability is temporarily unavailable.",

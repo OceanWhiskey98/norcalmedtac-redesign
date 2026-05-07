@@ -24,10 +24,16 @@ const groupTrainingPageQuery = groq`
     heroLabel,
     heroHeadline,
     heroBody,
+    "heroImage": heroImage.asset->url,
+    heroImageAlt,
     useCases[] {
       title,
       summary
     },
+    "privateClassImage": privateClassImage.asset->url,
+    privateClassImageAlt,
+    "teamTrainingImage": teamTrainingImage.asset->url,
+    teamTrainingImageAlt,
     trainingOptionsLabel,
     trainingOptionsHeadline,
     trainingOptions[] {
@@ -43,6 +49,8 @@ const groupTrainingPageQuery = groq`
     credentialsLabel,
     credentialsHeadline,
     credentialsBody,
+    "credentialsBackgroundImage": credentialsBackgroundImage.asset->url,
+    credentialsBackgroundImageAlt,
     formLabel,
     formHeadline,
     formBody
@@ -86,10 +94,25 @@ function normalizeGroupTrainingPageContent(
       document?.heroHeadline ??
       fallbackGroupTrainingPageContent.heroHeadline,
     heroBody: document?.heroBody ?? fallbackGroupTrainingPageContent.heroBody,
+    heroImage: document?.heroImage ?? fallbackGroupTrainingPageContent.heroImage,
+    heroImageAlt:
+      document?.heroImageAlt ?? fallbackGroupTrainingPageContent.heroImageAlt,
     useCases: mergeTitledSummaryList(
       document?.useCases,
       fallbackGroupTrainingPageContent.useCases,
     ),
+    privateClassImage:
+      document?.privateClassImage ??
+      fallbackGroupTrainingPageContent.privateClassImage,
+    privateClassImageAlt:
+      document?.privateClassImageAlt ??
+      fallbackGroupTrainingPageContent.privateClassImageAlt,
+    teamTrainingImage:
+      document?.teamTrainingImage ??
+      fallbackGroupTrainingPageContent.teamTrainingImage,
+    teamTrainingImageAlt:
+      document?.teamTrainingImageAlt ??
+      fallbackGroupTrainingPageContent.teamTrainingImageAlt,
     trainingOptionsLabel:
       document?.trainingOptionsLabel ??
       fallbackGroupTrainingPageContent.trainingOptionsLabel,
@@ -118,6 +141,12 @@ function normalizeGroupTrainingPageContent(
     credentialsBody:
       document?.credentialsBody ??
       fallbackGroupTrainingPageContent.credentialsBody,
+    credentialsBackgroundImage:
+      document?.credentialsBackgroundImage ??
+      fallbackGroupTrainingPageContent.credentialsBackgroundImage,
+    credentialsBackgroundImageAlt:
+      document?.credentialsBackgroundImageAlt ??
+      fallbackGroupTrainingPageContent.credentialsBackgroundImageAlt,
     formLabel: document?.formLabel ?? fallbackGroupTrainingPageContent.formLabel,
     formHeadline:
       document?.formHeadline ??

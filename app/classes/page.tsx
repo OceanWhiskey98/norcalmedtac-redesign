@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ClassCard } from "@/components/domain/class-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,18 +38,31 @@ export default async function ClassesPage() {
   return (
     <>
       <Section className="bg-white" tone="light">
-        <div className="max-w-3xl">
-          <Badge tone="red">{content.heroLabel}</Badge>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl">
-            {content.heroHeadline}
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-charcoal/62">
-            {content.heroBody}
-          </p>
-          {content.filterHelperText ? (
-            <p className="mt-3 text-sm leading-relaxed text-charcoal/58">
-              {content.filterHelperText}
+        <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+          <div className="max-w-3xl">
+            <Badge tone="red">{content.heroLabel}</Badge>
+            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl">
+              {content.heroHeadline}
+            </h1>
+            <p className="mt-5 text-lg leading-relaxed text-charcoal/62">
+              {content.heroBody}
             </p>
+            {content.filterHelperText ? (
+              <p className="mt-3 text-sm leading-relaxed text-charcoal/58">
+                {content.filterHelperText}
+              </p>
+            ) : null}
+          </div>
+          {content.heroImage ? (
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-neutral-200">
+              <Image
+                fill
+                alt={content.heroImageAlt || "Classes page image"}
+                className="object-cover object-center"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                src={content.heroImage}
+              />
+            </div>
           ) : null}
         </div>
       </Section>
@@ -156,8 +170,8 @@ export default async function ClassesPage() {
               {content.groupTrainingCtaBody}
             </p>
           </div>
-          <Button href="/group-training" variant="outline">
-            Request Group Training
+          <Button href={content.groupTrainingCtaHref} variant="outline">
+            {content.groupTrainingCtaLabel}
           </Button>
         </div>
       </Section>

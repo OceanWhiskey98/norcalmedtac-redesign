@@ -24,9 +24,13 @@ const aboutPageQuery = groq`
     heroLabel,
     heroHeadline,
     heroBody,
+    "heroImage": heroImage.asset->url,
+    heroImageAlt,
     missionLabel,
     missionHeadline,
     missionBody,
+    "missionImage": missionImage.asset->url,
+    missionImageAlt,
     audiencesLabel,
     audiencesHeadline,
     audiences[] {
@@ -38,9 +42,13 @@ const aboutPageQuery = groq`
     },
     instructorLabel,
     instructorHeadline,
+    "instructorImage": instructorImage.asset->url,
+    instructorImageAlt,
     finalCtaLabel,
     finalCtaHeadline,
-    finalCtaBody
+    finalCtaBody,
+    "finalCtaBackgroundImage": finalCtaBackgroundImage.asset->url,
+    finalCtaBackgroundImageAlt
   }
 `;
 
@@ -117,9 +125,13 @@ function normalizeAboutPageContent(
     heroLabel: document?.heroLabel ?? fallback.heroLabel,
     heroHeadline: document?.heroHeadline ?? fallback.heroHeadline,
     heroBody: document?.heroBody ?? fallback.heroBody,
+    heroImage: document?.heroImage ?? fallback.heroImage,
+    heroImageAlt: document?.heroImageAlt ?? fallback.heroImageAlt,
     missionLabel: document?.missionLabel ?? fallback.missionLabel,
     missionHeadline: document?.missionHeadline ?? fallback.missionHeadline,
     missionBody: document?.missionBody ?? fallback.missionBody,
+    missionImage: document?.missionImage ?? fallback.missionImage,
+    missionImageAlt: document?.missionImageAlt ?? fallback.missionImageAlt,
     audiencesLabel: document?.audiencesLabel ?? fallback.audiencesLabel,
     audiencesHeadline:
       document?.audiencesHeadline ?? fallback.audiencesHeadline,
@@ -131,10 +143,18 @@ function normalizeAboutPageContent(
     instructorLabel: document?.instructorLabel ?? fallback.instructorLabel,
     instructorHeadline:
       document?.instructorHeadline ?? fallback.instructorHeadline,
+    instructorImage: document?.instructorImage ?? fallback.instructorImage,
+    instructorImageAlt:
+      document?.instructorImageAlt ?? fallback.instructorImageAlt,
     finalCtaLabel: document?.finalCtaLabel ?? fallback.finalCtaLabel,
     finalCtaHeadline:
       document?.finalCtaHeadline ?? fallback.finalCtaHeadline,
     finalCtaBody: document?.finalCtaBody ?? fallback.finalCtaBody,
+    finalCtaBackgroundImage:
+      document?.finalCtaBackgroundImage ?? fallback.finalCtaBackgroundImage,
+    finalCtaBackgroundImageAlt:
+      document?.finalCtaBackgroundImageAlt ??
+      fallback.finalCtaBackgroundImageAlt,
   };
 }
 

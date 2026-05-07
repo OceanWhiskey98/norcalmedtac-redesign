@@ -109,16 +109,20 @@ Sanity webhook setup:
   `scheduledClass`, `classesPage`, `calendarPage`, `aboutPage`, `instructor`,
   `contactPage`, `groupTrainingPage`, `registrationPage`, and `merchProduct`
 
-Run the dev server and open [http://localhost:3000/studio](http://localhost:3000/studio)
-to edit content. Classes are registrations, not products. Merchandise remains
+Routine page edits should happen through
+[http://localhost:3000/admin/pages](http://localhost:3000/admin/pages) for
+allowlisted staff. The guided page admin supports core page copy, approved CTA
+fields, header logo, and page image slots without requiring routine Sanity
+Studio use. Classes are registrations, not products. Merchandise remains
 separate from class registration.
 
 Routine scheduled class editing should happen through
 [http://localhost:3000/admin/classes](http://localhost:3000/admin/classes)
 for allowlisted staff. The guided class admin supports adding, editing,
 duplicating, closing, and publishing classes without exposing the Sanity write
-token to client code. Use `/studio` as the advanced fallback for class images,
-related classes, instructor profiles, and broader page content.
+token to client code. Use `/studio` as the advanced fallback for Sanity document
+history, recovery, instructor profiles, related classes, and unusual content
+operations.
 
 Initial production policy: `/studio` remains publicly reachable and relies on
 Sanity authentication; no additional Vercel/middleware gate is applied for the
@@ -213,6 +217,7 @@ Google OAuth setup:
 The panel currently supports:
 
 - Guided scheduled class management at `/admin/classes`
+- Guided webpage content management at `/admin/pages`
 - Dashboard counts and recent registrations/inquiries
 - Registration and waitlist triage
 - Contact inquiry triage

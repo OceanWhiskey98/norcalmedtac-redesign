@@ -345,3 +345,25 @@ Consequences:
   distinct explicit action.
 - After roster changes, Sanity `seatsAvailable` is recalculated as
   `max(capacity - confirmedSeatCount, 0)`, so public seat display is clamped.
+
+---
+
+## ADR-018: Admin Pages Editor as Routine Sanity Content Surface
+
+Decision:
+Use `/admin/pages` as the routine staff editing surface for core public page
+copy, image slots, header logo, and approved CTA fields. Keep Sanity Studio at
+`/studio` as the advanced fallback for document history, recovery, and unusual
+content edits.
+
+Reason:
+- Staff already use `/admin` for class and operations workflows.
+- Structured page fields preserve the fixed public layouts and brand guardrails.
+- Sanity remains the CMS/storage layer, so existing fallback and revalidation
+  behavior still apply.
+
+Consequences:
+- Page edits save live immediately through protected server-side admin routes.
+- Image uploads go to Sanity assets through `/api/admin/assets`.
+- Local fallback content remains required for empty or unavailable Sanity states.
+- This is not a drag-and-drop page builder.

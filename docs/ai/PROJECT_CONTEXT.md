@@ -113,6 +113,8 @@ No Stripe, no payment collection, no email notifications, and no CAPTCHA/Turnsti
  /studio
  /admin
  /admin/sign-in
+ /admin/pages
+ /admin/pages/[pageId]
  /admin/registrations
  /admin/classes/[id]/roster
  /admin/inquiries/contact
@@ -380,6 +382,8 @@ Implemented:
 - Class-specific admin roster pages for confirmed students, waitlists, drops,
   waitlist promotion, explicit over-capacity promotion, and print-friendly
   roster output
+- Admin webpage editor for routine Sanity-backed page content, header logo,
+  page image slots, and approved CTA fields at `/admin/pages`
 - Sanity seed workflow restored/documented
 - Convex schema/indexes and operations workflow established
 

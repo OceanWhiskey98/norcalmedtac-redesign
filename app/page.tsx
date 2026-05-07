@@ -32,6 +32,7 @@ export default async function Home() {
   return (
     <>
       <Section
+        id="hero"
         tone={homepageContent.heroBackgroundImage ? "dark" : "light"}
         className={`relative overflow-hidden border-b ${
           homepageContent.heroBackgroundImage
@@ -98,7 +99,10 @@ export default async function Home() {
               </Button>
             </div>
           </div>
-          <div className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl md:p-8">
+          <div
+            className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl md:p-8"
+            id="learning"
+          >
             {homepageContent.sectionImage ? (
               <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-xl">
                 <Image
@@ -126,7 +130,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="light" className="bg-neutral-50">
+      <Section id="trusted-training" tone="light" className="bg-neutral-50">
         <div className="mb-12 max-w-3xl">
           <Badge tone="red">Trusted Training</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
@@ -167,7 +171,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="warm" className="bg-neutral-50">
+      <Section id="pathways" tone="warm" className="bg-neutral-50">
         <div className="mb-12 max-w-3xl">
           <Badge tone="olive">Training Pathways</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight md:text-3xl">
@@ -216,7 +220,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="light" className="bg-white">
+      <Section id="why-train" tone="light" className="bg-white">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
           <div>
             <Badge tone="gold">Why Train With NorCal MedTac</Badge>
@@ -234,7 +238,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="dark" className="bg-neutral-900">
+      <Section id="credentials" tone="dark" className="bg-neutral-900">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <Badge tone="gold">Credentials</Badge>
@@ -259,7 +263,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="warm" className="bg-neutral-50">
+      <Section id="group-training" tone="warm" className="bg-neutral-50">
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <Badge tone="olive">Group Training</Badge>
@@ -280,7 +284,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="light" className="bg-white">
+      <Section id="expectations" tone="light" className="bg-white">
         <div className="mb-12">
           <Badge tone="gold">What To Expect</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight md:text-3xl">
@@ -296,7 +300,7 @@ export default async function Home() {
         </div>
       </Section>
 
-      <Section tone="warm" className="bg-neutral-50">
+      <Section id="merch-preview" tone="warm" className="bg-neutral-50">
         <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Badge tone="neutral">Merch Preview</Badge>
@@ -319,6 +323,7 @@ export default async function Home() {
       </Section>
 
       <Section
+        id="final-callout"
         tone="dark"
         className="relative overflow-hidden bg-neutral-900"
       >

@@ -10,7 +10,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <Section className="bg-white" tone="light">
+      <Section id="hero" className="bg-white" tone="light">
         <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
           <div className="max-w-3xl">
             <Badge tone="red">{content.heroLabel}</Badge>
@@ -35,7 +35,7 @@ export default async function ContactPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="contact-form" className="bg-neutral-50" tone="light">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
           <div>
             <Badge tone="olive">{content.formLabel}</Badge>
@@ -50,7 +50,7 @@ export default async function ContactPage() {
         </div>
       </Section>
 
-      <Section className="bg-white" tone="light">
+      <Section id="contact-cards" className="bg-white" tone="light">
         <div className="grid gap-6 md:grid-cols-3">
           {content.contactCards.map((card) => (
             <Card className="p-6" key={card.label}>
@@ -66,7 +66,7 @@ export default async function ContactPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="faq" className="bg-neutral-50" tone="light">
         <div className="mb-12 max-w-3xl">
           <Badge tone="neutral">{content.faqLabel}</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">

@@ -37,7 +37,7 @@ export default async function ClassesPage() {
 
   return (
     <>
-      <Section className="bg-white" tone="light">
+      <Section id="hero" className="bg-white" tone="light">
         <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
           <div className="max-w-3xl">
             <Badge tone="red">{content.heroLabel}</Badge>
@@ -67,7 +67,7 @@ export default async function ClassesPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="class-discovery" className="bg-neutral-50" tone="light">
         <div className="mb-12 grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm md:mb-14 md:grid-cols-3 xl:grid-cols-6">
           {filters.map((filter) => (
             <label
@@ -159,7 +159,7 @@ export default async function ClassesPage() {
         </div>
       </Section>
 
-      <Section className="bg-white" tone="light">
+      <Section id="group-training" className="bg-white" tone="light">
         <div className="grid gap-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-6 md:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <Badge tone="olive">Group Training</Badge>
@@ -176,7 +176,7 @@ export default async function ClassesPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="support" className="bg-neutral-50" tone="light">
         <div className="mb-6 max-w-3xl">
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-900">
             {content.supportSectionHeadline}

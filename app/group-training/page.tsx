@@ -16,7 +16,7 @@ export default async function GroupTrainingPage() {
 
   return (
     <>
-      <Section className="bg-white" tone="light">
+      <Section id="hero" className="bg-white" tone="light">
         <div className="max-w-3xl">
           <Badge tone="olive">{content.heroLabel}</Badge>
           <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl">
@@ -38,7 +38,7 @@ export default async function GroupTrainingPage() {
         </Card>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="use-cases" className="bg-neutral-50" tone="light">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
           {content.useCases.map((item) => (
             <Card className="p-6" key={item.title}>
@@ -75,7 +75,7 @@ export default async function GroupTrainingPage() {
         </div>
       </Section>
 
-      <Section className="bg-white" tone="light">
+      <Section id="training-options" className="bg-white" tone="light">
         <div className="mb-12 max-w-3xl">
           <Badge tone="red">{content.trainingOptionsLabel}</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
@@ -96,7 +96,7 @@ export default async function GroupTrainingPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="how-it-works" className="bg-neutral-50" tone="light">
         <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
           <div>
             <Badge tone="olive">{content.stepsLabel}</Badge>
@@ -122,7 +122,11 @@ export default async function GroupTrainingPage() {
         </div>
       </Section>
 
-      <Section className="relative overflow-hidden bg-neutral-900" tone="dark">
+      <Section
+        id="credentials"
+        className="relative overflow-hidden bg-neutral-900"
+        tone="dark"
+      >
         {content.credentialsBackgroundImage ? (
           <>
             <Image
@@ -146,7 +150,7 @@ export default async function GroupTrainingPage() {
         </div>
       </Section>
 
-      <Section className="bg-white" tone="light">
+      <Section id="inquiry-form" className="bg-white" tone="light">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
           <div>
             <Badge tone="red">{content.formLabel}</Badge>

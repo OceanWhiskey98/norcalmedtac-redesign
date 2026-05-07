@@ -19,7 +19,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <Section className="bg-white" tone="light">
+      <Section id="hero" className="bg-white" tone="light">
         <div className="max-w-3xl">
           <Badge tone="olive">{content.heroLabel}</Badge>
           <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl">
@@ -41,7 +41,7 @@ export default async function AboutPage() {
         </Card>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="mission" className="bg-neutral-50" tone="light">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <Badge tone="red">{content.missionLabel}</Badge>
@@ -67,7 +67,7 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bg-white" tone="light">
+      <Section id="audiences" className="bg-white" tone="light">
         <div className="mb-12 max-w-3xl">
           <Badge tone="olive">{content.audiencesLabel}</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
@@ -85,7 +85,7 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="philosophy" className="bg-neutral-50" tone="light">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {content.philosophyPoints.map((item) => (
             <Card className="p-6" key={item.title}>
@@ -100,7 +100,7 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bg-white" tone="light">
+      <Section id="instructors" className="bg-white" tone="light">
         <div className="mb-12 max-w-3xl">
           <Badge tone="gold">{content.instructorLabel}</Badge>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
@@ -141,7 +141,11 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section className="relative overflow-hidden bg-neutral-900" tone="dark">
+      <Section
+        id="final-callout"
+        className="relative overflow-hidden bg-neutral-900"
+        tone="dark"
+      >
         {content.finalCtaBackgroundImage ? (
           <>
             <Image

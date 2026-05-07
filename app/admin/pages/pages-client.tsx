@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
   adminPageDefinitions,
   getAdminPageDefinition,
   type AdminPageDefinition,
   type AdminPageField,
+  type AdminPageSection,
 } from "@/lib/admin/pages";
 
 type PageListItem = AdminPageDefinition & {
@@ -172,11 +173,6 @@ export function AdminPageEditorView({ pageId }: { pageId: string }) {
     };
   }, [pageId]);
 
-  const fields = useMemo(
-    () => definition?.sections.flatMap((section) => section.fields) ?? [],
-    [definition],
-  );
-
   function updateField(name: string, value: unknown) {
     setContent((current) => ({
       ...current,
@@ -237,7 +233,16 @@ export function AdminPageEditorView({ pageId }: { pageId: string }) {
       {message ? <PanelMessage label={message} tone={tone} /> : null}
       {isLoading ? <PanelMessage label="Loading page content..." /> : null}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <section className="rounded-lg border border-muted-gold/30 bg-muted-gold/10 p-5 text-sm leading-6 text-charcoal shadow-sm">
+        <h2 className="font-bold text-charcoal">Editor guide</h2>
+        <p className="mt-2 text-charcoal/70">
+          Sections are ordered the same way they appear on the public page.
+          Button destination links are hidden in Advanced link settings to avoid
+          accidental navigation changes.
+        </p>
+      </section>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <form
           className="space-y-5"
           onSubmit={(event) => {
@@ -246,22 +251,13 @@ export function AdminPageEditorView({ pageId }: { pageId: string }) {
           }}
         >
           {definition.sections.map((section) => (
-            <section
-              className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm"
+            <SectionEditor
+              content={content}
+              definition={definition}
               key={section.title}
-            >
-              <h2 className="text-lg font-bold text-charcoal">{section.title}</h2>
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {section.fields.map((field) => (
-                  <FieldEditor
-                    content={content}
-                    field={field}
-                    key={field.name}
-                    onChange={updateField}
-                  />
-                ))}
-              </div>
-            </section>
+              section={section}
+              onChange={updateField}
+            />
           ))}
 
           <div className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -274,9 +270,91 @@ export function AdminPageEditorView({ pageId }: { pageId: string }) {
           </div>
         </form>
 
-        <PagePreview content={content} definition={definition} fields={fields} />
+        <PageMap definition={definition} />
       </div>
     </div>
+  );
+}
+
+function SectionEditor({
+  content,
+  definition,
+  onChange,
+  section,
+}: {
+  content: Record<string, unknown>;
+  definition: AdminPageDefinition;
+  onChange: (name: string, value: unknown) => void;
+  section: AdminPageSection;
+}) {
+  const visibleFields = section.fields.filter((field) => !field.advanced);
+  const advancedFields = section.fields.filter((field) => field.advanced);
+  const sectionHref = section.anchor
+    ? `${definition.publicHref}#${section.anchor}`
+    : definition.publicHref;
+
+  return (
+    <section
+      className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm"
+      id={`editor-${section.anchor ?? section.title.toLowerCase().replaceAll(" ", "-")}`}
+    >
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-medical-red">
+            Appears on page as
+          </p>
+          <h2 className="mt-1 text-xl font-bold text-charcoal">
+            {section.title}
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-steel-gray">
+            {section.description}
+          </p>
+        </div>
+        {section.anchor ? (
+          <Link
+            className="text-sm font-semibold text-field-olive underline-offset-4 hover:underline"
+            href={sectionHref}
+          >
+            View this section
+          </Link>
+        ) : null}
+      </div>
+
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        {visibleFields.map((field) => (
+          <FieldEditor
+            content={content}
+            field={field}
+            key={field.name}
+            onChange={onChange}
+          />
+        ))}
+      </div>
+
+      {advancedFields.length > 0 ? (
+        <details className="mt-5 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+          <summary className="cursor-pointer text-sm font-bold text-charcoal">
+            Advanced link settings
+          </summary>
+          <p className="mt-2 text-xs leading-5 text-steel-gray">
+            These fields change where buttons or cards send visitors. Leave them
+            unchanged unless you intentionally want to change navigation.
+          </p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {advancedFields.map((field) => (
+              <FieldEditor
+                content={content}
+                field={field}
+                key={field.name}
+                onChange={onChange}
+              />
+            ))}
+          </div>
+        </details>
+      ) : null}
+
+      <SectionPreview content={content} section={section} />
+    </section>
   );
 }
 
@@ -320,6 +398,7 @@ function FieldEditor({
           onChange={(event) => onChange(field.name, event.target.value)}
         />
         {field.help ? <HelpText>{field.help}</HelpText> : null}
+        {field.adminDescription ? <HelpText>{field.adminDescription}</HelpText> : null}
       </label>
     );
   }
@@ -335,6 +414,7 @@ function FieldEditor({
           onChange={(event) => onChange(field.name, event.target.value.split("\n"))}
         />
         <HelpText>Put each item on its own line.</HelpText>
+        {field.adminDescription ? <HelpText>{field.adminDescription}</HelpText> : null}
       </label>
     );
   }
@@ -417,6 +497,7 @@ function FieldEditor({
         onChange={(event) => onChange(field.name, event.target.value)}
       />
       {field.help ? <HelpText>{field.help}</HelpText> : null}
+      {field.adminDescription ? <HelpText>{field.adminDescription}</HelpText> : null}
     </label>
   );
 }
@@ -496,6 +577,7 @@ function ImageInput({
       <HelpText>
         Upload JPEG, PNG, or WebP images up to 8 MB. Add alt text in the matching alt text field when the image is meaningful.
       </HelpText>
+      {field.adminDescription ? <HelpText>{field.adminDescription}</HelpText> : null}
       {message ? <p className="mt-2 text-sm font-semibold text-medical-red">{message}</p> : null}
     </div>
   );
@@ -611,69 +693,161 @@ function ObjectListEditor({
       {field.kind === "linkCards" ? (
         <HelpText>Support card links must be internal routes that start with /.</HelpText>
       ) : null}
+      {field.adminDescription ? <HelpText>{field.adminDescription}</HelpText> : null}
     </div>
   );
 }
 
-function PagePreview({
-  content,
-  definition,
-  fields,
-}: {
-  content: Record<string, unknown>;
-  definition: AdminPageDefinition;
-  fields: AdminPageField[];
-}) {
-  const imageField = fields.find((field) => field.kind === "image" && asString(content[field.name]));
-  const title =
-    asString(content.heroHeadline) ||
-    asString(content.businessName) ||
-    definition.title;
-  const label = asString(content.heroLabel) || "Preview";
-  const body =
-    asString(content.heroBody) ||
-    asString(content.tagline) ||
-    definition.description;
-  const primaryCta = asString(content.primaryCtaLabel || content.groupTrainingCtaLabel);
-
+function PageMap({ definition }: { definition: AdminPageDefinition }) {
   return (
     <aside className="xl:sticky xl:top-6 xl:self-start">
       <section className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-wide text-medical-red">
-          Inline Preview
+          Page Map
         </p>
-        <div className="mt-4 overflow-hidden rounded-lg border border-neutral-200 bg-[#fbfaf7]">
-          {imageField ? (
-            <div className="relative h-44 bg-charcoal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                alt=""
-                className="h-full w-full object-cover opacity-80"
-                src={asString(content[imageField.name])}
-              />
-            </div>
-          ) : null}
-          <div className="p-5">
-            <span className="inline-flex rounded-full border border-field-olive/25 bg-field-olive/10 px-2.5 py-1 text-xs font-semibold text-field-olive">
-              {label}
-            </span>
-            <h2 className="mt-4 text-2xl font-bold leading-tight text-charcoal">
-              {title}
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-charcoal/65">{body}</p>
-            {primaryCta ? (
-              <div className="mt-5 rounded-lg bg-medical-red px-4 py-3 text-center text-sm font-semibold text-white">
-                {primaryCta}
-              </div>
-            ) : null}
-          </div>
+        <h2 className="mt-2 text-lg font-bold text-charcoal">
+          Editable sections
+        </h2>
+        <div className="mt-4 grid gap-2">
+          {definition.sections.map((section) => (
+            <a
+              className="rounded-lg border border-neutral-200 px-3 py-2 text-sm font-semibold text-charcoal transition hover:border-neutral-300 hover:bg-neutral-50"
+              href={`#editor-${section.anchor ?? section.title.toLowerCase().replaceAll(" ", "-")}`}
+              key={section.title}
+            >
+              {section.title}
+            </a>
+          ))}
         </div>
         <p className="mt-4 text-xs leading-5 text-steel-gray">
-          Preview is simplified. Open the public page after saving for final layout QA.
+          Use each section&apos;s live-page link after saving to check final
+          layout.
         </p>
       </section>
     </aside>
   );
+}
+
+function SectionPreview({
+  content,
+  section,
+}: {
+  content: Record<string, unknown>;
+  section: AdminPageSection;
+}) {
+  const imageField = section.fields.find(
+    (field) => field.kind === "image" && asString(content[field.name]),
+  );
+  const labelField = section.fields.find((field) => field.name.endsWith("Label"));
+  const headlineField = section.fields.find(
+    (field) =>
+      field.name.toLowerCase().includes("headline") ||
+      field.name.toLowerCase().includes("heading") ||
+      field.name === "businessName",
+  );
+  const bodyField = section.fields.find(
+    (field) =>
+      field.name.toLowerCase().includes("body") ||
+      field.name.toLowerCase().includes("helptext") ||
+      field.name === "tagline",
+  );
+  const listField = section.fields.find((field) =>
+    ["stringList", "textItems", "titledSummaries", "contactCards", "faqs", "linkCards"].includes(field.kind),
+  );
+  const buttonField = section.fields.find(
+    (field) =>
+      !field.advanced &&
+      (field.name.toLowerCase().includes("ctalabel") ||
+        field.label.toLowerCase().includes("button text")),
+  );
+  const label = labelField ? asString(content[labelField.name]) : "";
+  const title = headlineField ? asString(content[headlineField.name]) : "";
+  const body = bodyField ? asString(content[bodyField.name]) : "";
+  const button = buttonField ? asString(content[buttonField.name]) : "";
+  const items = listField ? asList(content[listField.name]) : [];
+
+  if (!imageField && !label && !title && !body && !button && items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="mt-5 rounded-lg border border-neutral-200 bg-[#fbfaf7] p-4">
+      <div className="flex flex-col gap-4 lg:flex-row">
+        {imageField ? (
+          <div className="overflow-hidden rounded-lg border border-neutral-200 bg-charcoal lg:w-56">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt=""
+              className="h-36 w-full object-cover"
+              src={asString(content[imageField.name])}
+            />
+          </div>
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold uppercase tracking-wide text-steel-gray">
+            Section preview
+          </p>
+          <p className="mt-1 text-xs leading-5 text-steel-gray">
+            This preview shows only this editable area, not the full page.
+          </p>
+          {label ? (
+            <span className="mt-3 inline-flex rounded-full border border-field-olive/25 bg-field-olive/10 px-2.5 py-1 text-xs font-semibold text-field-olive">
+              {label}
+            </span>
+          ) : null}
+          {title ? (
+            <h3 className="mt-3 text-xl font-bold leading-tight text-charcoal">
+              {title}
+            </h3>
+          ) : null}
+          {body ? (
+            <p className="mt-2 text-sm leading-6 text-charcoal/65">{body}</p>
+          ) : null}
+          {items.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {items.slice(0, 4).map((item, index) => (
+                <span
+                  className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-charcoal"
+                  key={index}
+                >
+                  {previewItemTitle(item)}
+                </span>
+              ))}
+              {items.length > 4 ? (
+                <span className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-steel-gray">
+                  +{items.length - 4} more
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {button ? (
+            <div className="mt-4 inline-flex rounded-lg bg-medical-red px-4 py-2 text-sm font-semibold text-white">
+              {button}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function previewItemTitle(item: unknown) {
+  if (typeof item === "string") {
+    return item;
+  }
+
+  if (item && typeof item === "object") {
+    const value = item as Record<string, unknown>;
+    return (
+      asString(value.title) ||
+      asString(value.label) ||
+      asString(value.question) ||
+      asString(value.text) ||
+      "Item"
+    );
+  }
+
+  return "Item";
 }
 
 function formatKey(value: string) {

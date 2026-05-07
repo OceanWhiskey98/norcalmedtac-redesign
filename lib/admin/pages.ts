@@ -24,6 +24,9 @@ export type AdminPageFieldKind =
   | "titledSummaries";
 
 export type AdminPageField = {
+  adminDescription?: string;
+  advanced?: boolean;
+  frontendSection?: string;
   help?: string;
   kind: AdminPageFieldKind;
   label: string;
@@ -33,6 +36,8 @@ export type AdminPageField = {
 };
 
 export type AdminPageSection = {
+  anchor?: string;
+  description: string;
   fields: AdminPageField[];
   title: string;
 };
@@ -48,17 +53,41 @@ export type AdminPageDefinition = {
   title: string;
 };
 
-const heroFields: AdminPageField[] = [
-  { kind: "string", label: "Hero Label", name: "heroLabel" },
-  { kind: "text", label: "Hero Headline", name: "heroHeadline", required: true, rows: 2 },
-  { kind: "text", label: "Hero Body", name: "heroBody", rows: 3 },
-  { kind: "image", label: "Hero Image", name: "heroImage" },
-  { kind: "string", label: "Hero Image Alt Text", name: "heroImageAlt" },
+const pageIntroFields: AdminPageField[] = [
+  {
+    kind: "string",
+    label: "Small Label Above Heading",
+    name: "heroLabel",
+  },
+  {
+    kind: "text",
+    label: "Main Page Heading",
+    name: "heroHeadline",
+    required: true,
+    rows: 2,
+  },
+  {
+    kind: "text",
+    label: "Intro Paragraph",
+    name: "heroBody",
+    rows: 3,
+  },
+  {
+    adminDescription: "Optional image shown beside or below the top page intro.",
+    kind: "image",
+    label: "Top Intro Image",
+    name: "heroImage",
+  },
+  {
+    kind: "string",
+    label: "Top Intro Image Alt Text",
+    name: "heroImageAlt",
+  },
 ];
 
 export const adminPageDefinitions: AdminPageDefinition[] = [
   {
-    description: "Global business details and the header logo.",
+    description: "Global business details, header logo, and contact basics.",
     documentId: "siteSettings",
     documentType: "siteSettings",
     href: "/admin/pages/site",
@@ -67,27 +96,61 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     title: "Site Settings",
     sections: [
       {
-        title: "Brand",
+        anchor: "top",
+        description: "Controls the brand name and logo in the top-left header.",
+        title: "Header Brand Area",
         fields: [
-          { kind: "string", label: "Business Name", name: "businessName", required: true },
-          { kind: "string", label: "Tagline", name: "tagline" },
-          { kind: "string", label: "Service Area", name: "serviceArea" },
-          { kind: "image", label: "Header Logo", name: "logo" },
-          { kind: "string", label: "Logo Alt Text", name: "logoAlt" },
+          {
+            adminDescription: "Shown when no logo is uploaded and reused in selected page copy.",
+            kind: "string",
+            label: "Business Name",
+            name: "businessName",
+            required: true,
+          },
+          {
+            adminDescription: "Used as fallback support copy in selected areas.",
+            kind: "string",
+            label: "Short Tagline",
+            name: "tagline",
+          },
+          {
+            adminDescription: "Public service region used by contact and about copy.",
+            kind: "string",
+            label: "Service Area",
+            name: "serviceArea",
+          },
+          {
+            adminDescription: "Appears in the top-left header instead of text when uploaded.",
+            kind: "image",
+            label: "Header Logo",
+            name: "logo",
+          },
+          {
+            kind: "string",
+            label: "Logo Alt Text",
+            name: "logoAlt",
+          },
         ],
       },
       {
-        title: "Contact",
+        description: "Contact information reused by public contact/support copy.",
+        title: "Contact Basics",
         fields: [
-          { kind: "string", label: "Contact Email", name: "contactEmail" },
-          { kind: "string", label: "Phone", name: "phone" },
-          { kind: "links", label: "Social Links", name: "socialLinks" },
+          { kind: "string", label: "Public Contact Email", name: "contactEmail" },
+          { kind: "string", label: "Public Phone Number", name: "phone" },
+          {
+            advanced: true,
+            help: "Usually leave this alone unless social links should be shown by future page sections.",
+            kind: "links",
+            label: "Social Links",
+            name: "socialLinks",
+          },
         ],
       },
     ],
   },
   {
-    description: "Homepage hero, trust sections, CTAs, and image slots.",
+    description: "Homepage fields are ordered the same way they appear on the public page.",
     documentId: "homepageContent",
     documentType: "homepageContent",
     href: "/admin/pages/home",
@@ -96,53 +159,112 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     title: "Homepage",
     sections: [
       {
-        title: "Hero",
+        anchor: "hero",
+        description: "The first screen of the homepage, behind the main headline.",
+        title: "Top Hero Banner",
         fields: [
-          { kind: "string", label: "Hero Label", name: "heroLabel" },
-          { kind: "text", label: "Hero Headline", name: "heroHeadline", required: true, rows: 2 },
-          { kind: "text", label: "Hero Body", name: "heroBody", rows: 3 },
-          { kind: "string", label: "Hero Trust Line", name: "heroTrustLine" },
+          { kind: "string", label: "Small Label Above Main Headline", name: "heroLabel" },
+          { kind: "text", label: "Main Homepage Headline", name: "heroHeadline", required: true, rows: 2 },
+          { kind: "text", label: "Intro Paragraph Under Headline", name: "heroBody", rows: 3 },
+          { kind: "string", label: "Small Trust Line Under Intro", name: "heroTrustLine" },
           { kind: "image", label: "Hero Background Image", name: "heroBackgroundImage" },
-          { kind: "string", label: "Hero Background Alt Text", name: "heroBackgroundImageAlt" },
-          { kind: "string", label: "Primary CTA Label", name: "primaryCtaLabel" },
-          { kind: "string", label: "Primary CTA Link", name: "primaryCtaHref", help: "Use an internal route such as /classes." },
-          { kind: "string", label: "Secondary CTA Label", name: "secondaryCtaLabel" },
-          { kind: "string", label: "Secondary CTA Link", name: "secondaryCtaHref", help: "Use an internal route such as /group-training." },
+          { kind: "string", label: "Hero Background Image Alt Text", name: "heroBackgroundImageAlt" },
+          { kind: "string", label: "Primary Button Text", name: "primaryCtaLabel" },
+          { kind: "string", label: "Secondary Button Text", name: "secondaryCtaLabel" },
+          {
+            advanced: true,
+            help: "Changing this route changes where the main hero button sends visitors.",
+            kind: "string",
+            label: "Primary Button Destination",
+            name: "primaryCtaHref",
+          },
+          {
+            advanced: true,
+            help: "Changing this route changes where the secondary hero button sends visitors.",
+            kind: "string",
+            label: "Secondary Button Destination",
+            name: "secondaryCtaHref",
+          },
         ],
       },
       {
-        title: "Learning & Trust",
+        anchor: "learning",
+        description: "The white panel next to the top hero that lists practical skills.",
+        title: "What You Will Learn Panel",
         fields: [
-          { kind: "image", label: "Section Image", name: "sectionImage" },
-          { kind: "string", label: "Section Image Alt Text", name: "sectionImageAlt" },
+          { kind: "image", label: "Panel Image", name: "sectionImage" },
+          { kind: "string", label: "Panel Image Alt Text", name: "sectionImageAlt" },
           { kind: "stringList", label: "Learning Points", name: "learningPoints" },
-          { kind: "stringList", label: "Trust Stats", name: "trustStats" },
-          { kind: "stringList", label: "Value Points", name: "valuePoints" },
-          { kind: "stringList", label: "Credentials", name: "credentials" },
-          { kind: "stringList", label: "Expectations", name: "expectations" },
         ],
       },
       {
-        title: "CTA Sections",
+        anchor: "trusted-training",
+        description: "The row of credibility statements below the hero.",
+        title: "Trusted Training Statements",
         fields: [
-          { kind: "string", label: "Group Training Headline", name: "groupTrainingHeadline" },
-          { kind: "text", label: "Group Training Body", name: "groupTrainingBody", rows: 3 },
-          { kind: "string", label: "Group Training CTA Label", name: "groupTrainingCtaLabel" },
-          { kind: "string", label: "Group Training CTA Link", name: "groupTrainingCtaHref" },
-          { kind: "string", label: "Final CTA Headline", name: "finalCtaHeadline" },
-          { kind: "text", label: "Final CTA Body", name: "finalCtaBody", rows: 2 },
-          { kind: "image", label: "Final CTA Background Image", name: "finalCtaBackgroundImage" },
-          { kind: "string", label: "Final CTA Background Alt Text", name: "finalCtaBackgroundImageAlt" },
-          { kind: "string", label: "Final Primary CTA Label", name: "finalPrimaryCtaLabel" },
-          { kind: "string", label: "Final Primary CTA Link", name: "finalPrimaryCtaHref" },
-          { kind: "string", label: "Final Secondary CTA Label", name: "finalSecondaryCtaLabel" },
-          { kind: "string", label: "Final Secondary CTA Link", name: "finalSecondaryCtaHref" },
+          { kind: "stringList", label: "Trust Statements", name: "trustStats" },
+        ],
+      },
+      {
+        anchor: "why-train",
+        description: "Short reasons shown under the Why Train With NorCal MedTac section.",
+        title: "Why Train With NorCal MedTac",
+        fields: [
+          { kind: "stringList", label: "Value Points", name: "valuePoints" },
+        ],
+      },
+      {
+        anchor: "credentials",
+        description: "Credential labels shown in the dark credentials band.",
+        title: "Credentials Band",
+        fields: [
+          { kind: "stringList", label: "Credential Labels", name: "credentials" },
+        ],
+      },
+      {
+        anchor: "group-training",
+        description: "The light callout section titled Group Training near the lower half of the homepage.",
+        title: "Group Training Callout",
+        fields: [
+          { kind: "string", label: "Group Training Callout Headline", name: "groupTrainingHeadline" },
+          { kind: "text", label: "Group Training Callout Body", name: "groupTrainingBody", rows: 3 },
+          { kind: "string", label: "Group Training Button Text", name: "groupTrainingCtaLabel" },
+          {
+            advanced: true,
+            help: "Usually keep this set to /group-training.",
+            kind: "string",
+            label: "Group Training Button Destination",
+            name: "groupTrainingCtaHref",
+          },
+        ],
+      },
+      {
+        anchor: "expectations",
+        description: "The card grid under What To Expect.",
+        title: "What To Expect Cards",
+        fields: [
+          { kind: "stringList", label: "Expectation Cards", name: "expectations" },
+        ],
+      },
+      {
+        anchor: "final-callout",
+        description: "The final dark callout at the bottom of the homepage.",
+        title: "Final Callout",
+        fields: [
+          { kind: "string", label: "Final Callout Headline", name: "finalCtaHeadline" },
+          { kind: "text", label: "Final Callout Body", name: "finalCtaBody", rows: 2 },
+          { kind: "image", label: "Final Callout Background Image", name: "finalCtaBackgroundImage" },
+          { kind: "string", label: "Final Background Image Alt Text", name: "finalCtaBackgroundImageAlt" },
+          { kind: "string", label: "First Button Text", name: "finalPrimaryCtaLabel" },
+          { kind: "string", label: "Second Button Text", name: "finalSecondaryCtaLabel" },
+          { advanced: true, kind: "string", label: "First Button Destination", name: "finalPrimaryCtaHref" },
+          { advanced: true, kind: "string", label: "Second Button Destination", name: "finalSecondaryCtaHref" },
         ],
       },
     ],
   },
   {
-    description: "About page copy and supporting imagery.",
+    description: "About page sections are ordered from top to bottom.",
     documentId: "aboutPage",
     documentType: "aboutPage",
     href: "/admin/pages/about",
@@ -150,44 +272,64 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     publicHref: "/about",
     title: "About Page",
     sections: [
-      { title: "Hero", fields: heroFields },
+      { anchor: "hero", description: "The top intro and large image on the About page.", fields: pageIntroFields, title: "Top Page Intro" },
       {
-        title: "Mission",
+        anchor: "mission",
+        description: "The mission section immediately below the top intro.",
+        title: "Mission Section",
         fields: [
-          { kind: "string", label: "Mission Label", name: "missionLabel" },
-          { kind: "string", label: "Mission Headline", name: "missionHeadline" },
-          { kind: "text", label: "Mission Body", name: "missionBody", rows: 4 },
+          { kind: "string", label: "Small Label Above Mission", name: "missionLabel" },
+          { kind: "string", label: "Mission Heading", name: "missionHeadline" },
+          { kind: "text", label: "Mission Paragraph", name: "missionBody", rows: 4 },
           { kind: "image", label: "Mission Image", name: "missionImage" },
           { kind: "string", label: "Mission Image Alt Text", name: "missionImageAlt" },
         ],
       },
       {
-        title: "Audience & Philosophy",
+        anchor: "audiences",
+        description: "The audience card grid.",
+        title: "Who The Training Serves",
         fields: [
-          { kind: "string", label: "Audiences Label", name: "audiencesLabel" },
-          { kind: "string", label: "Audiences Headline", name: "audiencesHeadline" },
-          { kind: "textItems", label: "Audiences", name: "audiences" },
-          { kind: "titledSummaries", label: "Philosophy Points", name: "philosophyPoints" },
+          { kind: "string", label: "Small Label Above Audience Section", name: "audiencesLabel" },
+          { kind: "string", label: "Audience Section Heading", name: "audiencesHeadline" },
+          { kind: "textItems", label: "Audience Cards", name: "audiences" },
         ],
       },
       {
-        title: "Instructors & CTA",
+        anchor: "philosophy",
+        description: "The principle cards below the audience cards.",
+        title: "Philosophy Cards",
         fields: [
-          { kind: "string", label: "Instructor Label", name: "instructorLabel" },
-          { kind: "string", label: "Instructor Headline", name: "instructorHeadline" },
+          { kind: "titledSummaries", label: "Philosophy Cards", name: "philosophyPoints" },
+        ],
+      },
+      {
+        anchor: "instructors",
+        description: "The intro above instructor cards and the image above them.",
+        title: "Instructor Section",
+        fields: [
+          { kind: "string", label: "Small Label Above Instructor Section", name: "instructorLabel" },
+          { kind: "string", label: "Instructor Section Heading", name: "instructorHeadline" },
           { kind: "image", label: "Instructor Section Image", name: "instructorImage" },
           { kind: "string", label: "Instructor Image Alt Text", name: "instructorImageAlt" },
-          { kind: "string", label: "Final CTA Label", name: "finalCtaLabel" },
-          { kind: "string", label: "Final CTA Headline", name: "finalCtaHeadline" },
-          { kind: "text", label: "Final CTA Body", name: "finalCtaBody", rows: 3 },
-          { kind: "image", label: "Final CTA Background Image", name: "finalCtaBackgroundImage" },
-          { kind: "string", label: "Final CTA Background Alt Text", name: "finalCtaBackgroundImageAlt" },
+        ],
+      },
+      {
+        anchor: "final-callout",
+        description: "The final dark callout at the bottom of the About page.",
+        title: "Final Callout",
+        fields: [
+          { kind: "string", label: "Small Label Above Final Callout", name: "finalCtaLabel" },
+          { kind: "string", label: "Final Callout Heading", name: "finalCtaHeadline" },
+          { kind: "text", label: "Final Callout Body", name: "finalCtaBody", rows: 3 },
+          { kind: "image", label: "Final Callout Background Image", name: "finalCtaBackgroundImage" },
+          { kind: "string", label: "Final Background Image Alt Text", name: "finalCtaBackgroundImageAlt" },
         ],
       },
     ],
   },
   {
-    description: "Group training page sections and inquiry intro.",
+    description: "Group training fields are ordered by visible page section.",
     documentId: "groupTrainingPage",
     documentType: "groupTrainingPage",
     href: "/admin/pages/group-training",
@@ -195,45 +337,65 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     publicHref: "/group-training",
     title: "Group Training Page",
     sections: [
-      { title: "Hero", fields: heroFields },
+      { anchor: "hero", description: "The top intro and wide group training image.", fields: pageIntroFields, title: "Top Page Intro" },
       {
-        title: "Use Cases & Options",
+        anchor: "use-cases",
+        description: "The first grid of group training use-case cards plus the two images below it.",
+        title: "Use Case Cards",
         fields: [
-          { kind: "titledSummaries", label: "Use Cases", name: "useCases" },
-          { kind: "image", label: "Private Class Image", name: "privateClassImage" },
-          { kind: "string", label: "Private Class Image Alt Text", name: "privateClassImageAlt" },
-          { kind: "image", label: "Team Training Image", name: "teamTrainingImage" },
-          { kind: "string", label: "Team Training Image Alt Text", name: "teamTrainingImageAlt" },
-          { kind: "string", label: "Training Options Label", name: "trainingOptionsLabel" },
-          { kind: "string", label: "Training Options Headline", name: "trainingOptionsHeadline" },
-          { kind: "titledSummaries", label: "Training Options", name: "trainingOptions" },
+          { kind: "titledSummaries", label: "Use Case Cards", name: "useCases" },
+          { kind: "image", label: "Left Image Under Use Cases", name: "privateClassImage" },
+          { kind: "string", label: "Left Image Alt Text", name: "privateClassImageAlt" },
+          { kind: "image", label: "Right Image Under Use Cases", name: "teamTrainingImage" },
+          { kind: "string", label: "Right Image Alt Text", name: "teamTrainingImageAlt" },
         ],
       },
       {
-        title: "Workflow & Credentials",
+        anchor: "training-options",
+        description: "The Training Options card grid.",
+        title: "Training Options Cards",
         fields: [
-          { kind: "string", label: "Steps Label", name: "stepsLabel" },
-          { kind: "string", label: "Steps Headline", name: "stepsHeadline" },
-          { kind: "titledSummaries", label: "Steps", name: "steps" },
-          { kind: "string", label: "Credentials Label", name: "credentialsLabel" },
-          { kind: "string", label: "Credentials Headline", name: "credentialsHeadline" },
+          { kind: "string", label: "Small Label Above Training Options", name: "trainingOptionsLabel" },
+          { kind: "string", label: "Training Options Heading", name: "trainingOptionsHeadline" },
+          { kind: "titledSummaries", label: "Training Option Cards", name: "trainingOptions" },
+        ],
+      },
+      {
+        anchor: "how-it-works",
+        description: "The numbered process cards.",
+        title: "How It Works Steps",
+        fields: [
+          { kind: "string", label: "Small Label Above Steps", name: "stepsLabel" },
+          { kind: "string", label: "Steps Heading", name: "stepsHeadline" },
+          { kind: "titledSummaries", label: "Step Cards", name: "steps" },
+        ],
+      },
+      {
+        anchor: "credentials",
+        description: "The dark credentials band above the form.",
+        title: "Credentials Band",
+        fields: [
+          { kind: "string", label: "Small Label Above Credentials", name: "credentialsLabel" },
+          { kind: "string", label: "Credentials Heading", name: "credentialsHeadline" },
           { kind: "text", label: "Credentials Body", name: "credentialsBody", rows: 3 },
           { kind: "image", label: "Credentials Background Image", name: "credentialsBackgroundImage" },
           { kind: "string", label: "Credentials Background Alt Text", name: "credentialsBackgroundImageAlt" },
         ],
       },
       {
-        title: "Form Intro",
+        anchor: "inquiry-form",
+        description: "The text block beside the group training inquiry form.",
+        title: "Inquiry Form Intro",
         fields: [
-          { kind: "string", label: "Form Label", name: "formLabel" },
-          { kind: "string", label: "Form Headline", name: "formHeadline" },
-          { kind: "text", label: "Form Body", name: "formBody", rows: 3 },
+          { kind: "string", label: "Small Label Beside Form", name: "formLabel" },
+          { kind: "string", label: "Form Intro Heading", name: "formHeadline" },
+          { kind: "text", label: "Form Intro Body", name: "formBody", rows: 3 },
         ],
       },
     ],
   },
   {
-    description: "Contact page copy, cards, FAQs, and optional hero image.",
+    description: "Contact page fields are ordered by visible page section.",
     documentId: "contactPage",
     documentType: "contactPage",
     href: "/admin/pages/contact",
@@ -241,28 +403,39 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     publicHref: "/contact",
     title: "Contact Page",
     sections: [
-      { title: "Hero", fields: heroFields },
+      { anchor: "hero", description: "The top contact intro section.", fields: pageIntroFields, title: "Top Page Intro" },
       {
-        title: "Form",
+        anchor: "contact-form",
+        description: "The text block beside the contact form.",
+        title: "Contact Form Intro",
         fields: [
-          { kind: "string", label: "Form Label", name: "formLabel" },
-          { kind: "string", label: "Form Headline", name: "formHeadline" },
-          { kind: "text", label: "Form Body", name: "formBody", rows: 3 },
+          { kind: "string", label: "Small Label Beside Form", name: "formLabel" },
+          { kind: "string", label: "Form Intro Heading", name: "formHeadline" },
+          { kind: "text", label: "Form Intro Body", name: "formBody", rows: 3 },
         ],
       },
       {
-        title: "Cards & FAQs",
+        anchor: "contact-cards",
+        description: "The three support cards below the contact form.",
+        title: "Contact Support Cards",
         fields: [
-          { kind: "contactCards", label: "Contact Cards", name: "contactCards" },
-          { kind: "string", label: "FAQ Label", name: "faqLabel" },
-          { kind: "string", label: "FAQ Headline", name: "faqHeadline" },
-          { kind: "faqs", label: "FAQ Summaries", name: "faqs" },
+          { kind: "contactCards", label: "Contact Support Cards", name: "contactCards" },
+        ],
+      },
+      {
+        anchor: "faq",
+        description: "The FAQ summary cards at the bottom of the page.",
+        title: "FAQ Section",
+        fields: [
+          { kind: "string", label: "Small Label Above FAQ", name: "faqLabel" },
+          { kind: "string", label: "FAQ Section Heading", name: "faqHeadline" },
+          { kind: "faqs", label: "FAQ Cards", name: "faqs" },
         ],
       },
     ],
   },
   {
-    description: "Classes listing shell copy and support cards.",
+    description: "Classes page shell fields around the dynamic class list.",
     documentId: "classesPage",
     documentType: "classesPage",
     href: "/admin/pages/classes",
@@ -270,29 +443,40 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     publicHref: "/classes",
     title: "Classes Page",
     sections: [
-      { title: "Hero", fields: heroFields },
+      { anchor: "hero", description: "The top intro section above filters and class listings.", fields: pageIntroFields, title: "Top Page Intro" },
       {
-        title: "Class Discovery",
+        anchor: "class-discovery",
+        description: "The filters and featured upcoming class area.",
+        title: "Class Discovery Area",
         fields: [
-          { kind: "string", label: "Filter Helper Text", name: "filterHelperText" },
+          { kind: "string", label: "Small Helper Text Under Page Intro", name: "filterHelperText" },
           { kind: "string", label: "Featured Class Label", name: "featuredClassLabel" },
         ],
       },
       {
-        title: "Group CTA & Support",
+        anchor: "group-training",
+        description: "The group training callout below the class list.",
+        title: "Group Training Callout",
         fields: [
-          { kind: "string", label: "Group Training CTA Headline", name: "groupTrainingCtaHeadline" },
-          { kind: "text", label: "Group Training CTA Body", name: "groupTrainingCtaBody", rows: 3 },
-          { kind: "string", label: "Group Training CTA Label", name: "groupTrainingCtaLabel" },
-          { kind: "string", label: "Group Training CTA Link", name: "groupTrainingCtaHref" },
-          { kind: "string", label: "Support Section Headline", name: "supportSectionHeadline" },
+          { kind: "string", label: "Group Training Callout Heading", name: "groupTrainingCtaHeadline" },
+          { kind: "text", label: "Group Training Callout Body", name: "groupTrainingCtaBody", rows: 3 },
+          { kind: "string", label: "Group Training Button Text", name: "groupTrainingCtaLabel" },
+          { advanced: true, help: "Usually keep this set to /group-training.", kind: "string", label: "Group Training Button Destination", name: "groupTrainingCtaHref" },
+        ],
+      },
+      {
+        anchor: "support",
+        description: "The support cards below the group training callout.",
+        title: "Support Cards",
+        fields: [
+          { kind: "string", label: "Support Section Heading", name: "supportSectionHeadline" },
           { kind: "linkCards", label: "Support Cards", name: "supportCards" },
         ],
       },
     ],
   },
   {
-    description: "Calendar shell copy, filter intro, and empty state.",
+    description: "Calendar page shell fields around the dynamic schedule.",
     documentId: "calendarPage",
     documentType: "calendarPage",
     href: "/admin/pages/calendar",
@@ -300,19 +484,28 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     publicHref: "/calendar",
     title: "Calendar Page",
     sections: [
-      { title: "Hero", fields: heroFields },
+      { anchor: "hero", description: "The top calendar intro section.", fields: pageIntroFields, title: "Top Page Intro" },
       {
-        title: "Filters & Empty State",
+        anchor: "filters",
+        description: "The helper copy in the calendar filter sidebar.",
+        title: "Filter Sidebar",
         fields: [
-          { kind: "text", label: "Filter Intro Copy", name: "filterIntroCopy", rows: 2 },
-          { kind: "string", label: "Empty-State Headline", name: "emptyStateHeadline" },
-          { kind: "text", label: "Empty-State Body", name: "emptyStateBody", rows: 3 },
+          { kind: "text", label: "Filter Sidebar Helper Text", name: "filterIntroCopy", rows: 2 },
+        ],
+      },
+      {
+        anchor: "schedule",
+        description: "The message shown when no classes are scheduled.",
+        title: "Empty Schedule Message",
+        fields: [
+          { kind: "string", label: "Empty Schedule Heading", name: "emptyStateHeadline" },
+          { kind: "text", label: "Empty Schedule Body", name: "emptyStateBody", rows: 3 },
         ],
       },
     ],
   },
   {
-    description: "Registration shell copy around class-specific details.",
+    description: "Registration page shell fields around class-specific details.",
     documentId: "registrationPage",
     documentType: "registrationPage",
     href: "/admin/pages/registration",
@@ -320,21 +513,31 @@ export const adminPageDefinitions: AdminPageDefinition[] = [
     publicHref: "/register/cpr-aed-first-aid-may",
     title: "Registration Page",
     sections: [
-      { title: "Hero", fields: heroFields },
+      { anchor: "hero", description: "The top registration intro. Waitlist classes override this text with waitlist-specific copy.", fields: pageIntroFields, title: "Top Page Intro" },
       {
-        title: "Registration Notes",
+        anchor: "registration-summary",
+        description: "Messages shown above the attendee information form.",
+        title: "Registration Summary Messages",
         fields: [
-          { kind: "string", label: "No-Payment Note", name: "noPaymentNote" },
+          { kind: "string", label: "No-Payment Message", name: "noPaymentNote" },
           { kind: "string", label: "Seat Availability Fallback Message", name: "seatAvailabilityFallbackMessage" },
-          { kind: "string", label: "Form Intro Headline", name: "formIntroHeadline" },
+        ],
+      },
+      {
+        anchor: "attendee-form",
+        description: "Copy shown at the top of the attendee information form.",
+        title: "Attendee Form Intro",
+        fields: [
+          { kind: "string", label: "Form Intro Heading", name: "formIntroHeadline" },
           { kind: "text", label: "Form Intro Help Text", name: "formIntroHelpText", rows: 3 },
         ],
       },
       {
-        title: "Success State",
+        description: "Confirmation copy shown after a successful registration request.",
+        title: "Success Message",
         fields: [
           { kind: "string", label: "Success Label", name: "successLabel" },
-          { kind: "string", label: "Success Headline", name: "successHeadline" },
+          { kind: "string", label: "Success Heading", name: "successHeadline" },
           { kind: "text", label: "Success Body", name: "successBody", rows: 3 },
         ],
       },

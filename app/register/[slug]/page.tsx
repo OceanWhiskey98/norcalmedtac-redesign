@@ -78,7 +78,7 @@ export default async function RegisterPage({ params }: RegisterPageProps) {
 
   return (
     <>
-      <Section className="bg-white" tone="light">
+      <Section id="hero" className="bg-white" tone="light">
         <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
           <div className="max-w-3xl">
             <Badge tone="red">{heroLabel}</Badge>
@@ -104,74 +104,78 @@ export default async function RegisterPage({ params }: RegisterPageProps) {
       </Section>
 
       <Section className="bg-neutral-50" tone="light">
-        <Card className="mb-8 p-6 md:p-8">
-          <div className="flex flex-wrap gap-2">
-            <Badge tone={category?.accent === "red" ? "red" : "olive"}>
-              {category?.name ?? "Training"}
-            </Badge>
-            <Badge tone="neutral">
-              {getClassStatusLabel(trainingClass.status)}
-            </Badge>
-          </div>
-          <h2 className="mt-5 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
-            {trainingClass.title}
-          </h2>
-          {showLiveSeatCount && remainingSeats !== null ? (
-            <p className="mt-3 text-sm font-semibold text-medical-red">
-              {formatRemainingSeats(remainingSeats)}
-            </p>
-          ) : showLiveSeatCount ? (
-            <p className="mt-3 text-sm font-semibold text-medical-red">
-              {content.seatAvailabilityFallbackMessage}
-            </p>
-          ) : isWaitlist ? (
-            <p className="mt-3 text-sm font-semibold text-medical-red">
-              Waitlist requests are reviewed by the team before follow-up.
-            </p>
-          ) : null}
-          {isUnavailable ? (
-            <p className="mt-3 text-sm font-semibold text-medical-red">
-              {unavailableMessage}
-            </p>
-          ) : (
-            <p className="mt-3 text-sm font-medium text-charcoal/62">
-              {content.noPaymentNote}
-            </p>
-          )}
-          <dl className="mt-6 grid gap-4 text-sm leading-relaxed text-charcoal/62 md:grid-cols-3">
-            <div>
-              <dt className="font-medium text-neutral-900">Date</dt>
-              <dd>{trainingClass.date}</dd>
+        <div id="registration-summary">
+          <Card className="mb-8 p-6 md:p-8">
+            <div className="flex flex-wrap gap-2">
+              <Badge tone={category?.accent === "red" ? "red" : "olive"}>
+                {category?.name ?? "Training"}
+              </Badge>
+              <Badge tone="neutral">
+                {getClassStatusLabel(trainingClass.status)}
+              </Badge>
             </div>
-            <div>
-              <dt className="font-medium text-neutral-900">Time</dt>
-              <dd>
-                {trainingClass.startTime} - {trainingClass.endTime}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-medium text-neutral-900">Location</dt>
-              <dd>
-                {trainingClass.locationCity}, {trainingClass.locationState}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-medium text-neutral-900">Price</dt>
-              <dd>{formatCurrency(trainingClass.price)}</dd>
-            </div>
-            <div>
-              <dt className="font-medium text-neutral-900">Status</dt>
-              <dd>{getClassStatusLabel(trainingClass.status)}</dd>
-            </div>
-          </dl>
-        </Card>
+            <h2 className="mt-5 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
+              {trainingClass.title}
+            </h2>
+            {showLiveSeatCount && remainingSeats !== null ? (
+              <p className="mt-3 text-sm font-semibold text-medical-red">
+                {formatRemainingSeats(remainingSeats)}
+              </p>
+            ) : showLiveSeatCount ? (
+              <p className="mt-3 text-sm font-semibold text-medical-red">
+                {content.seatAvailabilityFallbackMessage}
+              </p>
+            ) : isWaitlist ? (
+              <p className="mt-3 text-sm font-semibold text-medical-red">
+                Waitlist requests are reviewed by the team before follow-up.
+              </p>
+            ) : null}
+            {isUnavailable ? (
+              <p className="mt-3 text-sm font-semibold text-medical-red">
+                {unavailableMessage}
+              </p>
+            ) : (
+              <p className="mt-3 text-sm font-medium text-charcoal/62">
+                {content.noPaymentNote}
+              </p>
+            )}
+            <dl className="mt-6 grid gap-4 text-sm leading-relaxed text-charcoal/62 md:grid-cols-3">
+              <div>
+                <dt className="font-medium text-neutral-900">Date</dt>
+                <dd>{trainingClass.date}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-neutral-900">Time</dt>
+                <dd>
+                  {trainingClass.startTime} - {trainingClass.endTime}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-neutral-900">Location</dt>
+                <dd>
+                  {trainingClass.locationCity}, {trainingClass.locationState}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-neutral-900">Price</dt>
+                <dd>{formatCurrency(trainingClass.price)}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-neutral-900">Status</dt>
+                <dd>{getClassStatusLabel(trainingClass.status)}</dd>
+              </div>
+            </dl>
+          </Card>
+        </div>
 
         {isClassRegistrationOpen(trainingClass.status) || isWaitlist ? (
-          <ClassRegistrationForm
-            content={content}
-            remainingSeats={remainingSeats}
-            trainingClass={trainingClass}
-          />
+          <div id="attendee-form">
+            <ClassRegistrationForm
+              content={content}
+              remainingSeats={remainingSeats}
+              trainingClass={trainingClass}
+            />
+          </div>
         ) : (
           <Card className="p-6 md:p-8">
             <Badge tone="red">{unavailableTitle}</Badge>

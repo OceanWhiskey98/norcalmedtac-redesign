@@ -35,7 +35,7 @@ export default async function CalendarPage() {
 
   return (
     <>
-      <Section className="bg-white" tone="light">
+      <Section id="hero" className="bg-white" tone="light">
         <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
           <div className="max-w-3xl">
             <Badge tone="red">{content.heroLabel}</Badge>
@@ -60,9 +60,9 @@ export default async function CalendarPage() {
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
+      <Section id="schedule" className="bg-neutral-50" tone="light">
         <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
-          <aside className="space-y-6">
+          <aside className="space-y-6" id="filters">
             <Card className="p-6">
               <h2 className="font-semibold text-neutral-900">Month</h2>
               <div className="mt-4 grid gap-2">

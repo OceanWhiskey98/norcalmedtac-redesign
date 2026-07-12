@@ -67,6 +67,19 @@ Every brand expression should feel:
 
 This idea should guide copy, photography, layout, motion, and interface behavior. The site should look prepared and disciplined. It should never look chaotic, aggressive, or sensational.
 
+### Approved modernization direction
+
+**Obsidian Field** is the approved core direction.
+
+The public site should be dark-dominant, modern, calm, and professional. Borrow
+Clinical Command precision for schedules, metadata, statuses, and registration
+details. Borrow Heritage Forge warmth only where it strengthens instructor
+credibility and storytelling. The result must remain one coherent system.
+
+The legacy site remains the primary brand-history reference, but its exact gray
+field, typography application, layout, and dated tactical styling are not to be
+reproduced literally.
+
 ## 4. Audience posture
 
 The brand must work for several audiences without fragmenting into different visual identities:
@@ -212,7 +225,8 @@ Do not:
 
 - Replace the mark with generic crosshairs, skulls, flags, shields, bullets, or military insignia.
 - Add distressed, camouflage, stencil, flame, or blood effects.
-- stretch, skew, rotate, outline, bevel, or add a drop shadow to the logo.
+- Stretch, skew, or rotate any logo.
+- Apply bevel, metallic, texture, or drop-shadow effects to the primary web logo.
 - Recreate or trace the mark from the small website raster as a final production asset.
 - Place the full lockup so small that the name or central medical symbol becomes illegible.
 
@@ -220,9 +234,35 @@ Do not:
 
 The logo observed on the legacy site is a small raster asset displayed at approximately 240 by 148 pixels. Before final launch, obtain the best available original artwork and produce approved SVG, transparent PNG, one-color, light-background, and dark-background variants. Until then, treat the legacy asset as a visual reference, not a master suitable for upscaling.
 
+The refined `NCMT Badge 1B`-derived concept is the preferred badge direction.
+It is approved as a secondary identity, patch, merchandise, and presentation
+reference, but it is not yet a production logo master. Its charcoal field,
+off-white lettering, medical-red emphasis, restrained gold/olive linework,
+badge silhouette, EMS-star motif, and monochrome concept may inform the final
+identity. `NCMT Badge 1A` remains a useful high-detail merchandise reference.
+
+Before production use:
+
+- Create a flat-color vector master.
+- Simplify the mark for header, favicon, and small mobile use.
+- Create separate horizontal wordmark, compact badge, symbol-only, monochrome,
+  and patch/merch variants.
+- Rebalance medical and firearms elements so the mark communicates instruction
+  and preparedness rather than primarily weapon hardware.
+- Confirm that final use of the EMS-star motif is appropriate and does not imply
+  an affiliation, certification, or authorization the organization does not hold.
+- Remove manufacturer-specific firearm markings, model identifiers, or protected
+  trade dress unless explicitly cleared.
+- Use “Prepared to respond. Trained to save.” as an approved secondary tagline.
+  It should support the identity or close a page, not replace a page-specific
+  headline or make an unsupported certification claim.
+
 ### Recommended lockups
 
-- **Primary:** symbol plus NorCal MedTac wordmark.
+- **Primary:** simplified symbol plus horizontal NorCal MedTac wordmark once
+  production-ready vector artwork exists.
+- **Badge:** the refined shield/patch direction for merchandise, patches,
+  presentations, and larger brand moments.
 - **Compact:** symbol-only mark for favicon, avatar, and constrained mobile use, only after an approved asset is created.
 - **Text fallback:** “NorCal MedTac” in the approved heading typeface when no usable image asset is available.
 
@@ -230,48 +270,55 @@ Allow clear space around the logo at least equal to the width of the central red
 
 ## 9. Color system
 
-The approved palette is a refined translation of the legacy site’s charcoal field, red identity mark, muted gold tagline, and neutral content areas.
+The approved Obsidian Field palette is a refined translation of the legacy site’s
+charcoal field, off-white lettering, red identity mark, and optional olive/gold
+details.
 
 | Token | Hex | Primary role |
 | --- | --- | --- |
-| Charcoal | `#181A1B` | Header, footer, hero, dark bands, primary text |
-| Graphite | `#24282A` | Secondary dark surfaces and elevated dark cards |
-| Off White | `#F4F2ED` | Main page background |
-| Warm Gray | `#E2DED6` | Dividers, quiet panels, alternate sections |
-| Steel Gray | `#7D8588` | Muted decoration and nonessential metadata |
-| Field Olive | `#4B5A3C` | Secondary accents, calm success/open states |
-| Medical Red | `#B2332F` | Primary actions and controlled urgent emphasis |
-| Muted Gold | `#B98A2E` | Heritage detail, credentials, fine highlights |
+| Charcoal | `#181A1B` | Dominant site foundation, header, footer, hero, and dark surfaces |
+| Off White | `#F4F2ED` | Primary text on charcoal and selective reading surfaces |
+| Medical Red | `#B2332F` | Primary actions and controlled urgent/identity emphasis |
+| Field Olive (optional) | `#4B5A3C` | Secondary accents and grounded supporting states |
+| Muted Gold (optional) | `#B98A2E` | Fine heritage detail, credentials, and badge linework |
 
 ### Color hierarchy
 
-- Use charcoal, off white, and warm gray for most of the interface.
+- Use charcoal and off white for most of the interface.
 - Use medical red for the most important action in a view, not every link or decorative dot.
-- Use field olive for secondary actions, open/available states, and grounded category detail.
-- Use muted gold sparingly for the heritage tagline, credential accents, or thin decorative rules.
+- Use field olive only when a secondary accent or grounded supporting state is needed.
+- Use muted gold only for small credential, badge, heritage, or fine-rule details.
+- Do not introduce a separate graphite, cool gray, or additional accent without an
+  approved palette update. Use tonal/opacity treatments of charcoal and off-white
+  for elevation, borders, and muted text.
 - Do not assign a bright color to every training category. Differentiate categories with labels, icons, and imagery first.
 - Do not substitute generic Tailwind `red-600` for Medical Red in branded components.
 
 ### Accessibility
 
-- Use charcoal or graphite for normal text on light backgrounds.
-- Use white or off white for text on charcoal, graphite, medical red, or field olive after contrast verification.
-- Do not use steel gray or muted gold for small body text on off white.
+- Use charcoal for normal text on off-white backgrounds.
+- Use off white for text on charcoal, medical red, or field olive after contrast verification.
+- Do not use muted gold for small body text on off white.
+- Test every derived opacity or tonal treatment rather than assuming it inherits
+  sufficient contrast from its base color.
 - Never communicate class availability, errors, or safety information by color alone; pair color with a text label and, where useful, an icon.
 - Verify WCAG AA contrast in the implemented state, including hover, focus, disabled, and selected states.
 
 ## 10. Typography
 
-The legacy site uses Montserrat for headings/navigation and Merriweather for body copy. Preserve the sturdy headline character while modernizing long-form readability.
+The approved Obsidian Field system replaces the legacy Montserrat/Merriweather
+pairing with a cleaner modern sans-serif system.
 
 ### Recommended web system
 
-- **Headings, navigation, controls, and metadata:** Montserrat, weights 400, 600, and 700.
-- **Narrative body copy:** Merriweather, weights 400 and 700, for introductions, biographies, class descriptions, and other editorial prose.
-- **Compact interface copy:** Montserrat at a comfortable size and line height; do not use Merriweather for dense metadata, filters, tables, or forms.
-- **Fallbacks:** system sans-serif for interface text and Georgia for narrative body copy.
+- **Headings and navigation:** Archivo, weights 500, 600, and 700.
+- **Body and interface:** Source Sans 3, weights 400, 500, and 600.
+- **Metadata and forms:** Source Sans 3 with tabular numerals where useful.
+- **Fallbacks:** system sans-serif.
 
-Geist is acceptable as an interim implementation font, but it is not the defining brand voice. A full redesign should intentionally adopt the approved family or document a deliberate replacement before changing it.
+Geist is an interim implementation font, not the approved public brand voice.
+Do not add a serif or condensed tactical display face without a separate approved
+typography decision.
 
 ### Type behavior
 
@@ -435,7 +482,8 @@ Submit your attendee information to request a seat. NorCal MedTac will store you
 ### Legacy site: preserve
 
 - The recognizable combined medical/firearms identity.
-- Charcoal, black, red, and muted gold as the core visual cues.
+- The legacy charcoal/red contrast, translated through the approved charcoal,
+  off-white, and medical-red core with optional olive/gold detail.
 - The straightforward “quality medical and defensive training” mission.
 - The balance of medical services, firearms instruction, tactical medicine, and group/client work.
 - Detailed instructor histories, credentials, and real-world experience.
@@ -499,8 +547,9 @@ A brand-facing change is ready when:
 
 These are content and asset dependencies, not permission to expand the implementation scope:
 
-1. Original logo artwork, ideally vector or the highest-resolution source available.
-2. Confirmation of whether the heritage tagline should appear in the primary lockup.
+1. Production vector masters for the preferred identity direction: horizontal,
+   compact, badge, flat-color, and true one-color variants.
+2. EMS-star affiliation and usage review before publication.
 3. Approved instructor headshots and short credential summaries.
 4. Authentic high-resolution medical, classroom, range, and group-training photography with usage permission.
 5. Verified certification/provider marks and their usage requirements.
@@ -508,3 +557,7 @@ These are content and asset dependencies, not permission to expand the implement
 7. A final legal/safety review of firearms and CCW requirements before publication.
 
 Until these assets are supplied, use explicit placeholders and avoid fabricating final brand material.
+
+“Prepared to respond. Trained to save.” is approved as a secondary tagline and
+is not primary-header copy by default. The legacy “quality medical and defensive
+training” line may remain a heritage/support statement when context calls for it.

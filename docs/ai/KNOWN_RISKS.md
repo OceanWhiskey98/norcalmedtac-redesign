@@ -164,13 +164,18 @@ Status: watch.
 ## 10. Incomplete content, support links, and final assets
 
 Risk:
-Some footer/support routes remain placeholders, and final logo artwork,
-photography, credentials, policies, and testimonials are not all approved.
+Some footer/support routes remain placeholders, and production vector logo
+variants, photography, credentials, policies, and testimonials are not all
+approved. The preferred draft badge retains an EMS-star motif whose final usage
+must not imply an unsupported affiliation, certification, or authorization.
 
 Controls:
 
 - Follow `docs/ai/BRAND_GUIDE.md`.
 - Prefer intentional placeholders over invented content.
+- Use the approved text wordmark fallback until flat-color and true one-color
+  production logo variants are available.
+- Review EMS-star usage before publication.
 - Do not publish unverified credentials, policies, affiliations, statistics, or
   testimonials.
 - Include link-target review in deployment smoke testing.

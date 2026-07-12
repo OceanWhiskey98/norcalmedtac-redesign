@@ -71,8 +71,8 @@ behavior.
 ### Scope
 
 - Make the established medical/firearms identity prominent and legible.
-- Apply the approved charcoal, graphite, off-white, warm-gray, olive, medical-red,
-  and muted-gold system consistently.
+- Apply the approved charcoal, off-white, medical-red, optional field-olive, and
+  optional muted-gold system consistently.
 - Establish approved typography intentionally.
 - Replace generic white/template presentation with deliberate brand composition.
 - Improve homepage hierarchy, proof, and training-path discovery.
@@ -85,7 +85,9 @@ behavior.
 
 ### Guardrails
 
-- Do not replace or reinvent the legacy logo without approved source artwork.
+- Use the approved text fallback until production-ready vector logo artwork exists.
+- Treat the refined badge direction as secondary/patch artwork, not as a
+  production-ready website header logo.
 - Do not invent credentials, testimonials, statistics, affiliations, or policies.
 - Do not add payments, notifications, CAPTCHA, analytics, or expanded account/admin scope.
 - Do not remodel classes as products.

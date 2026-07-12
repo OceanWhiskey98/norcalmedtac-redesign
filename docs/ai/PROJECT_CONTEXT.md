@@ -300,8 +300,9 @@ No test runner or automated browser suite is configured. Use the manual checks i
 - Sanity guided editing requires a server-side write token in the deployed app.
 - `/studio` relies only on Sanity authentication.
 - Footer/support policy links remain incomplete.
-- Real logo source artwork, approved photography, verified trust content, and
-  final policies remain content dependencies.
+- Production vector masters and variants for the preferred identity direction,
+  EMS-star usage review, approved photography, verified trust content, and final
+  policies remain content dependencies.
 - Capacity queries are bounded and should be revisited before very high volume.
 - There is no automated test suite.
 

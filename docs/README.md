@@ -30,6 +30,12 @@ Last reviewed: 2026-07-12
 | `ai/PROJECT_BRIEF_ALIGNMENT.md` | Product/UX review checklist |
 | `ai/OPERATOR_CHECKLISTS.md` | Technical session and validation checklists |
 
+## Design decision documents
+
+| Document | Purpose |
+| --- | --- |
+| `design/BRAND_MODERNIZATION_DIRECTIONS.md` | Obsidian Field selection and evaluated alternatives |
+
 ## Active staff and environment guides
 
 | Document | Purpose |

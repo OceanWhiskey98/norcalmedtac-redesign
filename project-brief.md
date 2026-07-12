@@ -1037,25 +1037,30 @@ Component rules:
 Base colors:
 
 - Charcoal: `#181A1B`
-- Graphite: `#24282A`
 - Off White: `#F4F2ED`
-- Warm Gray: `#E2DED6`
-- Steel Gray: `#7D8588`
 
 Accent colors:
 
-- Field Olive: `#4B5A3C`
 - Medical Red: `#B2332F`
-- Muted Gold: `#B98A2E`
+- Optional Field Olive: `#4B5A3C`
+- Optional Muted Gold: `#B98A2E`
 
 Color usage:
 
-- Charcoal and graphite are used for header, footer, hero, and dark feature bands.
-- Off white and warm gray are used for main content backgrounds.
-- Field olive is used for category accents, secondary buttons, and subtle UI states.
+- Charcoal is the dominant site foundation for header, footer, hero, dark surfaces,
+  and the overall theme.
+- Off white is used for primary text on charcoal and selective reading surfaces.
 - Medical red is used for primary CTAs and urgent status indicators.
-- Muted gold is used sparingly for highlights and credential accents.
+- Field olive is optional for controlled secondary accents and grounded states.
+- Muted gold is optional and used sparingly for fine heritage, badge, or credential detail.
+- Use tonal/opacity treatments of charcoal and off white before introducing another neutral.
 - Do not use bright lime, purple, saturated blue, or yellow category tiles.
+
+Typography:
+
+- Use Archivo 500–700 for public headings and navigation.
+- Use Source Sans 3 400–600 for public body copy, controls, metadata, and forms.
+- Use system sans-serif fallbacks and avoid novelty tactical display faces.
 
 Spacing philosophy:
 
@@ -1073,7 +1078,8 @@ Component style:
 - Product cards prioritize image, name, price, and merch CTA.
 - Forms use clear labels, accessible inputs, and strong submit buttons.
 - Badges are used for category, certification, skill level, and status.
-- Section backgrounds alternate between light neutral and dark feature bands where useful.
+- Charcoal remains the dominant public-site foundation; use off-white reading
+  surfaces selectively where long-form content or forms benefit from them.
 
 Imagery:
 

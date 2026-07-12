@@ -241,25 +241,29 @@ The brief said front-end only, but the repo now stores group inquiries in Convex
 Base colors:
 
 - Charcoal: `#181A1B`
-- Graphite: `#24282A`
 - Off White: `#F4F2ED`
-- Warm Gray: `#E2DED6`
-- Steel Gray: `#7D8588`
 
 Accent colors:
 
-- Field Olive: `#4B5A3C`
 - Medical Red: `#B2332F`
-- Muted Gold: `#B98A2E`
+- Optional Field Olive: `#4B5A3C`
+- Optional Muted Gold: `#B98A2E`
 
 Check:
 
-- [ ] Dark header/footer/hero or feature bands are intentional
-- [ ] Content-heavy areas use light neutral backgrounds
+- [ ] The public site remains dark-dominant rather than becoming a light template
+- [ ] Off-white reading surfaces are selective and intentional
 - [ ] Medical red is reserved for primary CTAs/urgent states
-- [ ] Olive is used for controlled secondary accents
-- [ ] Typography remains sturdy and readable
+- [ ] Olive and gold are optional, controlled secondary details
+- [ ] No unapproved graphite, cool gray, or additional accent is introduced
+- [ ] Archivo and Source Sans 3 remain sturdy and readable
 - [ ] No novelty tactical fonts
+- [ ] The public header uses the approved horizontal text fallback until a production vector lockup exists
+- [ ] The full detailed badge is reserved for secondary, patch, merchandise, or presentation use
+- [ ] Any compact symbol remains legible at favicon and mobile sizes
+- [ ] EMS-star usage has been reviewed before publication and does not imply an unsupported affiliation
+- [ ] Production logo assets include flat-color and true one-color variants
+- [ ] “Prepared to respond. Trained to save.” remains a secondary tagline rather than the default page headline
 
 ---
 

@@ -1,90 +1,87 @@
-# Welcome to your Convex functions directory!
+# NorCal MedTac Convex Functions
 
-Write your Convex functions here.
-See https://docs.convex.dev/functions for more.
+This directory contains the native Convex operational backend and Convex Auth
+integration.
 
-A query function that takes two arguments looks like:
+Before changing Convex code, read:
 
-```ts
-// convex/myFunctions.ts
-import { query } from "./_generated/server";
-import { v } from "convex/values";
+1. `convex/_generated/ai/guidelines.md`
+2. `docs/ai/PROJECT_CONTEXT.md`
+3. `docs/ai/ARCHITECTURE_DECISIONS.md`
+4. `docs/ai/KNOWN_RISKS.md`
 
-export const myQueryFunction = query({
-  // Validators for arguments.
-  args: {
-    first: v.number(),
-    second: v.string(),
-  },
+## Files
 
-  // Function implementation.
-  handler: async (ctx, args) => {
-    // Read the database as many times as you need here.
-    // See https://docs.convex.dev/database/reading-data.
-    const documents = await ctx.db.query("tablename").collect();
+- `schema.ts` — application tables, validators, and indexes.
+- `submissions.ts` — public registration and inquiry functions.
+- `account.ts` — authenticated public account/profile queries and mutations.
+- `accountMaintenance.ts` — internal account-linking maintenance.
+- `admin.ts` — allowlisted staff queries and workflow mutations.
+- `adminAllowlist.ts` — normalized staff email allowlist helper.
+- `auth.ts` — Convex Auth providers and exported auth functions.
+- `auth.config.ts` — JWT issuer configuration.
+- `http.ts` — Convex Auth HTTP routes.
 
-    // Arguments passed from the client are properties of the args object.
-    console.log(args.first, args.second);
+Generated files under `_generated/` are managed by Convex tooling.
 
-    // Write arbitrary JavaScript here: filter, aggregate, build derived data,
-    // remove non-public properties, or create new objects.
-    return documents;
-  },
-});
+## Application tables
+
+```text
+registrations
+registrationAdminNotes
+contactInquiries
+groupTrainingInquiries
+userProfiles
 ```
 
-Using this query function in a React component looks like:
+Convex Auth adds framework-owned auth tables through `authTables`.
 
-```ts
-const data = useQuery(api.myFunctions.myQueryFunction, {
-  first: 10,
-  second: "hello",
-});
+## Function exposure
+
+Convex `query` and `mutation` exports are public Internet-callable functions.
+Protected admin/account functions derive identity from `ctx.auth`; they must not
+accept a caller-supplied user id for authorization.
+
+Public website forms are intended to pass through Next.js API routes before
+calling `submissions.ts`. The current direct-public-function trust-boundary risk
+is documented in `docs/ai/KNOWN_RISKS.md`.
+
+Do not describe Convex as using SQL schemas, RLS, service-role request writes,
+Postgres RPCs, or advisory locks.
+
+## Local development
+
+From the project root:
+
+```powershell
+npm.cmd run dev
 ```
 
-A mutation function looks like:
+This starts Next.js and `convex dev` together.
 
-```ts
-// convex/myFunctions.ts
-import { mutation } from "./_generated/server";
-import { v } from "convex/values";
+Use Convex-only development intentionally with:
 
-export const myMutationFunction = mutation({
-  // Validators for arguments.
-  args: {
-    first: v.string(),
-    second: v.string(),
-  },
-
-  // Function implementation.
-  handler: async (ctx, args) => {
-    // Insert or modify documents in the database here.
-    // Mutations can also read from the database like queries.
-    // See https://docs.convex.dev/database/writing-data.
-    const message = { body: args.first, author: args.second };
-    const id = await ctx.db.insert("messages", message);
-
-    // Optionally, return a value from your mutation.
-    return await ctx.db.get("messages", id);
-  },
-});
+```powershell
+npm.cmd run dev:convex
 ```
 
-Using this mutation function in a React component looks like:
+## Deployment
 
-```ts
-const mutation = useMutation(api.myFunctions.myMutationFunction);
-function handleButtonPress() {
-  // fire and forget, the most common way to use mutations
-  mutation({ first: "Hello!", second: "me" });
-  // OR
-  // use the result once the mutation has completed
-  mutation({ first: "Hello!", second: "me" }).then((result) =>
-    console.log(result),
-  );
-}
+When Vercel deploys Convex during the build, use the production
+`CONVEX_DEPLOY_KEY` and the documented build command in
+`docs/operations/ENVIRONMENT_MATRIX.md`.
+
+`CONVEX_DEPLOY_KEY` is a deployment credential, not an application service-role
+key.
+
+## Validation
+
+The repository currently has no automated Convex test suite. After changes:
+
+```powershell
+npm.cmd run lint
+npm.cmd run build
 ```
 
-Use the Convex CLI to push your functions to a deployment. See everything
-the Convex CLI can do by running `npx convex -h` in your project root
-directory. To learn more, launch the docs with `npx convex docs`.
+Then run task-relevant checks from
+`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`.

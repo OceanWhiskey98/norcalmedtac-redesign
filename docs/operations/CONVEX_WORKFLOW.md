@@ -1,103 +1,141 @@
-# Convex Staff Operations Workflow
+# Staff Registration and Inquiry Operations
 
-Last updated: 2026-05-04
+Status: active staff runbook
 
-This runbook covers daily staff operations using the Convex Dashboard for:
+Last reviewed: 2026-07-12
 
-- class registrations
-- waitlist requests
-- contact inquiries
-- group training inquiries
+Use `/admin` for routine work. Convex Dashboard is a privileged fallback and
+debugging surface, not the normal daily staff interface.
 
-This is an interim workflow until a dedicated internal dashboard is explicitly scoped.
+## Access
 
-## 1. Access Scope
+- Sign in through `/admin/sign-in` with an approved Google account.
+- The account email must be included in `ADMIN_EMAIL_ALLOWLIST` on the matching
+  Convex deployment.
+- Public account access does not grant staff access.
+- Do not share Convex deploy keys, OAuth secrets, or Sanity write tokens with staff.
 
-- Use Convex Dashboard access with least privilege practical for staff roles.
-- Do not share deploy keys broadly with staff users.
-- Use dashboard table viewing/filtering/export unless broader permissions are intentionally granted.
+## Daily cadence
 
-## 2. Tables to Monitor
+Because the system does not send notifications:
 
-- `registrations`
-- `contactInquiries`
-- `groupTrainingInquiries`
+1. Check `/admin` at the start of the business day.
+2. Review new registrations and inquiries near midday.
+3. Complete an end-of-day check for untouched `pending`, `waitlist_requested`,
+   or `new` records.
+4. Increase cadence around newly announced or high-demand classes.
 
-## 3. Registration Queue Triage
+## Registration queue
 
-Open `registrations` and sort by newest first.
+Operational statuses:
 
-Recommended filters:
+- `pending` — open/limited class registration request awaiting staff workflow.
+- `confirmed` — accepted active roster registration.
+- `waitlist_requested` — waitlist interest, not a guaranteed seat.
+- `canceled` — no longer active and does not consume capacity.
 
-- Active class requests: `registrationStatus` in `pending, confirmed` and `canceledAt` is null
-- Waitlist requests: `registrationStatus = waitlist_requested`
-- Class-specific queue: filter by `classSlug`
+Recommended workflow:
 
-Status meanings:
+1. Open `/admin/registrations`.
+2. Filter by status or class.
+3. Open the registration detail.
+4. Review attendee details, seats requested, class summary, and public notes.
+5. Add an internal note when staff context must remain with the record.
+6. Update status only when the business action has actually occurred.
 
-- `pending`: normal open/limited class registration request
-- `waitlist_requested`: request for a waitlist class
-- `confirmed`: staff-confirmed registration
-- canceled row: `canceledAt` is present (excluded from active capacity count)
+Do not put secrets, payment data, medical details, or unnecessary sensitive
+information in internal notes.
 
-Capacity note:
+## Class rosters and waitlists
 
-- Active capacity counts `pending` + `confirmed` where `canceledAt` is null.
-- Waitlist requests bypass capacity checks and are stored as `waitlist_requested`.
+Open a class in `/admin/classes` and select its roster.
 
-## 4. Inquiry Queue Triage
+The roster shows:
 
-### Contact inquiries
+- Confirmed registrations
+- Waitlist requests ordered oldest first
+- Submitted attendee notes
+- Capacity and confirmed-seat context
+- Print-friendly output
 
-Open `contactInquiries` and filter `status = new`.
+Actions:
 
-Expected intake fields:
+- **Promote:** moves a waitlist request to `confirmed` when capacity allows.
+- **Promote over capacity:** explicit override for an authorized business decision.
+- **Drop:** changes a confirmed registration to `canceled`; it does not delete it.
 
-- `source = website`
-- `ipHash` present when available
-- `userAgent` present when available
+After promotion or drop, verify the displayed Sanity `seatsAvailable` value was
+recalculated and the public class page remains accurate.
 
-### Group training inquiries
+`pending` registrations stay in registration triage and do not appear as
+confirmed roster members.
 
-Open `groupTrainingInquiries` and filter `status = new`.
+## Contact inquiries
 
-Expected intake fields:
+1. Open `/admin/inquiries/contact`.
+2. Review records with `status = new`.
+3. Contact the person through approved business communication channels.
+4. Use `in_review`, `responded`, or `closed` to reflect actual workflow state.
 
-- `source = website`
-- `ipHash` present when available
-- `userAgent` present when available
+## Group training inquiries
 
-## 5. Suggested Daily Cadence
+1. Open `/admin/inquiries/group-training`.
+2. Review new organization, group size, training type, preferred date, location,
+   and message details.
+3. Follow up through approved business channels.
+4. Update status as work progresses.
 
-1. Morning check: review new rows in all three tables.
-2. Midday check: review new waitlist and inquiry rows.
-3. End-of-day check: ensure no `new`/`pending` rows are unintentionally untouched.
+Contact and group inquiries remain separate from class registrations.
 
-## 6. Manual Follow-up Workflow
+## Convex Dashboard fallback
 
-1. Review row details for completeness and contactability.
-2. Reach out manually using business communication channels.
-3. Update row status fields if your ops process includes explicit status transitions.
-4. Capture notes in approved internal tools (not in public-site code/docs).
+Privileged maintainers may use Convex Dashboard when:
 
-## 7. Exports
+- The admin site cannot load data.
+- A record must be inspected for debugging.
+- An approved export is required.
+- An unexpected status or data-integrity issue needs technical review.
 
-- Use Convex Dashboard export for ad hoc CSV snapshots when needed.
-- Name exports with date and table name (example: `registrations-2026-05-04.csv`).
-- Store exports only in approved business storage locations.
+Application tables:
 
-## 8. Security and Hygiene Checks
+```text
+registrations
+registrationAdminNotes
+contactInquiries
+groupTrainingInquiries
+userProfiles
+```
 
-- Never paste secrets into table text fields.
-- Never commit `.env.local` or screenshots containing secrets.
-- `SANITY_API_WRITE_TOKEN` is seed-only, not runtime-required.
-- Revoke/rotate temporary seed tokens after use.
+Do not perform casual manual edits. Prefer the guided admin actions because they
+enforce authorization and workflow rules.
 
-## 9. Escalation Triggers
+## Exports
 
-Escalate for technical follow-up when:
+- Export only when there is a defined business need.
+- Use a date and dataset in the filename, such as
+  `registrations-2026-07-12.csv`.
+- Store files only in approved business storage.
+- Treat attendee and inquiry exports as sensitive personal data.
+- Delete temporary local copies after the approved workflow is complete.
 
-- repeated 429s appear unexpectedly for legitimate inquiries
-- registration rows fail to appear after successful form confirmation
-- unusual error spikes appear in deployment logs
-- unexpected status values appear in operational tables
+## Escalation triggers
+
+Escalate for technical review when:
+
+- A successful public confirmation has no matching Convex record.
+- Capacity or seat-display values disagree.
+- Legitimate inquiries repeatedly receive rate-limit responses.
+- Authentication redirects to the wrong environment.
+- Non-allowlisted users can access staff data.
+- Unexpected status values appear.
+- Guided Sanity saves fail or appear published but public content stays stale.
+- Error volume changes materially.
+
+## Current limitations
+
+- No automated email/SMS notifications
+- No destructive submission deletes
+- No general-purpose submission editing
+- No payment handling
+- No automatic CRM integration
+- Direct public Convex submission exposure remains a known technical risk

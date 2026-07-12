@@ -1,5 +1,9 @@
 # ChatGPT Project Usage Guide — NorCalMedTac
 
+Status: active agent-workflow reference
+
+Last reviewed: 2026-07-12
+
 ## Goal
 
 Use the ChatGPT Project folder as the persistent AI workspace for the NorCalMedTac website.
@@ -21,7 +25,9 @@ Inside the ChatGPT Project, keep these uploaded as persistent context:
 ```text
 project-brief.md
 AGENTS.md
+/docs/ai/BRAND_GUIDE.md
 /docs/ai/PROJECT_CONTEXT.md
+/docs/ai/ROADMAP.md
 /docs/ai/ARCHITECTURE_DECISIONS.md
 /docs/ai/CODEX_PROMPT_OPTIMIZATION_GUIDE.md
 /docs/ai/HANDOFF_TEMPLATE.md
@@ -29,6 +35,7 @@ AGENTS.md
 /docs/ai/OPERATOR_CHECKLISTS.md
 /docs/ai/KNOWN_RISKS.md
 /docs/ai/PROJECT_BRIEF_ALIGNMENT.md
+/docs/operations/ENVIRONMENT_MATRIX.md
 ```
 
 Also keep repo-side copies in:
@@ -48,13 +55,13 @@ Use this as the Project instruction block:
 ```text
 You are assisting with the NorCalMedTac website project.
 
-Use project-brief.md, AGENTS.md, and uploaded project docs as source of truth. Preserve the architecture: Next.js App Router, TypeScript, Tailwind, Sanity CMS, Convex server-side writes.
+Use project-brief.md, docs/ai/BRAND_GUIDE.md, AGENTS.md, and uploaded project docs as source of truth. Preserve the architecture: Next.js App Router, TypeScript, Tailwind, Sanity CMS, native Convex data/functions, Convex Auth, guided admin tools, and local fallback content.
 
 Use project-brief.md for product intent, class-vs-merch language, audience, navigation, UX priorities, and visual direction. Use current code and /docs/ai for implemented runtime architecture because the repo has evolved beyond the original front-end-only brief.
 
 Classes are registrations, not ecommerce products. Keep merch separate from class registration.
 
-Do not add Stripe, payments, app auth, email notifications, CAPTCHA/Turnstile, or admin dashboards unless explicitly requested.
+Public accounts and staff admin tools already exist. Do not expand account/admin scope, add Stripe/payments, email notifications, CAPTCHA/Turnstile, or unrelated platform features unless explicitly requested.
 
 Preserve fallback data. Do not expose secrets. Do not commit .env.local. Prefer small scoped changes, Windows PowerShell commands, and clear merge/deployment checklists.
 ```
@@ -70,7 +77,7 @@ For scoped code changes.
 Start with:
 
 ```text
-Read project-brief.md, AGENTS.md, and the project docs.
+Read project-brief.md, docs/ai/BRAND_GUIDE.md, AGENTS.md, and the project docs.
 
 Task:
 [feature]
@@ -89,7 +96,7 @@ For logs/errors.
 Start with:
 
 ```text
-Read project-brief.md, AGENTS.md, and the project docs.
+Read project-brief.md, docs/ai/BRAND_GUIDE.md, AGENTS.md, and the project docs.
 
 Issue:
 [paste exact error/log]
@@ -117,6 +124,8 @@ Focus on:
 - env vars
 - Convex readiness
 - Sanity readiness
+- Google OAuth and allowlist readiness
+- Guided Sanity admin write readiness
 - route smoke tests
 - risks/blockers
 ```
@@ -147,7 +156,7 @@ For bigger design decisions.
 Start with:
 
 ```text
-Read project-brief.md and project docs.
+Read project-brief.md, docs/ai/BRAND_GUIDE.md, and project docs.
 
 Plan only. Do not implement.
 
@@ -173,7 +182,7 @@ Good workstream separation:
 - Registration/waitlist flow
 - Deployment readiness
 - Documentation and handoffs
-- Future admin workflow
+- Staff operations and guided admin workflow
 - Future payment planning
 
 Avoid mixing unrelated work in one long chat.
@@ -242,8 +251,11 @@ Do not update docs for every tiny UI tweak.
 
 ```text
 docs/
+  README.md
   ai/
+    BRAND_GUIDE.md
     PROJECT_CONTEXT.md
+    ROADMAP.md
     CODEX_PROMPT_OPTIMIZATION_GUIDE.md
     CHATGPT_PROJECT_USAGE_GUIDE.md
     HANDOFF_TEMPLATE.md
@@ -252,6 +264,13 @@ docs/
     OPERATOR_CHECKLISTS.md
     KNOWN_RISKS.md
     PROJECT_BRIEF_ALIGNMENT.md
+  operations/
+    ENVIRONMENT_MATRIX.md
+    CONVEX_WORKFLOW.md
+    CLASS_ADMIN_GUIDE.md
+    PAGE_ADMIN_GUIDE.md
+  archive/
+    [completed or superseded plans]
 ```
 
 ---
@@ -261,7 +280,7 @@ docs/
 Instead of pasting a full report:
 
 ```text
-Read project-brief.md, AGENTS.md, docs/ai/PROJECT_CONTEXT.md, and docs/ai/ARCHITECTURE_DECISIONS.md.
+Read project-brief.md, docs/ai/BRAND_GUIDE.md, AGENTS.md, docs/ai/PROJECT_CONTEXT.md, and docs/ai/ARCHITECTURE_DECISIONS.md.
 
 Current task:
 [one paragraph]

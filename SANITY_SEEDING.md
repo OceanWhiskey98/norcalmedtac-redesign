@@ -15,14 +15,16 @@ SANITY_API_WRITE_TOKEN=your_sanity_write_token
 ```
 
 `SANITY_API_WRITE_TOKEN` must have permission to create and update documents in
-the target dataset. Do not commit token values.
+the target dataset. Do not commit token values. The deployed guided admin editors
+also use this variable for server-side Sanity writes; see
+`docs/operations/ENVIRONMENT_MATRIX.md` before rotating or removing it.
 
 ## Dry Run
 
 Preview the target project, dataset, document IDs, slugs, and class statuses:
 
 ```bash
-npm run sanity:seed:fallback:dry
+npm.cmd run sanity:seed:fallback:dry
 ```
 
 Dry-run mode does not write to Sanity and does not require a token.
@@ -32,7 +34,7 @@ Dry-run mode does not write to Sanity and does not require a token.
 Create missing fallback instructors and classes:
 
 ```bash
-npm run sanity:seed:fallback -- --yes
+npm.cmd run sanity:seed:fallback -- --yes
 ```
 
 The default write mode uses `createIfNotExists()`, so running the seed more than
@@ -44,7 +46,7 @@ Only use this when you intentionally want fallback data to overwrite matching
 Sanity documents with the same deterministic IDs:
 
 ```bash
-npm run sanity:seed:fallback -- --replace --yes
+npm.cmd run sanity:seed:fallback -- --replace --yes
 ```
 
 ## Document IDs And References
@@ -62,7 +64,7 @@ classes reference the seeded class document IDs.
 
 After seeding:
 
-1. Start the dev server with `npm run dev`.
+1. Start the dev server with `npm.cmd run dev`.
 2. Open `/studio`.
 3. Check `People > Instructors`.
 4. Check `Classes > Scheduled Classes`.

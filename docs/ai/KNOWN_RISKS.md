@@ -1,180 +1,196 @@
-# NorCalMedTac Known Risks and Watchlist
+# NorCal MedTac Known Risks and Watchlist
 
-## 1. Registration Seat Concurrency
+Status: active risk register
+
+Last reviewed: 2026-07-12
+
+## Priority summary
+
+| Risk | Priority | Status |
+| --- | --- | --- |
+| Public Convex submission trust boundary | High | Open; plan before security hardening |
+| Sanity write-token exposure/availability | High | Operational control required |
+| No automated test suite | Medium-high | Open |
+| No staff notification workflow | Medium | Accepted for current phase |
+| Lightweight inquiry spam controls | Medium | Accepted initially |
+| Studio access relies on Sanity auth | Low-medium | Initial policy accepted |
+| Documentation drift | Medium | Mitigated by active/archive structure |
+| Sanity dependency/version sensitivity | Medium | Watch |
+| Environment defaults mask configuration errors | Medium | Watch |
+| Incomplete content, support links, and final assets | Medium | Open content dependency |
+| Bounded capacity queries at high volume | Low now | Revisit before scale |
+
+## 1. Public Convex submission trust boundary
 
 Risk:
-Oversubscription from near-simultaneous submissions has been mitigated for open/limited registrations.
+Public forms are designed to pass through Next.js API routes, but the underlying
+submission functions are exported as public Convex functions.
+
+Current consequences:
+
+- Direct inquiry mutation callers can bypass Next.js honeypot, elapsed-time, and
+  rate-limit checks.
+- Direct registration mutation callers can supply `classCapacity` and
+  `amountDue`, which should be authoritative server-derived values.
+- Documentation cannot accurately call this a secret-backed service-role boundary.
+
+Mitigation direction:
+
+- Plan an enforceable server-controlled boundary, or move equivalent validation
+  and authoritative data resolution into a function contract that direct callers
+  cannot weaken.
+- Add automated tests for direct-call behavior.
+- Do not make an ad hoc security rewrite during unrelated redesign work.
+
+Status: open; next architecture-hardening milestone.
+
+## 2. Sanity write-token exposure and availability
+
+Risk:
+The guided class/page editors and asset upload routes require
+`SANITY_API_WRITE_TOKEN` in the deployed Next.js runtime.
 
 Impact:
-Medium now, high if traffic increases or payments are introduced.
 
-Mitigation options:
-- Convex RPC for atomic registration insert
-- Postgres transaction with locking
-- Class capacity ledger/table
-- Reservation hold model
-- Queue/manual approval workflow
+- Missing token disables guided publishing.
+- Excessive token permissions increase impact if exposed.
+- Token rotation affects both guided editors and the seed workflow.
 
-Status:
-Mitigated by atomic Convex RPC (`create_registration_request_atomic`) using transaction-scoped advisory locking by `classSlug`. Continue monitoring operationally.
+Controls:
 
----
+- Keep the token server-only and out of screenshots, logs, and chat.
+- Scope it to the required project, dataset, and permissions.
+- Confirm previously exposed tokens are revoked or rotated.
+- Verify guided class, page, and asset writes after rotation.
 
-## 2. Studio Access Policy
+Status: operational control required.
+
+## 3. No automated test suite
 
 Risk:
-`/studio` is publicly reachable, though protected by Sanity auth.
+The project has build and lint checks but no configured unit, Convex, integration,
+or browser test suite.
 
 Impact:
-Low to medium depending on production posture.
+High-value flows such as capacity enforcement, waitlist promotion, admin
+authorization, content publishing, and account linking rely on manual testing.
 
-Mitigation options:
-- Accept Sanity auth
-- Gate route through middleware or hosting rule
-- Deploy Studio separately
-- Add Vercel/platform-level protection
+Mitigation direction:
 
-Status:
-Decision recorded for initial production: accept Sanity auth for `/studio` without added Vercel/middleware protection. Revisit later if business/security needs change.
+- Add focused Convex tests for capacity, waitlists, admin authorization, notes,
+  promotions, drops, and inquiry behavior.
+- Add route or component tests where they materially reduce regression risk.
+- Consider automated browser smoke coverage for public registration and protected
+  admin routing.
 
----
+Status: open; planned after the brand-led redesign unless security work requires
+tests sooner.
 
-## 3. Documentation Drift
-
-Risk:
-Docs, README, and handoffs may lag behind code. Older handoffs may describe outdated branch state or behavior.
-
-Examples:
-- README saying all registrations store `pending`, while waitlist now stores `waitlist_requested`
-- Old handoffs saying contact/group forms are front-end-only after backend implementation
-- Original project brief saying backend/CMS are non-goals, while current repo has Sanity/Convex implemented
-
-Mitigation:
-- Treat current code and repo docs as authoritative for runtime
-- Treat `project-brief.md` as authoritative for product/design/language
-- Update README when runtime behavior changes
-- Keep `/docs/ai/PROJECT_CONTEXT.md` current
-
-Status:
-Ongoing watch item.
-
----
-
-## 4. Secret Exposure
+## 4. No staff notification workflow
 
 Risk:
-Sanity write token was previously shown in screenshots during project work.
+Registrations and inquiries are stored but do not notify staff by email or SMS.
 
-Impact:
-High if still active.
+Control:
+Staff must check `/admin` on a documented cadence.
 
-Mitigation:
-- Revoke exposed token
-- Create temporary write token only when seeding
-- Never paste secrets into chat
-- Never commit `.env.local`
+Status: accepted for current phase; automation is a separate milestone.
 
-Status:
-Closeout required: verify revocation/rotation status and capture it in deployment/operator checklists.
-
----
-
-## 4.1 Secret/Token Hygiene Closeout Checklist
-
-- [ ] Confirm any previously exposed Sanity write token has been revoked.
-- [ ] Confirm `SANITY_API_WRITE_TOKEN` is not set as a runtime dependency in Vercel.
-- [ ] Confirm `SANITY_API_WRITE_TOKEN` is only used for explicit seed workflows.
-- [ ] Confirm `.env.local` remains gitignored and untracked.
-- [ ] Confirm no secrets appear in docs, screenshots, or debug logs.
-- [ ] Confirm service-role and hash-salt secrets are scoped to server runtime only.
-
----
-
-## 5. Sanity Version Sensitivity
+## 5. Lightweight inquiry spam controls
 
 Risk:
-Prior Sanity package/version/auth behavior caused issues.
+Current controls are honeypot, elapsed time, hashed-IP rate checks, and input
+validation. They are not CAPTCHA-grade and can be bypassed through direct public
+Convex calls while Risk 1 remains open.
 
-Impact:
-Medium.
+Status: accepted initially. Add CAPTCHA/Turnstile only after explicit approval or
+demonstrated need.
 
-Mitigation:
-- Do not casually bump Sanity versions
-- Avoid `npm audit fix --force`
-- Validate `/studio` after dependency changes
-
-Status:
-Watch item.
-
----
-
-## 6. Env Fallback Defaults Mask Misconfiguration
+## 6. Studio access policy
 
 Risk:
-Sanity config/CLI fallback defaults can make missing env vars less obvious.
+`/studio` is publicly routable and relies on Sanity authentication.
 
-Impact:
-Medium in deployment review.
+Decision:
+Accept this posture for initial production. Revisit platform or middleware
+protection if the business/security posture changes.
 
-Mitigation:
-- Explicitly set env vars in Vercel
-- Document expected production values
-- Consider stricter validation later
+Status: accepted watch item.
 
-Status:
-Known deployment review item.
-
----
-
-## 7. Inquiry Spam Controls Are Lightweight
+## 7. Documentation drift
 
 Risk:
-Current inquiry spam controls are basic: honeypot, elapsed-time, hashed IP rate check.
+Feature work can leave roadmap, environment, architecture, and operations docs
+behind runtime behavior.
 
-Impact:
-Low to medium initially.
+Controls:
 
-Mitigation:
-- Add Turnstile/CAPTCHA later if spam appears
-- Keep no-CAPTCHA guardrail unless explicitly requested
-- Add email/admin workflow separately
+- `docs/README.md` separates active and archived material.
+- Active operational docs carry last-reviewed metadata.
+- Behavior changes require documentation review.
+- Current code and branch state remain runtime authority.
 
-Status:
-Accept for current phase.
+Status: ongoing watch item.
 
----
-
-## 8. No Notification Workflow Yet
+## 8. Sanity dependency/version sensitivity
 
 Risk:
-Inquiries and registrations land in Convex but do not notify staff by email/SMS.
+Prior Sanity version and authentication behavior has been sensitive to package
+changes.
 
-Impact:
-Operational risk if staff forget to check Convex.
+Controls:
 
-Mitigation:
-- Short-term: document Convex table viewing workflow
-- Later: add email notifications or dashboard as separate milestone
+- Do not casually bump Sanity packages.
+- Do not run `npm audit fix --force`.
+- Validate `/studio`, public reads, webhook revalidation, and guided writes after
+  dependency changes.
 
-Status:
-Known future milestone.
+Status: watch.
 
----
-
-## 9. Admin Dashboard V1
+## 9. Environment defaults can mask misconfiguration
 
 Risk:
-The staff admin panel is now available, but v1 only supports viewing and status
-triage.
+Sanity CLI/config defaults can make missing production values less obvious.
 
-Impact:
-Medium if staff need exports, internal notes, or notification automation before
-those are scoped.
+Controls:
 
-Mitigation:
-- Use `/admin` for daily registration/inquiry triage.
-- Keep Convex Table Editor as a privileged fallback/debug surface.
-- Scope CSV export, internal notes, and email notifications separately.
+- Use `docs/operations/ENVIRONMENT_MATRIX.md`.
+- Explicitly set Preview and Production values.
+- Verify the target project, dataset, Convex deployment, and OAuth callback before
+  writes or launch.
 
-Status:
-Partially mitigated by `/admin`; expanded operations remain future milestones.
+Status: watch.
+
+## 10. Incomplete content, support links, and final assets
+
+Risk:
+Some footer/support routes remain placeholders, and final logo artwork,
+photography, credentials, policies, and testimonials are not all approved.
+
+Controls:
+
+- Follow `docs/ai/BRAND_GUIDE.md`.
+- Prefer intentional placeholders over invented content.
+- Do not publish unverified credentials, policies, affiliations, statistics, or
+  testimonials.
+- Include link-target review in deployment smoke testing.
+
+Status: open content dependency for the brand-led redesign.
+
+## 11. Capacity query bounds
+
+Risk:
+Capacity calculations currently read bounded sets of pending and confirmed
+registrations. This is sufficient for expected near-term volume but should not be
+assumed to scale indefinitely.
+
+Status: low now; revisit before high-volume use or payments.
+
+## Secret hygiene closeout
+
+- [ ] Confirm previously exposed Sanity write tokens are revoked or rotated.
+- [ ] Confirm `.env.local` remains ignored and untracked.
+- [ ] Confirm no secrets exist in committed docs, screenshots, or logs.
+- [ ] Confirm Vercel and Convex secrets are scoped to the intended environments.
+- [ ] Confirm no secret has a `NEXT_PUBLIC_` prefix.
+- [ ] Confirm seed-token and guided-editor token responsibilities are understood.

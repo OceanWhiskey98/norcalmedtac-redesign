@@ -1,5 +1,9 @@
 # Codex Prompt Optimization Guide — NorCalMedTac
 
+Status: active agent-workflow reference
+
+Last reviewed: 2026-07-12
+
 ## Purpose
 
 This guide standardizes how to prompt Codex or ChatGPT when working in the NorCalMedTac repo.
@@ -31,7 +35,7 @@ Every useful development prompt should include:
 
 ```text
 Context:
-Use project-brief.md, AGENTS.md, /docs/ai/PROJECT_CONTEXT.md, and /docs/ai/ARCHITECTURE_DECISIONS.md as source of truth.
+Use project-brief.md, /docs/ai/BRAND_GUIDE.md, AGENTS.md, /docs/ai/PROJECT_CONTEXT.md, and /docs/ai/ARCHITECTURE_DECISIONS.md as source of truth.
 
 Current state:
 [Briefly describe branch/status or recent change.]
@@ -61,7 +65,7 @@ Context:
 Use project-brief.md for product/language rules and /docs/ai/PROJECT_CONTEXT.md for architecture.
 
 Current state:
-Waitlist requests are stored in public.registrations using registrationStatus = waitlist_requested.
+Waitlist requests are stored in `registrations` using `registrationStatus = waitlist_requested`.
 
 Task:
 Update README documentation so registration behavior matches runtime behavior.
@@ -71,7 +75,7 @@ Files likely involved:
 
 Guardrails:
 - Do not change runtime code.
-- Do not add Stripe, email, CAPTCHA, auth, or admin dashboard.
+- Do not add Stripe, notifications, CAPTCHA, or expanded account/admin scope.
 - Keep classes as registrations, not products.
 
 Validation:
@@ -114,7 +118,7 @@ Do not paste the full handoff every time.
 Use this:
 
 ```text
-Read project-brief.md, AGENTS.md, and the project docs in /docs/ai.
+Read project-brief.md, docs/ai/BRAND_GUIDE.md, AGENTS.md, and the project docs in /docs/ai.
 
 Current task:
 [task]
@@ -186,7 +190,7 @@ Do not:
 - Add unrelated features
 - Refactor unrelated files
 - Change public UX beyond the task
-- Add Stripe/auth/email/CAPTCHA/admin dashboard
+- Add Stripe, notifications, CAPTCHA, or expanded account/admin scope
 
 Validation:
 Run npm.cmd run build.
@@ -209,7 +213,7 @@ Review the current diff for:
 - Secret exposure
 - Class/product language violations
 - Waitlist behavior mismatch
-- Convex/server-only safety
+- Convex authorization and public-submission trust-boundary safety
 
 Do not edit files unless asked.
 ```
@@ -248,8 +252,9 @@ Run deployment readiness review.
 Check:
 - env var matrix
 - Next.js build assumptions
-- Convex table/constraint/index readiness
+- Native Convex table/index/function readiness
 - Sanity config and seed workflow
+- Convex Auth, Google OAuth, allowlist, and guided Sanity write readiness
 - /studio access policy risk
 - public route smoke test list
 - risks/blockers
@@ -270,10 +275,10 @@ Use this block frequently:
 ```text
 Guardrails:
 - Do not add Stripe or payments.
-- Do not add user auth.
+- Do not expand existing public account or staff auth scope.
 - Do not add email notifications.
 - Do not add CAPTCHA/Turnstile.
-- Do not build an admin dashboard.
+- Do not expand existing admin tools beyond the task.
 - Do not remove fallback data.
 - Do not expose or log secrets.
 - Do not commit .env.local.

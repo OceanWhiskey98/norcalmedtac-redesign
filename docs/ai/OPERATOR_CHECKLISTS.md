@@ -1,14 +1,10 @@
-# NorCalMedTac Operator Checklists
+# NorCal MedTac Operator Checklists
 
-These are command-oriented checklists for common project operations.
+Status: active technical operations reference
 
-Related operations runbook:
+Last reviewed: 2026-07-12
 
-- `docs/operations/CONVEX_WORKFLOW.md`
-
----
-
-## 1. Start-of-Session Checklist
+## 1. Start of session
 
 ```powershell
 cd C:\Projects\norcalmedtac-redesign
@@ -17,248 +13,139 @@ git branch --show-current
 git log --oneline -5
 ```
 
-Confirm:
+- [ ] Correct branch and working tree understood.
+- [ ] Current task is one clear scope.
+- [ ] `project-brief.md`, `AGENTS.md`, and task-relevant docs read.
+- [ ] `BRAND_GUIDE.md` read for any public visual/copy change.
+- [ ] Convex generated guidelines read before Convex code work.
+- [ ] Validation commands identified.
 
-- [ ] Correct branch
-- [ ] Working tree state understood
-- [ ] Current task is scoped
-- [ ] Relevant docs read:
-  - [ ] `project-brief.md`
-  - [ ] `AGENTS.md`
-  - [ ] `/docs/ai/PROJECT_CONTEXT.md`
+## 2. Pre-implementation
 
----
+- [ ] Product intent and runtime architecture are distinguished.
+- [ ] Existing Sanity, Convex, auth, admin, and fallback behavior will be preserved.
+- [ ] Architecture and risks reviewed for risky work.
+- [ ] No secret values are present in the prompt or logs.
+- [ ] A plan is accepted before architectural changes.
+- [ ] Unrelated refactors are excluded.
 
-## 2. Pre-Implementation Checklist
-
-- [ ] Task is one clear change
-- [ ] Files likely involved are known
-- [ ] Guardrails included
-- [ ] No secrets in prompt/logs
-- [ ] Validation command known
-
-Use this prompt shape:
-
-```text
-Plan only. Do not edit files.
-Task:
-[task]
-Guardrails:
-[guardrails]
-```
-
----
-
-## 3. Build Validation Checklist
+## 3. Code/config validation
 
 ```powershell
+npm.cmd run lint
 npm.cmd run build
 ```
 
-Check:
+- [ ] Lint passes or failures are fully reported.
+- [ ] Build passes or failures are fully reported.
+- [ ] New warnings are understood.
+- [ ] Relevant routes and workflows receive manual smoke testing.
+- [ ] No automated-test claim is made; no test suite is currently configured.
 
-- [ ] Build passes
-- [ ] Warning output reviewed
-- [ ] No new blocking warnings
-- [ ] Known `--localstorage-file` warning remains non-blocking only
-
----
-
-## 4. Git Commit Checklist
+## 4. Documentation-only validation
 
 ```powershell
-git status
+git diff --check
 git diff --stat
 git diff
 ```
 
-Check:
+- [ ] Changed files are limited to the documentation task.
+- [ ] Active docs agree on current feature and environment state.
+- [ ] Superseded plans are archived rather than presented as active.
+- [ ] Internal links point to existing files.
+- [ ] No SQL/RLS/service-role terminology describes native Convex runtime.
+- [ ] No stale “no auth/admin” guardrail contradicts implemented features.
+- [ ] No secrets or environment values are exposed.
 
-- [ ] Only intended files changed
-- [ ] No `.env.local`
-- [ ] No secrets
-- [ ] No unrelated refactor
-- [ ] Docs updated if behavior changed
-- [ ] Product language still aligns with `project-brief.md`
+## 5. Commit readiness
 
-Commit:
+- [ ] Only intended files changed.
+- [ ] `.env.local` is not tracked.
+- [ ] No credentials, private exports, or screenshots were added.
+- [ ] Class/merch language remains correct.
+- [ ] Fallback behavior remains intact.
+- [ ] Behavior changes include doc updates.
+- [ ] Commands and results are summarized.
+- [ ] Remaining risks are documented.
 
-```powershell
-git add [files]
-git commit -m "[message]"
-```
+## 6. Sanity seeding
 
----
-
-## 5. Merge-to-Main Checklist
-
-```powershell
-git checkout main
-git pull origin main
-git merge --no-ff [branch-name]
-npm.cmd run build
-git push origin main
-git status
-```
-
-If Git opens Vim:
-
-```text
-Esc
-:wq
-Enter
-```
-
----
-
-## 6. Restore Sanity Seeding Workflow Checklist
-
-Use only if seed workflow is missing from main.
-
-Known seed commit:
-
-```text
-9334a22 Add Sanity fallback content seeding
-```
-
-Do not cherry-pick the whole commit if it conflicts with newer status/schema work.
-
-Restore only:
-
-```powershell
-git checkout 9334a22 -- scripts/seed-sanity-fallback.mjs SANITY_SEEDING.md
-git checkout 9334a22 -- package.json .env.example
-npm.cmd run build
-git status
-git diff --stat
-```
-
-Then commit:
-
-```powershell
-git add scripts/seed-sanity-fallback.mjs SANITY_SEEDING.md package.json .env.example
-git commit -m "Restore Sanity seeding workflow"
-```
-
----
-
-## 7. Sanity Seeding Checklist
-
-PowerShell env var example:
-
-```powershell
-$env:NEXT_PUBLIC_SANITY_PROJECT_ID="g3igmils"
-$env:NEXT_PUBLIC_SANITY_DATASET="production"
-$env:NEXT_PUBLIC_SANITY_API_VERSION="2025-01-01"
-$env:SANITY_API_WRITE_TOKEN="paste_token_here"
-```
-
-Dry run:
+Use `SANITY_SEEDING.md` and verify the target project/dataset first.
 
 ```powershell
 npm.cmd run sanity:seed:fallback:dry
-```
-
-Real write:
-
-```powershell
 npm.cmd run sanity:seed:fallback -- --yes
 ```
 
-After seeding:
+- [ ] Dry run reviewed before writes.
+- [ ] `--replace` used only with explicit overwrite intent.
+- [ ] Seeded slugs and references verified in Studio.
+- [ ] Public fallback and Sanity-backed states verified.
+- [ ] Token handling matches `docs/operations/ENVIRONMENT_MATRIX.md`.
 
-- [ ] Verify classes in Studio
-- [ ] Verify instructors in Studio
-- [ ] Revoke temporary write token if exposed or no longer needed
+## 7. Public forms
 
----
+- [ ] Open/limited registration stores `pending`.
+- [ ] Waitlist request stores `waitlist_requested`.
+- [ ] Full/closed class blocks normal submission.
+- [ ] Capacity failure returns the expected safe error.
+- [ ] Contact inquiry stores `new` in `contactInquiries`.
+- [ ] Group inquiry stores `new` in `groupTrainingInquiries`.
+- [ ] Hashed IP is stored when available; raw IP is not stored.
+- [ ] Public copy does not promise payment or notification behavior.
+- [ ] Direct-public-Convex-function risk is considered for the release.
 
-## 8. Inquiry Backend QA Checklist
+## 8. Public accounts
 
-Routes:
+- [ ] Google sign-in returns to the correct environment.
+- [ ] Account pages expose only authorized user data.
+- [ ] Older matching-email records appear only through verified normalized email.
+- [ ] Profile edits do not rewrite history.
+- [ ] Public users do not gain staff access.
 
-```text
-/api/contact-inquiries
-/api/group-training-inquiries
-```
+## 9. Staff admin
 
-Tables:
+- [ ] Allowlisted staff can access `/admin`.
+- [ ] Non-allowlisted users are rejected.
+- [ ] Registration/inquiry status updates work.
+- [ ] Internal registration notes save and reload.
+- [ ] Roster promotion and drop behavior remains correct.
+- [ ] Over-capacity promotion is explicit.
+- [ ] Sanity seat display syncs after roster actions.
+- [ ] Guided class saves publish.
+- [ ] Guided page and asset saves publish and revalidate.
+- [ ] Studio remains available as advanced fallback.
 
-```text
-public.contact_inquiries
-public.group_training_inquiries
-```
+## 10. Brand and product alignment
 
-Check:
+- [ ] Legacy identity remains the primary brand reference.
+- [ ] Result follows `docs/ai/BRAND_GUIDE.md`.
+- [ ] No class ecommerce language appears.
+- [ ] Merch remains visually and operationally separate.
+- [ ] Credentials and claims are verified.
+- [ ] Imagery is approved, safe, and intentional.
+- [ ] Mobile hierarchy, focus states, and contrast are checked.
+- [ ] Visible links have intentional destinations.
 
-- [ ] Contact form submits
-- [ ] Group training form submits
-- [ ] Success message appears
-- [ ] Reference ID displayed
-- [ ] Row inserted in Convex
-- [ ] `status = new`
-- [ ] `source = website`
-- [ ] `ipHash` stored
-- [ ] Raw IP not stored
-- [ ] Too-fast/honeypot spam returns appropriate failure
-- [ ] Copy does not claim forms are prototype-only
+## 11. Deployment
 
----
+Use `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` and
+`docs/operations/ENVIRONMENT_MATRIX.md`.
 
-## 9. Registration/Waitlist QA Checklist
+- [ ] Deployed commit recorded.
+- [ ] Environment ownership verified in Vercel and Convex.
+- [ ] Sanity webhook and guided writes verified.
+- [ ] Public, account, and admin smoke tests completed.
+- [ ] Known risks accepted or blocked explicitly.
+- [ ] Staff operations cadence confirmed while notifications are absent.
 
-Check one class for each status:
+## 12. Handoff
 
-- [ ] open
-- [ ] limited
-- [ ] waitlist
-- [ ] full
-- [ ] closed
-
-Expected:
-
-- [ ] Open/limited can submit registration
-- [ ] Open/limited row stores `pending`
-- [ ] Waitlist can submit request
-- [ ] Waitlist row stores `waitlist_requested`
-- [ ] Waitlist does not show remaining-seat count
-- [ ] Full/closed block normal registration
-- [ ] No class ecommerce language appears
-
----
-
-## 10. Project Brief Alignment Review
-
-```text
-Review the current diff against project-brief.md.
-Focus on:
-- class registration language
-- merch/class separation
-- navigation labels
-- CTA consistency
-- mobile-first UX
-- visual direction
-- non-goals/guardrails adjusted for current backend/CMS reality
-```
-
----
-
-## 11. New Chat Starter Checklist
-
-Before starting a new AI chat:
-
-- [ ] Ask current chat for compact handoff
-- [ ] Save/update relevant `/docs/ai` files if needed
-- [ ] Start new chat with current task only
-
-Starter:
-
-```text
-Read project-brief.md, AGENTS.md, and /docs/ai.
-
-Current task:
-[task]
-
-Guardrails:
-[paste if risky]
-```
+- [ ] Date, branch, status, and objective recorded.
+- [ ] Files changed and commands run listed.
+- [ ] Validation results stated accurately.
+- [ ] Runtime behavior summarized with native Convex names.
+- [ ] Blockers and risks stated.
+- [ ] Next exact steps provided.
+- [ ] No stale guardrails copied from archived plans.

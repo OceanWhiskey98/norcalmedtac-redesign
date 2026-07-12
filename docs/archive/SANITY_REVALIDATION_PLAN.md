@@ -1,5 +1,14 @@
 # Plan: Make Sanity Updates Refresh Quickly on Vercel
 
+Status: completed and archived
+
+Archived: 2026-07-12
+
+The fresh Sanity client, shared cache tag, timed fallback, signed revalidation
+route, environment variable, and production webhook guidance were implemented.
+Use `README.md`, `docs/operations/ENVIRONMENT_MATRIX.md`, and
+`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` for current operations.
+
 ## Summary
 
 Fix slow public-site updates by removing Sanity API CDN staleness for server reads and adding publish-triggered Next.js cache invalidation. Keep Sanity as the CMS, preserve local fallback behavior, and avoid changing Convex or registration semantics.

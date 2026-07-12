@@ -18,6 +18,8 @@ The project has evolved beyond the original static prototype. The current implem
 - Convex-backed waitlist requests
 - Convex-backed contact inquiries
 - Convex-backed group training inquiries
+- Convex Auth Google OAuth for public accounts and staff access
+- Guided staff tools for registrations, inquiries, classes, rosters, and pages
 - Local fallback data for CMS resilience
 
 ## Source of truth
@@ -32,22 +34,27 @@ Use these files in this order:
    - Visual direction
    - Class-vs-merch language rules
 
-2. `AGENTS.md`
+2. `docs/ai/BRAND_GUIDE.md`
+   - Brand identity and positioning
+   - Legacy-site brand translation
+   - Voice, color, typography, imagery, and UI direction
+
+3. `AGENTS.md`
    - Agent behavior and repo working rules
 
-3. `docs/ai/PROJECT_CONTEXT.md`
+4. `docs/ai/PROJECT_CONTEXT.md`
    - Current implementation context and architecture summary
 
-4. `docs/ai/ROADMAP.md`
+5. `docs/ai/ROADMAP.md`
    - Current milestone priorities
 
-5. `docs/ai/ARCHITECTURE_DECISIONS.md`
+6. `docs/ai/ARCHITECTURE_DECISIONS.md`
    - Durable technical/product decisions
 
-6. `docs/ai/KNOWN_RISKS.md`
+7. `docs/ai/KNOWN_RISKS.md`
    - Known risks and deferred items
 
-7. Current code and branch state
+8. Current code and branch state
    - Runtime truth for implementation details
 
 Older handoffs are historical reference only.
@@ -85,7 +92,7 @@ If running outside Windows PowerShell, equivalent `npm run ...` commands are acc
 - Preserve Sanity CMS integration.
 - Preserve Convex-backed operational submissions.
 - Preserve local fallback data.
-- Keep Convex operations server-side only.
+- Keep public form submissions routed through server-side API routes.
 - Public forms should submit through server-side API routes, not directly to Convex from client components.
 - Waitlist requests should store `registrationStatus = waitlist_requested`.
 - Open/limited class registrations should store `registrationStatus = pending`.
@@ -98,8 +105,8 @@ Do not add or implement unless explicitly requested and scoped as its own milest
 
 - Stripe or payment processing
 - Real checkout for classes
-- App user authentication
-- Admin dashboard
+- Expanded public account self-service beyond the current view-only portal
+- Unscoped expansion of the existing admin tools
 - Email notification automation
 - CAPTCHA/Turnstile
 - Inventory management
@@ -113,7 +120,7 @@ Do not:
 
 - Expose secrets
 - Commit `.env.local`
-- Put service-role keys in client code
+- Put Convex deployment/auth secrets or Sanity write tokens in client code
 - Remove fallback data
 - Casually bump Sanity package versions
 - Run `npm audit fix --force`
@@ -182,20 +189,21 @@ Before finishing any task:
 
 ## Current roadmap priority
 
-The current roadmap priority is Deployment Stabilization and Documentation Sync unless the user says otherwise.
+The current roadmap priority is the brand-led public-site redesign defined by
+`docs/ai/BRAND_GUIDE.md`, following the completed documentation stabilization
+pass, unless the user says otherwise.
 
 Focus areas:
 
-- README/docs accuracy
-- Deployment readiness
-- Environment variable checklist
-- Convex verification checklist
-- Sanity verification checklist
-- Route/form smoke testing
-- Studio access policy risk
+- Legacy-brand translation and logo readiness
+- Public-page visual hierarchy and authentic imagery
+- Shared token/component consistency
+- Mobile class discovery and registration clarity
+- Trust, credentials, safety, and instructor presentation
 - Documentation drift prevention
 
-Do not jump ahead to payments, auth, email, CAPTCHA, or admin dashboard work without explicit instruction.
+Do not jump ahead to payments, expanded account/admin scope, email, CAPTCHA, or
+unrelated platform work without explicit instruction.
 
 <!-- END:nextjs-agent-rules -->
 

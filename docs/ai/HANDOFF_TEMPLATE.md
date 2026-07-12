@@ -1,5 +1,9 @@
 # NorCalMedTac Handoff Template
 
+Status: active template
+
+Last reviewed: 2026-07-12
+
 Use this at the end of a long ChatGPT/Codex session or before starting a new chat.
 
 ---
@@ -22,9 +26,12 @@ Use this at the end of a long ChatGPT/Codex session or before starting a new cha
 Use these first:
 
 - `project-brief.md`
+- `/docs/ai/BRAND_GUIDE.md`
 - `AGENTS.md`
 - `/docs/ai/PROJECT_CONTEXT.md`
+- `/docs/ai/ROADMAP.md`
 - `/docs/ai/ARCHITECTURE_DECISIONS.md`
+- `/docs/ai/KNOWN_RISKS.md`
 
 Note:
 Use `project-brief.md` for product/design/language rules. Use current code and `/docs/ai` for implemented runtime architecture because the project has evolved beyond the original front-end-only brief.
@@ -72,8 +79,8 @@ Example:
 
 - Open/limited class registrations store `registrationStatus = pending`
 - Waitlist requests store `registrationStatus = waitlist_requested`
-- Contact inquiries insert into `public.contact_inquiries`
-- Group training inquiries insert into `public.group_training_inquiries`
+- Contact inquiries insert into `contactInquiries`
+- Group training inquiries insert into `groupTrainingInquiries`
 
 ---
 
@@ -103,10 +110,10 @@ npm.cmd run build
 ## 9. Guardrails
 
 - Do not add Stripe or payments.
-- Do not add auth.
+- Do not expand existing public account or staff auth scope.
 - Do not add email notifications.
 - Do not add CAPTCHA/Turnstile.
-- Do not build an admin dashboard.
+- Do not expand existing admin tools beyond the task.
 - Do not remove fallback data.
 - Do not expose secrets.
 - Do not commit `.env.local`.
@@ -120,7 +127,7 @@ npm.cmd run build
 ```text
 I’m continuing NorCalMedTac from this handoff.
 
-Use project-brief.md, AGENTS.md, and /docs/ai as source of truth.
+Use project-brief.md, docs/ai/BRAND_GUIDE.md, AGENTS.md, and /docs/ai as source of truth.
 
 Current task:
 [task]

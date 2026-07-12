@@ -1,5 +1,14 @@
 # CMS Editability Plan
 
+Status: completed and archived
+
+Archived: 2026-07-12
+
+This plan describes the earlier Sanity page-model expansion. The schemas,
+fallbacks, public reads, operational form storage, guided class editor, and guided
+page editor now exist. Do not use front-end-only form statements in this file as
+current runtime guidance. Use `docs/ai/PROJECT_CONTEXT.md` instead.
+
 This plan tracks the remaining GUI-editability work before any Stripe or payment planning. It preserves the current rule that classes are registrations, not products, and keeps local fallback data as the safety net when Sanity is empty or unavailable.
 
 ## Current CMS Coverage

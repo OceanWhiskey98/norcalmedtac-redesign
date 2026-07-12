@@ -1,8 +1,15 @@
 # Project Brief Alignment Checklist
 
+Status: active review checklist
+
+Last reviewed: 2026-07-12
+
 Use this file when reviewing changes against `project-brief.md`.
 
 This file does not replace `project-brief.md`. The brief remains the source of truth for product intent, UX priorities, language, content model, and visual style.
+
+Use `docs/ai/BRAND_GUIDE.md` for detailed brand expression, legacy identity
+translation, typography, photography, and interface direction.
 
 Important:
 The original project brief says the build is front-end/mock-only. The current repo has evolved beyond that into Sanity CMS and Convex-backed submissions. Do not remove current backend/CMS behavior solely because the original brief described an earlier prototype phase.
@@ -283,3 +290,18 @@ Check for:
 - [ ] Policies/waiver references
 - [ ] Contact info easy to find
 - [ ] Group training credibility for businesses/organizations
+
+---
+
+## Account and Staff Utility Separation
+
+Public account and staff tools are implemented operational utilities. They must
+not displace the primary training-discovery journey.
+
+Check:
+
+- [ ] Public navigation still prioritizes Classes, Calendar, and Group Training
+- [ ] Sign-in and Staff Login do not visually compete with the primary header CTA
+- [ ] Public accounts remain separate from staff authorization
+- [ ] Staff admin styling remains functional and does not leak into public pages
+- [ ] New redesign work preserves existing account/admin behavior unless scoped

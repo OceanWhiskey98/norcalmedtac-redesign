@@ -1,5 +1,12 @@
 # NorCalMedTac Architecture Decisions
 
+Status: active decision record
+
+Last reviewed: 2026-07-12
+
+Use `project-brief.md` and `docs/ai/BRAND_GUIDE.md` for product and brand
+direction. This file records durable technical/product implementation decisions.
+
 This file records durable technical/product decisions. It should be updated when the project intentionally changes direction.
 
 ---
@@ -42,32 +49,36 @@ Consequences:
 
 ---
 
-## ADR-003: Convex Server-Side Writes Only
+## ADR-003: Next.js Routes Are the Intended Public Form Boundary
 
 Decision:
-Use Convex for operational submissions through server-side API routes.
+Public website forms submit through Next.js API routes, which validate and
+normalize requests before calling native Convex functions.
 
 Reason:
-- Protects service role key.
-- Prevents client-side tampering.
-- Keeps validation centralized.
+- Keeps public form validation and response behavior centralized.
+- Lets routes resolve authoritative Sanity/fallback class content.
+- Keeps spam signals and user-safe error handling outside client components.
 
 Context:
 The original project brief described front-end placeholder interactions only. The repo has evolved to include Convex-backed operational submissions.
 
 Consequences:
-- Public operational form writes go through server-side API routes; authenticated
-  admin/account screens may use protected Convex client mutations for workflow
-  and profile updates.
-- `CONVEX_DEPLOY_KEY` must stay server-only.
 - Form components submit to API routes, not Convex directly.
+- Authenticated admin/account screens may use protected Convex client mutations
+  for workflow and profile updates.
+- `CONVEX_DEPLOY_KEY` is a build/deployment credential, not a request-time
+  service-role key.
+- The current submission functions are public Convex functions, so the intended
+  boundary is not fully enforceable. Direct-call exposure is tracked in
+  `KNOWN_RISKS.md` and must be resolved in a separate architecture milestone.
 
 ---
 
 ## ADR-004: Waitlists Use the Registrations Table
 
 Decision:
-Waitlist requests are stored in `public.registrations` using `registrationStatus = waitlist_requested`.
+Waitlist requests are stored in `registrations` using `registrationStatus = waitlist_requested`.
 
 Reason:
 - Keeps class interest and registration requests unified.
@@ -75,7 +86,7 @@ Reason:
 - Allows simple filtering in Convex.
 
 Consequences:
-- Convex status constraint must include `waitlist_requested`.
+- The Convex schema validator must include `waitlist_requested`.
 - Waitlist requests should bypass remaining-seat checks.
 - README/docs must explain pending vs waitlist_requested behavior.
 
@@ -95,8 +106,8 @@ Reason:
 - Email allowlisting is sufficient for the current small privileged-user group.
 
 Consequences:
-- App auth exists only for privileged staff admin access.
-- Public account access is handled separately and does not grant admin access.
+- Convex Auth supports both public accounts and privileged staff access.
+- Public accounts are not allowlist-gated and do not grant admin access.
 - Google OAuth credentials must be configured separately for development and
   production Convex deployments.
 - Sanity Studio relies on Sanity auth.
@@ -135,8 +146,8 @@ Routes:
 Tables:
 
 ```text
-public.contact_inquiries
-public.group_training_inquiries
+contactInquiries
+groupTrainingInquiries
 ```
 
 Reason:
@@ -217,21 +228,24 @@ Consequences:
 
 ---
 
-## ADR-012: Atomic Registration Capacity via Convex RPC
+## ADR-012: Atomic Registration Capacity via Native Convex Mutation
 
 Decision:
-Use `public.create_registration_request_atomic` in Convex/Postgres for open/limited registration inserts, with `pg_advisory_xact_lock` keyed by `classSlug`.
+Use `submissions.createRegistrationRequestAtomic` for the capacity check and
+registration insert in a single native Convex mutation transaction.
 
 Reason:
-- Eliminates oversubscription risk from app-side check-then-insert race conditions.
-- Fits current server-side Convex architecture with minimal public UX change.
-- Preserves waitlist behavior in the existing registrations table contract.
+- Convex mutations are transactional and prevent app-side check-then-insert races.
+- The public registration flow can remain unchanged.
+- Waitlist behavior remains part of the existing registrations contract.
 
 Consequences:
-- Capacity is counted from active rows only: `registrationStatus in ('pending','confirmed')` and `canceledAt is null`.
-- Waitlist requests bypass capacity checks and continue to store `registrationStatus = waitlist_requested`.
-- Full/closed class blocking remains in API route behavior before insert attempts.
-- No payments/auth/email/CAPTCHA/admin features are introduced by this change.
+- Capacity counts seat totals from `pending` and `confirmed` registrations.
+- Canceled registrations do not consume active capacity.
+- Waitlist requests bypass capacity checks and store `waitlist_requested`.
+- Full and closed classes are rejected by the Next.js route before mutation.
+- The mutation currently receives class capacity and amount from its caller;
+  authoritative-value enforcement is tracked as a trust-boundary risk.
 
 ---
 
@@ -253,7 +267,7 @@ Consequences:
 
 ---
 
-## ADR-014: Convex Table Editor as Interim Staff Operations Surface
+## ADR-014: Admin Is Primary; Convex Dashboard Is Fallback
 
 Decision:
 Use `/admin` as the primary staff operations workflow for registrations,
@@ -274,23 +288,26 @@ Consequences:
 
 ---
 
-## ADR-015: Admin Panel V1 Scope
+## ADR-015: Staff Admin Is a Guided Operational Surface
 
 Decision:
-Admin Panel v1 supports read access and workflow status updates only.
+Use `/admin` as the routine staff surface for bounded operational workflow and
+structured Sanity editing. Convex Dashboard and Sanity Studio remain privileged
+fallbacks for debugging, recovery, and advanced content operations.
 
 Reason:
-- Reduces risk while replacing the Convex Table Editor as the daily staff
-  surface.
-- Keeps registrations separate from ecommerce and avoids payment scope.
-- Avoids destructive operations before audit/export/internal-note needs are
-  clearly defined.
+- Staff should not need direct database editing for daily work.
+- Guided actions can enforce authorization and preserve business rules.
+- Structured page/class editors preserve the fixed public layouts and CMS model.
 
 Consequences:
-- No deletes, CSV export, full record editing, internal notes, email
-  notifications, payments, CAPTCHA, or analytics are included.
-- Registration confirmation checks class capacity before updating to
-  `confirmed`.
+- Implemented scope includes triage, status updates, registration details,
+  internal notes, rosters, waitlist promotion, drops, class editing, page editing,
+  and approved asset uploads.
+- No destructive submission deletes, general-purpose record editing, automated
+  notifications, payments, CAPTCHA, analytics, or drag-and-drop page building
+  are included.
+- Registration confirmation and normal waitlist promotion check capacity.
 - Inquiry statuses are `new`, `in_review`, `responded`, and `closed`.
 
 ---
@@ -367,3 +384,44 @@ Consequences:
 - Image uploads go to Sanity assets through `/api/admin/assets`.
 - Local fallback content remains required for empty or unavailable Sanity states.
 - This is not a drag-and-drop page builder.
+
+---
+
+## ADR-019: Guided Sanity Editors Require a Runtime Write Token
+
+Decision:
+The deployed Next.js runtime uses `SANITY_API_WRITE_TOKEN` for protected guided
+class, page, and asset writes. Public Sanity reads and Studio authentication do
+not depend on this token.
+
+Reason:
+- `/admin/classes` and `/admin/pages` publish directly to Sanity through
+  server-only route handlers.
+- The token must never be exposed to browser code.
+- The same credential name is also used by the explicit seed script.
+
+Consequences:
+- Production and preview environments that enable guided editing must configure
+  the token in Vercel.
+- The token must have only the required project/dataset permissions.
+- Token rotation must account for both guided editing and intentional seeding.
+- Documentation must not describe the token as seed-only.
+
+---
+
+## ADR-020: Documentation Has Active and Archived Lifecycles
+
+Decision:
+Keep current operational truth in the active docs listed by `docs/README.md` and
+move completed or superseded implementation plans under `docs/archive`.
+
+Reason:
+- Active-looking historical plans caused agents to inherit obsolete SQL,
+  service-role, and front-end-only assumptions.
+- Runtime context, roadmap, decisions, risks, and runbooks serve different needs
+  and should not duplicate stale milestone narratives.
+
+Consequences:
+- Active operational docs include status and last-reviewed metadata.
+- Archived plans receive an explicit completed/superseded header.
+- Current code remains final runtime authority.

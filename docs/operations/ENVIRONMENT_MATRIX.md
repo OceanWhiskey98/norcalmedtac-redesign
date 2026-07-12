@@ -1,0 +1,100 @@
+# Environment Variable Matrix
+
+Status: active operations reference
+
+Last reviewed: 2026-07-12
+
+This document records where configuration belongs. Variable names are safe to
+document; values and secrets are not.
+
+## Next.js and Vercel runtime
+
+| Variable | Exposure | Requirement | Purpose |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Public | Required for Sanity reads | Sanity project identifier |
+| `NEXT_PUBLIC_SANITY_DATASET` | Public | Required for Sanity reads | Sanity dataset |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | Public | Recommended | Pinned API version |
+| `NEXT_PUBLIC_CONVEX_URL` | Public | Required | Convex client and Next.js helper URL |
+| `INQUIRY_IP_HASH_SALT` | Secret | Strongly recommended | Hashes request IPs without storing raw addresses |
+| `SANITY_REVALIDATE_SECRET` | Secret | Required for signed webhook | Verifies `/api/sanity/revalidate` requests |
+| `SANITY_API_WRITE_TOKEN` | Secret | Required when guided admin editing is enabled | Server-side writes for `/admin/classes`, `/admin/pages`, and asset uploads |
+
+The public site can read Sanity and use fallback data without a Sanity write
+token. The guided admin editors cannot publish without it.
+
+## Vercel build environment
+
+| Variable | Exposure | Requirement | Purpose |
+| --- | --- | --- | --- |
+| `CONVEX_DEPLOY_KEY` | Secret | Required only when the Vercel build deploys Convex | Authorizes `convex deploy` during the build |
+
+`CONVEX_DEPLOY_KEY` is not used by public API routes and is not a request-time
+service-role credential.
+
+Recommended build command when Vercel owns Convex deployment:
+
+```text
+npx convex deploy --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL --cmd "npm run build"
+```
+
+## Convex deployment environment
+
+Set these through Convex CLI or the Convex Dashboard.
+
+| Variable | Exposure | Requirement | Purpose |
+| --- | --- | --- | --- |
+| `SITE_URL` | Server config | Required for auth | Public Next.js origin used by Convex Auth |
+| `CONVEX_SITE_URL` | Server config | Required for auth | Convex HTTP Actions issuer/callback origin |
+| `ADMIN_EMAIL_ALLOWLIST` | Secret/server config | Required for staff access | Staff emails |
+| `JWT_PRIVATE_KEY` | Secret | Required for auth | Convex Auth signing key |
+| `JWKS` | Server config | Required for auth | Public key set matching the private key |
+| `AUTH_GOOGLE_ID` | Secret | Required for Google OAuth | Google OAuth client ID |
+| `AUTH_GOOGLE_SECRET` | Secret | Required for Google OAuth | Google OAuth client secret |
+
+Generate `JWT_PRIVATE_KEY` and `JWKS` together using the Convex Auth setup flow.
+Do not invent or manually mismatch them.
+
+Example setup commands:
+
+```powershell
+npx.cmd @convex-dev/auth --deployment your_deployment --web-server-url https://your-site.example
+npx.cmd convex env set AUTH_GOOGLE_ID your_google_client_id
+npx.cmd convex env set AUTH_GOOGLE_SECRET your_google_client_secret
+npx.cmd convex env set ADMIN_EMAIL_ALLOWLIST "admin@example.com"
+```
+
+## Local development and CLI
+
+`CONVEX_DEPLOYMENT` is local Convex CLI metadata normally created by
+`npx.cmd convex dev`. It is not a browser runtime variable.
+
+For local Google OAuth, configure the local site origin and the Convex callback
+URI in Google Cloud. The callback follows this form:
+
+```text
+https://<convex-deployment>.convex.site/api/auth/callback/google
+```
+
+## Sanity seeding
+
+The seed script reads:
+
+- `NEXT_PUBLIC_SANITY_PROJECT_ID`
+- `NEXT_PUBLIC_SANITY_DATASET`
+- `NEXT_PUBLIC_SANITY_API_VERSION`
+- `SANITY_API_WRITE_TOKEN` for real writes
+
+Dry-run mode does not require the token. Seeding and guided admin editing may use
+the same token, but production permissions should be limited to the required
+dataset and operations.
+
+## Verification checklist
+
+- [ ] No secret has a `NEXT_PUBLIC_` prefix.
+- [ ] `.env.local` remains ignored and untracked.
+- [ ] Vercel Preview and Production values target the intended deployments.
+- [ ] Convex auth values exist on the matching Convex deployment.
+- [ ] Google redirect URIs match the matching Convex site URL.
+- [ ] The Sanity webhook secret matches the Vercel value.
+- [ ] The Sanity write token is present only where guided writes are required.
+- [ ] Previously exposed tokens have been revoked or rotated.

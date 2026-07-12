@@ -36,11 +36,14 @@ The implementation has since evolved beyond the original prototype phase. The cu
 - Convex-backed waitlist requests
 - Convex-backed contact inquiries
 - Convex-backed group training inquiries
+- Convex Auth for public accounts and allowlisted staff
+- Guided staff tools for registrations, inquiries, classes, rosters, and pages
 - Local fallback data when CMS content is unavailable
 - Deployment readiness documentation
 
 For current runtime architecture, known risks, deployment status, AI operating context, and roadmap priorities, use:
 
+- `docs/ai/BRAND_GUIDE.md`
 - `docs/ai/PROJECT_CONTEXT.md`
 - `docs/ai/ARCHITECTURE_DECISIONS.md`
 - `docs/ai/ROADMAP.md`
@@ -177,13 +180,13 @@ The product should preserve the current implementation direction:
 - Tailwind CSS
 - Sanity CMS for editable site content
 - Convex for operational submissions
-- Server-side Convex writes only
+- Next.js server routes as the intended public form submission boundary
 - Local fallback data for CMS resilience
-- No app user authentication yet
+- Convex Auth with Google OAuth for optional public accounts and staff access
 - No Stripe or payment collection yet
 - No email notification automation yet
 - No CAPTCHA/Turnstile yet
-- No admin dashboard yet
+- Staff admin tools for registrations, inquiries, classes, rosters, and pages
 
 Sanity CMS is used for non-technical content editing. Convex is used for operational submissions such as registrations, waitlists, contact inquiries, and group training inquiries.
 
@@ -241,6 +244,13 @@ Primary public routes:
 - `/contact`
 - `/merch`
 - `/register/[slug]`
+- `/account`
+- `/account/sign-in`
+- `/admin`
+- `/admin/sign-in`
+- `/admin/classes`
+- `/admin/pages`
+- `/admin/registrations`
 - `/studio`
 
 Operational API routes:
@@ -1089,8 +1099,8 @@ The following should not be implemented unless explicitly requested and scoped a
 
 - Stripe/payment processing
 - Real checkout for classes
-- App user accounts
-- Admin dashboard
+- Expanded public account self-service beyond the current view-only portal
+- Expanded admin capabilities beyond explicitly scoped operational workflows
 - Email notification automation
 - CAPTCHA/Turnstile
 - Inventory management
@@ -1114,7 +1124,7 @@ Still-current implementation guardrails:
 
 - Do not expose secrets.
 - Do not commit `.env.local`.
-- Do not place Convex deploy/admin keys in client code.
+- Do not place Convex deployment/auth secrets or Sanity write tokens in client code.
 - Do not remove fallback data.
 - Do not casually bump Sanity package versions.
 - Do not run `npm audit fix --force`.
@@ -1146,12 +1156,20 @@ CMS behavior:
 - Sanity provides editable content.
 - Local fallback data keeps the public site functional if CMS content is missing or unavailable.
 - `/studio` is the editing interface and should remain isolated from public marketing chrome.
+- `/admin/pages` and `/admin/classes` are the routine guided editing surfaces.
+
+Account and staff behavior:
+
+- Public Google sign-in is optional and the account portal is view-only for operational submissions.
+- Staff Google sign-in is restricted by `ADMIN_EMAIL_ALLOWLIST`.
+- Staff can triage submissions, add internal registration notes, manage rosters,
+  and update structured Sanity content through guided admin tools.
 
 Known limitations:
 
 - Registration seat enforcement uses transactional Convex mutation checks.
 - `/studio` production access policy should be decided before launch.
-- Staff currently need an operational workflow for checking registrations, waitlists, and inquiries.
+- Staff operations are available through `/admin`; notification automation is not implemented.
 - Documentation must stay synced with runtime behavior.
 
 ---
@@ -1161,6 +1179,7 @@ Known limitations:
 When an AI coding assistant works on this project, it should:
 
 - Read `project-brief.md` for product, design, UX, and language rules.
+- Read `docs/ai/BRAND_GUIDE.md` for brand expression and visual execution.
 - Read `AGENTS.md` for repo-specific agent behavior.
 - Read `docs/ai/PROJECT_CONTEXT.md` for current architecture.
 - Read `docs/ai/ROADMAP.md` for current milestone priorities.
@@ -1212,6 +1231,7 @@ Do not use this brief for:
 
 Those belong in:
 
+- `docs/ai/BRAND_GUIDE.md`
 - `docs/ai/ROADMAP.md`
 - `docs/ai/PROJECT_CONTEXT.md`
 - `docs/ai/KNOWN_RISKS.md`

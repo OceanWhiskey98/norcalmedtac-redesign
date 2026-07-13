@@ -1,18 +1,11 @@
-import Image from "next/image";
+import { TrainingMedia } from "@/components/domain/training-media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatCurrency, type Merchandise } from "@/lib/data";
-import { getMerchPlaceholderImage } from "@/lib/placeholder-images";
 
 type ProductCardProps = {
   product: Merchandise;
-};
-
-const inventoryLabels: Record<Merchandise["inventoryStatus"], string> = {
-  inStock: "In Stock",
-  lowStock: "Low Stock",
-  outOfStock: "Out of Stock",
 };
 
 function getExternalShoppingUrl(value: string): string | undefined {
@@ -27,13 +20,7 @@ function getExternalShoppingUrl(value: string): string | undefined {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const merchPlaceholder = getMerchPlaceholderImage(
-    `${product.category} ${product.title}`,
-  );
-  const primaryImage = product.images[0] || merchPlaceholder;
-  const primaryImageAlt = product.images[0]
-    ? product.imageAlt || product.title
-    : `${product.category} placeholder image`;
+  const primaryImage = product.images[0];
   const shoppingUrl = getExternalShoppingUrl(product.shoppingUrl);
   const isUnavailable =
     product.inventoryStatus === "outOfStock" || !shoppingUrl;
@@ -41,20 +28,16 @@ export function ProductCard({ product }: ProductCardProps) {
     ? "Coming Soon"
     : product.inventoryStatus === "outOfStock"
       ? "Not Available Yet"
-      : "Add to Cart";
+      : "View Item";
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden">
-      <div className="relative h-56 w-full overflow-hidden">
-        <Image
-          fill
-          alt={primaryImageAlt}
-          className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          src={primaryImage}
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/8 via-transparent to-transparent" />
-      </div>
+    <Card className="flex h-full flex-col overflow-hidden" variant="interactive">
+      <TrainingMedia
+        alt={product.imageAlt || product.title}
+        className="h-56 w-full"
+        image={primaryImage}
+        label={product.category}
+      />
       <div className="flex flex-1 flex-col gap-5 p-5 md:p-6">
         <Badge tone="neutral">{product.category}</Badge>
         <div>
@@ -69,7 +52,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <div>
             <p className="font-semibold">{formatCurrency(product.price)}</p>
             <p className="text-sm text-charcoal/64">
-              {inventoryLabels[product.inventoryStatus]}
+              {shoppingUrl ? "Available through the linked shop" : "Preview only"}
             </p>
           </div>
           <Button

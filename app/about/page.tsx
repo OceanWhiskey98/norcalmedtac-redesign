@@ -1,8 +1,10 @@
 import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
+import { TrainingMedia } from "@/components/domain/training-media";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PageHero } from "@/components/ui/page-hero";
 import { Section } from "@/components/ui/section";
-import { PLACEHOLDER_IMAGES } from "@/lib/placeholder-images";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { getAboutPage } from "@/lib/sanity/about";
 import { getInstructors } from "@/lib/sanity/instructors";
 
@@ -11,87 +13,91 @@ export default async function AboutPage() {
     getAboutPage(),
     getInstructors(),
   ]);
-  const heroImage = content.heroImage || PLACEHOLDER_IMAGES.about.trainingEnvironment;
-  const missionImage =
-    content.missionImage || PLACEHOLDER_IMAGES.about.equipmentLayout;
-  const instructorImage =
-    content.instructorImage || PLACEHOLDER_IMAGES.about.instructorDemo;
 
   return (
     <>
-      <Section id="hero" className="bg-white" tone="light">
-        <div className="max-w-3xl">
-          <Badge tone="olive">{content.heroLabel}</Badge>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl">
-            {content.heroHeadline}
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-charcoal/62">
-            {content.heroBody}
-          </p>
-        </div>
-        <Card className="relative mt-10 aspect-[16/9] max-w-5xl overflow-hidden p-0">
-          <Image
-            fill
-            alt={content.heroImageAlt || "Training environment"}
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 960px"
-            src={heroImage}
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-black/10 to-transparent" />
-        </Card>
-      </Section>
+      <PageHero
+        actions={
+          <>
+            <Button href="/classes" size="lg">
+              View Upcoming Classes
+            </Button>
+            <Button
+              className="border-white/22 text-off-white hover:bg-white/10"
+              href="/group-training"
+              size="lg"
+              variant="outline"
+            >
+              Request Group Training
+            </Button>
+          </>
+        }
+        body={content.heroBody}
+        eyebrow={content.heroLabel}
+        image={content.heroImage || undefined}
+        imageAlt={content.heroImageAlt}
+        title={content.heroHeadline}
+      />
 
-      <Section id="mission" className="bg-neutral-50" tone="light">
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+      <Section id="mission" tone="light">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-14">
           <div>
-            <Badge tone="red">{content.missionLabel}</Badge>
-            <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
-              {content.missionHeadline}
-            </h2>
+            <SectionHeading
+              body={content.missionBody}
+              eyebrow={content.missionLabel}
+              title={content.missionHeadline}
+            />
+            <div className="mt-8 h-1 w-20 rounded-full bg-medical-red" />
           </div>
-          <div className="space-y-6">
-            <p className="leading-relaxed text-charcoal/62">
-              {content.missionBody}
-            </p>
-            <Card className="relative aspect-[16/9] overflow-hidden p-0">
-              <Image
-                fill
-                alt={content.missionImageAlt || "Equipment layout"}
-                className="object-cover object-center"
-                sizes="(max-width: 768px) 100vw, 50vw"
-                src={missionImage}
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-black/5 to-transparent" />
-            </Card>
-          </div>
+          <TrainingMedia
+            alt={content.missionImageAlt || "NorCal MedTac training"}
+            className="aspect-[16/10] rounded-xl border border-charcoal/10"
+            image={content.missionImage || undefined}
+            label="Practical instruction"
+          />
         </div>
       </Section>
 
-      <Section id="audiences" className="bg-white" tone="light">
-        <div className="mb-12 max-w-3xl">
-          <Badge tone="olive">{content.audiencesLabel}</Badge>
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
-            {content.audiencesHeadline}
-          </h2>
-        </div>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-          {content.audiences.map((audience) => (
-            <Card className="p-6" key={audience.text}>
-              <p className="text-sm leading-relaxed text-charcoal/68">
+      <Section id="audiences" tone="warm">
+        <SectionHeading
+          eyebrow={content.audiencesLabel}
+          title={content.audiencesHeadline}
+        />
+        <div className="mt-10 grid border-y border-charcoal/12 md:grid-cols-2 lg:grid-cols-5">
+          {content.audiences.map((audience, index) => (
+            <div
+              className="border-b border-charcoal/12 px-5 py-6 last:border-b-0 md:[&:nth-last-child(-n+2)]:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
+              key={audience.text}
+            >
+              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-medical-red">
+                {String(index + 1).padStart(2, "0")}
+              </p>
+              <p className="mt-3 text-sm font-semibold leading-6 text-charcoal/76">
                 {audience.text}
               </p>
-            </Card>
+            </div>
           ))}
         </div>
       </Section>
 
-      <Section id="philosophy" className="bg-neutral-50" tone="light">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {content.philosophyPoints.map((item) => (
-            <Card className="p-6" key={item.title}>
-              <h3 className="font-semibold text-neutral-900">{item.title}</h3>
+      <Section id="philosophy" tone="dark">
+        <SectionHeading
+          body="The training experience is built around clear expectations, responsible practice, and useful repetition."
+          eyebrow="Instructional approach"
+          title="Calm, capable training without theatrics."
+          tone="dark"
+        />
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {content.philosophyPoints.map((item, index) => (
+            <Card className="p-6" key={item.title} variant="dark">
+              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-muted-gold">
+                {String(index + 1).padStart(2, "0")}
+              </p>
+              <h3 className="mt-4 text-lg font-semibold text-off-white">
+                {item.title}
+              </h3>
               {item.summary ? (
-                <p className="mt-3 text-sm leading-relaxed text-charcoal/62">
+                <p className="mt-3 text-sm leading-6 text-off-white/64">
                   {item.summary}
                 </p>
               ) : null}
@@ -100,52 +106,60 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section id="instructors" className="bg-white" tone="light">
-        <div className="mb-12 max-w-3xl">
-          <Badge tone="gold">{content.instructorLabel}</Badge>
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
-            {content.instructorHeadline}
-          </h2>
-        </div>
-        <Card className="relative mb-8 aspect-[16/9] max-w-4xl overflow-hidden p-0">
-          <Image
-            fill
+      <Section id="instructors" tone="light">
+        <SectionHeading
+          body="Review each instructor's role, background, and class-relevant credentials before choosing a course."
+          eyebrow={content.instructorLabel}
+          title={content.instructorHeadline}
+        />
+
+        {content.instructorImage ? (
+          <TrainingMedia
             alt={content.instructorImageAlt || "Instructor demonstration"}
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 900px"
-            src={instructorImage}
+            className="mt-10 aspect-[21/8] rounded-xl border border-charcoal/10"
+            image={content.instructorImage}
+            label="Instructor demonstration"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/22 via-black/6 to-transparent" />
-        </Card>
-        <div className="grid gap-6 md:grid-cols-2">
+        ) : null}
+
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
           {instructors.map((instructor) => (
-            <Card className="p-6" key={instructor.id}>
-              <h3 className="text-xl font-semibold text-neutral-900">
-                {instructor.name}
-              </h3>
-              <p className="mt-1 text-sm font-medium text-charcoal/58">
-                {instructor.role}
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-charcoal/62">
-                {instructor.bio}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {instructor.credentials.map((credential) => (
-                  <Badge key={credential} tone="neutral">
-                    {credential}
-                  </Badge>
-                ))}
+            <Card className="overflow-hidden" key={instructor.id}>
+              <div className="grid h-full sm:grid-cols-[11rem_1fr]">
+                <TrainingMedia
+                  alt={instructor.imageAlt || instructor.name}
+                  className="min-h-48 sm:min-h-full"
+                  image={instructor.image || undefined}
+                  label="Instructor"
+                />
+                <div className="p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-medical-red">
+                    {instructor.role}
+                  </p>
+                  <h3 className="mt-2 text-xl font-semibold text-charcoal">
+                    {instructor.name}
+                  </h3>
+                  <p className="mt-4 text-sm leading-6 text-charcoal/64">
+                    {instructor.bio}
+                  </p>
+                  {instructor.credentials.length > 0 ? (
+                    <ul className="mt-5 grid gap-2 border-t border-charcoal/10 pt-4 text-sm text-charcoal/72">
+                      {instructor.credentials.map((credential) => (
+                        <li className="flex gap-2" key={credential}>
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-field-olive" />
+                          <span>{credential}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
               </div>
             </Card>
           ))}
         </div>
       </Section>
 
-      <Section
-        id="final-callout"
-        className="relative overflow-hidden bg-neutral-900"
-        tone="dark"
-      >
+      <Section className="relative overflow-hidden" id="final-callout" tone="dark">
         {content.finalCtaBackgroundImage ? (
           <>
             <Image
@@ -155,17 +169,29 @@ export default async function AboutPage() {
               sizes="100vw"
               src={content.finalCtaBackgroundImage}
             />
-            <div className="absolute inset-0 bg-black/62" />
+            <div className="pointer-events-none absolute inset-0 bg-charcoal/84" />
           </>
         ) : null}
-        <div className="relative max-w-3xl">
-          <Badge tone="gold">{content.finalCtaLabel}</Badge>
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-white md:text-3xl">
-            {content.finalCtaHeadline}
-          </h2>
-          <p className="mt-4 leading-relaxed text-neutral-300">
-            {content.finalCtaBody}
-          </p>
+        <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <SectionHeading
+            body={content.finalCtaBody}
+            eyebrow={content.finalCtaLabel}
+            title={content.finalCtaHeadline}
+            tone="dark"
+          />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button href="/classes" size="lg">
+              View Upcoming Classes
+            </Button>
+            <Button
+              className="border-white/22 text-off-white hover:bg-white/10"
+              href="/contact"
+              size="lg"
+              variant="outline"
+            >
+              Contact Us
+            </Button>
+          </div>
         </div>
       </Section>
     </>

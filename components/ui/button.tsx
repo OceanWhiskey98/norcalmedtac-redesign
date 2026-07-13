@@ -16,13 +16,13 @@ type ButtonProps = {
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700",
+    "border-medical-red bg-medical-red text-off-white shadow-[0_10px_30px_rgba(178,51,47,0.2)] hover:border-[#c8403b] hover:bg-[#c8403b]",
   secondary:
-    "border-neutral-300 bg-white/70 text-charcoal hover:bg-neutral-100",
+    "border-field-olive bg-field-olive text-off-white hover:border-[#60724d] hover:bg-[#60724d]",
   outline:
-    "border-neutral-300 bg-transparent text-charcoal hover:bg-neutral-100",
+    "border-charcoal/20 bg-transparent text-charcoal hover:border-charcoal/35 hover:bg-charcoal/[0.06]",
   ghost:
-    "border-transparent bg-transparent text-charcoal hover:bg-neutral-100",
+    "border-transparent bg-transparent text-charcoal hover:bg-charcoal/[0.06]",
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -42,7 +42,7 @@ export function Button({
   className = "",
 }: ButtonProps) {
   const classes = [
-    "inline-flex items-center justify-center rounded-xl border font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted-gold",
+    "inline-flex items-center justify-center rounded-lg border font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted-gold",
     variants[variant],
     sizes[size],
     disabled ? "pointer-events-none cursor-not-allowed opacity-55" : "",
@@ -52,8 +52,16 @@ export function Button({
     .join(" ");
 
   if (href) {
+    if (disabled) {
+      return (
+        <span aria-disabled="true" className={classes}>
+          {children}
+        </span>
+      );
+    }
+
     return (
-      <Link aria-disabled={disabled} className={classes} href={href}>
+      <Link className={classes} href={href}>
         {children}
       </Link>
     );

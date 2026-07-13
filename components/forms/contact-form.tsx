@@ -39,7 +39,7 @@ export function ContactForm() {
     <form
       ref={formRef}
       key={profile?._id ?? "anonymous-contact"}
-      className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm md:p-8"
+      className="rounded-xl border border-charcoal/10 bg-white p-6 shadow-[0_18px_50px_rgba(24,26,27,0.08)] md:p-8"
       onSubmit={async (event) => {
         event.preventDefault();
         setIsSubmitting(true);
@@ -126,6 +126,7 @@ export function ContactForm() {
             label: "Name",
             name: "fullName",
             type: "text",
+            autoComplete: "name",
             required: true,
           },
           {
@@ -133,6 +134,7 @@ export function ContactForm() {
             label: "Email",
             name: "email",
             type: "email",
+            autoComplete: "email",
             required: true,
           },
           {
@@ -140,6 +142,7 @@ export function ContactForm() {
             label: "Phone",
             name: "phone",
             type: "tel",
+            autoComplete: "tel",
             required: false,
           },
           {
@@ -147,16 +150,18 @@ export function ContactForm() {
             label: "Training interest",
             name: "trainingInterest",
             type: "text",
+            autoComplete: "off",
             required: false,
           },
         ].map((field) => (
           <label
-            className="grid gap-2 text-sm font-medium text-neutral-900"
+            className="grid gap-2 text-sm font-semibold text-charcoal"
             key={field.name}
           >
             {field.label}
             <input
-              className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+              autoComplete={field.autoComplete}
+              className="min-h-11 rounded-lg border border-charcoal/20 bg-white px-3 text-sm outline-none transition-colors focus:border-medical-red focus:ring-2 focus:ring-medical-red/12"
               defaultValue={field.defaultValue}
               name={field.name}
               placeholder={field.label}
@@ -176,10 +181,10 @@ export function ContactForm() {
           type="text"
         />
       </div>
-      <label className="mt-4 grid gap-2 text-sm font-medium text-neutral-900">
+      <label className="mt-4 grid gap-2 text-sm font-semibold text-charcoal">
         Message
         <textarea
-          className="min-h-32 rounded-xl border border-neutral-300 bg-white p-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+          className="min-h-32 rounded-lg border border-charcoal/20 bg-white p-3 text-sm outline-none transition-colors focus:border-medical-red focus:ring-2 focus:ring-medical-red/12"
           name="message"
           placeholder="How can NorCal MedTac help?"
           required
@@ -190,13 +195,13 @@ export function ContactForm() {
           {isSubmitting ? "Sending..." : "Contact Us"}
         </Button>
         {submitted ? (
-          <p className="text-sm font-medium text-field-olive">
+          <p aria-live="polite" className="text-sm font-medium text-field-olive" role="status">
             {successMessage ?? "Inquiry received."}
             {inquiryId ? ` Reference: ${inquiryId}` : ""}
           </p>
         ) : null}
         {errorMessage ? (
-          <p className="text-sm font-medium text-medical-red">{errorMessage}</p>
+          <p className="text-sm font-medium text-medical-red" role="alert">{errorMessage}</p>
         ) : null}
       </div>
     </form>

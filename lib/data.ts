@@ -370,25 +370,13 @@ export const categories: Category[] = [
 
 export const instructors: Instructor[] = [
   {
-    id: "alex-morgan",
-    name: "Alex Morgan",
-    role: "Lead Medical Instructor",
-    bio: "Alex teaches practical emergency care with a calm, skills-first approach for civilians, teams, and working professionals.",
-    credentials: ["AHA Instructor", "ASHI Instructor", "EMT Skills Evaluator"],
-    specialties: ["CPR", "First Aid", "Workplace Training"],
-    certificationBodies: ["AHA", "ASHI", "EMT"],
-    image: "",
-    imageAlt: "",
-    featured: true,
-  },
-  {
-    id: "jordan-reyes",
-    name: "Jordan Reyes",
-    role: "Defensive Skills Instructor",
-    bio: "Jordan focuses on safety, fundamentals, and practical decision-making for defensive training environments.",
-    credentials: ["CCW Instructor", "Range Safety Officer", "Defensive Firearms Instructor"],
-    specialties: ["Concealed Carry", "Handgun", "Safety Procedures"],
-    certificationBodies: ["CCW", "Internal"],
+    id: "brannon-schell",
+    name: "Brannon Schell",
+    role: "Lead Instructor",
+    bio: "Brannon leads NorCal MedTac's practical medical and defensive training with a calm, safety-first instructional approach.",
+    credentials: [],
+    specialties: ["Medical training", "Defensive firearms", "Group instruction"],
+    certificationBodies: [],
     image: "",
     imageAlt: "",
     featured: true,
@@ -413,7 +401,7 @@ export const homepageContent: HomepageContent = {
   heroBody:
     "Practical, safety-first, real-world readiness training for individuals, professionals, and groups.",
   heroTrustLine:
-    "Trusted training aligned with AHA, ASHI, and real-world field experience.",
+    "Review prerequisites, safety expectations, and class-day details before registering.",
   heroBackgroundImage: "",
   heroBackgroundImageAlt: "",
   heroImage: "",
@@ -427,10 +415,10 @@ export const homepageContent: HomepageContent = {
     "Certification-ready skills",
   ],
   trustStats: [
-    "500+ students trained",
-    "AHA & ASHI certified instruction",
-    "10+ years field experience",
-    "Used by EMS, security, and civilians",
+    "Practical hands-on instruction",
+    "Clear prerequisites and safety expectations",
+    "Medical and defensive training pathways",
+    "Scheduled, private, and group formats",
   ],
   valuePoints: [
     "Practical curriculum",
@@ -446,7 +434,11 @@ export const homepageContent: HomepageContent = {
     "Prerequisites are listed before students reserve a seat.",
     "Registration details stay separate from merchandise shopping.",
   ],
-  credentials: ["AHA", "ASHI", "ITLS", "EMT skills", "Instructor credentials"],
+  credentials: [
+    "Course-specific requirements",
+    "Instructor details shown with each class",
+    "Safety expectations before registration",
+  ],
   primaryCtaLabel: "View Upcoming Classes",
   primaryCtaHref: "/classes",
   secondaryCtaLabel: "Request Group Training",
@@ -701,7 +693,7 @@ export const classesPageContent: ClassesPageContent = {
   heroImage: "",
   heroImageAlt: "",
   filterHelperText:
-    "Filters are planned for a future browsing update.",
+    "Narrow the schedule by training pathway, location, or availability.",
   featuredClassLabel: "Featured Next Class",
   groupTrainingCtaHeadline: "Need a private, workplace, or club class?",
   groupTrainingCtaBody:
@@ -734,11 +726,11 @@ export const calendarPageContent: CalendarPageContent = {
   heroLabel: "Calendar",
   heroHeadline: "Calendar",
   heroBody:
-    "View upcoming classes in chronological order. Monthly browsing and filters are planned for a future calendar update.",
+    "View upcoming classes in chronological order and narrow the schedule by month, pathway, location, or availability.",
   heroImage: "",
   heroImageAlt: "",
   filterIntroCopy:
-    "Calendar filters are planned for a future browsing update.",
+    "Use the filters to focus the calendar on the training you need.",
   emptyStateHeadline: "No scheduled classes are published.",
   emptyStateBody:
     "Published scheduled classes from Sanity Studio will appear here in chronological order.",
@@ -795,7 +787,7 @@ export const classes: TrainingClass[] = [
     whatToBring: ["Photo ID", "Comfortable clothing", "Notebook"],
     safetyRequirements: ["Follow instructor directions during hands-on skills"],
     legalRequirements: [],
-    instructorIds: ["alex-morgan"],
+    instructorIds: ["brannon-schell"],
     image: "",
     imageAlt: "",
     relatedClassIds: ["class-stop-the-bleed-may"],
@@ -831,7 +823,7 @@ export const classes: TrainingClass[] = [
     whatToBring: ["Photo ID", "Durable clothing", "Water"],
     safetyRequirements: ["Use training medical equipment only as directed"],
     legalRequirements: [],
-    instructorIds: ["alex-morgan"],
+    instructorIds: ["brannon-schell"],
     image: "",
     imageAlt: "",
     relatedClassIds: ["class-cpr-first-aid-may"],
@@ -867,7 +859,7 @@ export const classes: TrainingClass[] = [
     whatToBring: ["Photo ID", "Required documentation", "Approved equipment"],
     safetyRequirements: ["Follow all range safety procedures"],
     legalRequirements: ["Students must meet applicable eligibility requirements"],
-    instructorIds: ["jordan-reyes"],
+    instructorIds: ["brannon-schell"],
     image: "",
     imageAlt: "",
     relatedClassIds: ["class-defensive-handgun-june"],
@@ -903,7 +895,7 @@ export const classes: TrainingClass[] = [
     whatToBring: ["Photo ID", "Approved handgun", "Range gear"],
     safetyRequirements: ["Follow all range commands and safety rules"],
     legalRequirements: ["Students must legally possess required equipment"],
-    instructorIds: ["jordan-reyes"],
+    instructorIds: ["brannon-schell"],
     image: "",
     imageAlt: "",
     relatedClassIds: ["class-ccw-june"],
@@ -986,6 +978,25 @@ export function formatCurrency(value: number) {
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(value);
+}
+
+export function formatClassDate(value: string, options?: { compact?: boolean }) {
+  const date = new Date(`${value}T12:00:00`);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: options?.compact ? undefined : "short",
+    month: options?.compact ? "short" : "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+export function formatClassTimeRange(startTime: string, endTime?: string) {
+  return endTime ? `${startTime}–${endTime}` : startTime;
 }
 
 export const classStatusLabels: Record<ClassStatus, string> = {

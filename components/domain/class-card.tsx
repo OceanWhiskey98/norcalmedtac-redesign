@@ -1,8 +1,10 @@
-import Image from "next/image";
+import { TrainingMedia } from "@/components/domain/training-media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
+  formatClassDate,
+  formatClassTimeRange,
   formatCurrency,
   getClassCtaLabel,
   getClassStatusLabel,
@@ -10,7 +12,6 @@ import {
   isClassClosedToRequests,
   type TrainingClass,
 } from "@/lib/data";
-import { getClassPlaceholderImage } from "@/lib/placeholder-images";
 
 type ClassCardProps = {
   trainingClass: TrainingClass;
@@ -28,24 +29,14 @@ export function ClassCard({ trainingClass }: ClassCardProps) {
   const category = getCategory(trainingClass.categoryId);
   const ctaLabel = getClassCtaLabel(trainingClass.status);
   const disabled = isClassClosedToRequests(trainingClass.status);
-  const fallbackImage = getClassPlaceholderImage(category?.slug, category?.name);
-  const classImage = trainingClass.image || fallbackImage;
-  const classImageAlt = trainingClass.image
-    ? trainingClass.imageAlt || trainingClass.title
-    : `${category?.name ?? "Training class"} placeholder image`;
-
   return (
-    <Card className="group flex h-full flex-col overflow-hidden bg-[#fbfaf7]">
-      <div className="relative aspect-[4/3] overflow-hidden md:aspect-[16/9]">
-        <Image
-          fill
-          alt={classImageAlt}
-          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          src={classImage}
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
-      </div>
+    <Card className="flex h-full flex-col overflow-hidden" variant="interactive">
+      <TrainingMedia
+        alt={trainingClass.imageAlt || trainingClass.title}
+        className="aspect-[4/3] md:aspect-[16/9]"
+        image={trainingClass.image}
+        label={category?.name ?? "Training"}
+      />
       <div className="flex flex-1 flex-col space-y-4 p-5 md:p-6">
         <div className="flex flex-wrap gap-2">
           <Badge tone={category?.accent === "red" ? "red" : "olive"}>
@@ -56,23 +47,25 @@ export function ClassCard({ trainingClass }: ClassCardProps) {
           </Badge>
         </div>
         <div>
-          <h3 className="text-xl font-semibold leading-tight text-charcoal md:text-2xl">
+          <h3 className="text-xl font-semibold leading-tight tracking-[-0.02em] text-charcoal md:text-2xl">
             {trainingClass.title}
           </h3>
           <p className="mt-3.5 text-sm leading-relaxed text-charcoal/62">
             {trainingClass.summary}
           </p>
         </div>
-        <div className="h-px bg-neutral-200" />
-        <dl className="grid gap-2.5 text-sm leading-relaxed text-charcoal/56">
+        <div className="h-px bg-charcoal/10" />
+        <dl className="grid gap-2.5 text-sm leading-relaxed text-charcoal/58">
           <div className="flex justify-between gap-4">
             <dt>Date</dt>
-            <dd className="font-medium text-charcoal/82">{trainingClass.date}</dd>
+            <dd className="font-medium tabular-nums text-charcoal/82">
+              {formatClassDate(trainingClass.date, { compact: true })}
+            </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt>Time</dt>
-            <dd className="font-medium text-charcoal/82">
-              {trainingClass.startTime}
+            <dd className="font-medium tabular-nums text-charcoal/82">
+              {formatClassTimeRange(trainingClass.startTime, trainingClass.endTime)}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
@@ -93,21 +86,14 @@ export function ClassCard({ trainingClass }: ClassCardProps) {
               {getClassStatusLabel(trainingClass.status)}
             </dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt>Capacity</dt>
-            <dd className="font-medium text-charcoal/82">
-              {trainingClass.capacity}
-            </dd>
-          </div>
         </dl>
         {trainingClass.certification !== "none" ? (
           <Badge tone="neutral">{trainingClass.certification}</Badge>
         ) : null}
         <div className="mt-auto grid gap-3 pt-3 sm:grid-cols-2">
           <Button
-            className="min-h-12 font-medium shadow-[0_8px_18px_rgba(220,38,38,0.18)]"
             disabled={disabled}
-            href={disabled ? "#" : `/register/${trainingClass.slug}`}
+            href={disabled ? undefined : `/register/${trainingClass.slug}`}
             variant="primary"
           >
             {ctaLabel}

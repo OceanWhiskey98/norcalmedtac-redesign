@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { api } from "@/convex/_generated/api";
 import {
   formatCurrency,
@@ -52,7 +53,10 @@ function setFormValue(
 ) {
   const field = form?.elements.namedItem(name);
 
-  if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+  if (
+    field instanceof HTMLInputElement ||
+    field instanceof HTMLTextAreaElement
+  ) {
     field.value = value ?? "";
   }
 }
@@ -80,6 +84,9 @@ export function ClassRegistrationForm({
   );
   const isWaitlist = isClassWaitlist(trainingClass.status);
   const isRegistrationOpen = isClassRegistrationOpen(trainingClass.status);
+  const seatsMaximum = isWaitlist
+    ? Math.max(Math.min(trainingClass.capacity, 10), 1)
+    : Math.max(remainingSeats ?? 0, 1);
   const disabled =
     (!isWaitlist && !isRegistrationOpen) ||
     (isRegistrationOpen && (remainingSeats === null || remainingSeats === 0));
@@ -113,7 +120,9 @@ export function ClassRegistrationForm({
     ? "Waitlist Request Summary"
     : "Registration Summary";
   const totalLabel = isWaitlist ? "Class price" : "Total price";
-  const supportHeading = isWaitlist ? "Waitlist support" : "Registration support";
+  const supportHeading = isWaitlist
+    ? "Waitlist support"
+    : "Registration support";
   const trustBullets = isWaitlist
     ? [
         "Waitlist request details are saved after submission",
@@ -128,69 +137,76 @@ export function ClassRegistrationForm({
 
   if (submitted) {
     return (
-      <Card className="p-6 md:p-8">
-        <Badge tone="olive">{successLabel}</Badge>
-        <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">
-          {successHeadline}
-        </h2>
-        <p className="mt-3 leading-relaxed text-charcoal/62">
-          {successBody}
-        </p>
-        {!isWaitlist && seatsRemainingAfterRegistration !== null ? (
-          <p className="mt-3 text-sm font-medium text-charcoal/62">
-            {formatRemainingSeats(seatsRemainingAfterRegistration)} after this
-            registration request.
-          </p>
-        ) : null}
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          <div>
-            <h3 className="font-semibold text-neutral-900">What To Bring</h3>
-            <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-charcoal/68">
-              {trainingClass.whatToBring.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+      <div aria-live="polite" role="status">
+        <Card className="overflow-hidden">
+          <div className="border-l-4 border-field-olive p-6 md:p-8">
+            <SectionHeading
+              body={successBody}
+              eyebrow={successLabel}
+              title={successHeadline}
+            />
+            {!isWaitlist && seatsRemainingAfterRegistration !== null ? (
+              <p className="mt-4 text-sm font-semibold text-field-olive">
+                {formatRemainingSeats(seatsRemainingAfterRegistration)} after
+                this registration request.
+              </p>
+            ) : null}
           </div>
-          <div>
-            <h3 className="font-semibold text-neutral-900">Prerequisites</h3>
-            <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-charcoal/68">
-              {[
-                ...trainingClass.prerequisites,
-                ...trainingClass.legalRequirements,
-              ].map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+          <div className="grid gap-7 border-t border-charcoal/10 bg-charcoal/[0.025] p-6 md:grid-cols-3 md:p-8">
+            <div>
+              <h3 className="font-semibold text-charcoal">What To Bring</h3>
+              <ul className="mt-3 grid gap-2 text-sm leading-6 text-charcoal/68">
+                {trainingClass.whatToBring.map((item) => (
+                  <li className="flex gap-2" key={item}>
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-medical-red" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold text-charcoal">Prerequisites</h3>
+              <ul className="mt-3 grid gap-2 text-sm leading-6 text-charcoal/68">
+                {[
+                  ...trainingClass.prerequisites,
+                  ...trainingClass.legalRequirements,
+                ].map((item) => (
+                  <li className="flex gap-2" key={item}>
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-medical-red" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold text-charcoal">
+                Arrival / Location
+              </h3>
+              <p className="mt-3 text-sm leading-6 text-charcoal/68">
+                {trainingClass.locationName}, {trainingClass.locationCity},{" "}
+                {trainingClass.locationState}. Arrival notes are confirmed
+                before class day when applicable.
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-semibold text-neutral-900">
-              Arrival / Location
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-charcoal/68">
-              {trainingClass.locationName}, {trainingClass.locationCity},{" "}
-              {trainingClass.locationState}. Arrival notes are confirmed before
-              class day when applicable.
-            </p>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
-      <Card className="p-6 shadow-lg md:p-8">
-        <Badge tone="red">{formBadge}</Badge>
-        <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">
-          {formHeadline}
-        </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal/62">
-          {formHelpText}
-        </p>
+    <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
+      <Card className="p-6 md:p-8">
+        <SectionHeading
+          body={formHelpText}
+          eyebrow={formBadge}
+          title={formHeadline}
+        />
         <form
+          aria-busy={isSubmitting}
           ref={formRef}
           key={profile?._id ?? "anonymous-registration"}
-          className="mt-8 grid gap-5"
+          className="mt-8 grid gap-6"
           onSubmit={async (event) => {
             event.preventDefault();
             setErrorMessage(null);
@@ -246,9 +262,9 @@ export function ClassRegistrationForm({
           }}
         >
           {profile ? (
-            <div className="rounded-xl border border-field-olive/20 bg-field-olive/5 p-4">
+            <div className="rounded-lg border border-field-olive/25 bg-field-olive/[0.07] p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm leading-6 text-charcoal/70">
+                <p className="text-sm leading-6 text-charcoal/68">
                   Use your saved account profile to fill attendee contact
                   fields. Changes here only affect this submission.
                 </p>
@@ -257,7 +273,11 @@ export function ClassRegistrationForm({
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    setFormValue(formRef.current, "firstName", profile.firstName);
+                    setFormValue(
+                      formRef.current,
+                      "firstName",
+                      profile.firstName,
+                    );
                     setFormValue(formRef.current, "lastName", profile.lastName);
                     setFormValue(
                       formRef.current,
@@ -275,37 +295,42 @@ export function ClassRegistrationForm({
           <div className="grid gap-4 md:grid-cols-2">
             {[
               {
+                autoComplete: "given-name",
                 defaultValue: profile?.firstName ?? "",
                 label: "First name",
                 name: "firstName",
                 type: "text",
               },
               {
+                autoComplete: "family-name",
                 defaultValue: profile?.lastName ?? "",
                 label: "Last name",
                 name: "lastName",
                 type: "text",
               },
               {
+                autoComplete: "email",
                 defaultValue: profile?.emailNormalized ?? "",
                 label: "Email",
                 name: "email",
                 type: "email",
               },
               {
+                autoComplete: "tel",
                 defaultValue: profile?.phone ?? "",
                 label: "Phone",
                 name: "phone",
-                type: "text",
+                type: "tel",
               },
             ].map((field) => (
               <label
-                className="grid gap-2 text-sm font-medium text-neutral-900"
+                className="grid gap-2 text-sm font-semibold text-charcoal"
                 key={field.name}
               >
                 {field.label}
                 <input
-                  className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+                  autoComplete={field.autoComplete}
+                  className="min-h-12 rounded-lg border border-charcoal/18 bg-off-white/30 px-3.5 text-base text-charcoal outline-none transition focus:border-medical-red focus:ring-2 focus:ring-medical-red/15"
                   defaultValue={field.defaultValue}
                   name={field.name}
                   placeholder={field.label}
@@ -315,43 +340,60 @@ export function ClassRegistrationForm({
               </label>
             ))}
           </div>
-          <label className="grid gap-2 text-sm font-medium text-neutral-900">
+          <label className="grid gap-2 text-sm font-semibold text-charcoal">
             {seatsLabel}
             <input
-              className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+              aria-describedby="seat-availability"
+              className="min-h-12 rounded-lg border border-charcoal/18 bg-off-white/30 px-3.5 text-base text-charcoal outline-none transition focus:border-medical-red focus:ring-2 focus:ring-medical-red/15"
               disabled={disabled}
-              max={Math.max(remainingSeats ?? 0, 1)}
+              inputMode="numeric"
+              max={seatsMaximum}
               min={1}
               name="seats"
               onChange={(event) => {
                 const requestedSeats = Number(event.target.value);
-                const maxSeats = Math.max(remainingSeats ?? 0, 1);
-                setSeats(Math.min(Math.max(requestedSeats, 1), maxSeats));
+                if (Number.isFinite(requestedSeats)) {
+                  setSeats(
+                    Math.min(
+                      Math.max(Math.trunc(requestedSeats), 1),
+                      seatsMaximum,
+                    ),
+                  );
+                }
               }}
               type="number"
               value={seats}
             />
           </label>
           {isWaitlist ? (
-            <p className="text-sm font-medium text-charcoal/62">
-              This submits a waitlist request. The team will follow up if space
-              becomes available or details change.
+            <p
+              className="text-sm font-medium leading-6 text-charcoal/62"
+              id="seat-availability"
+            >
+              Request up to {seatsMaximum}{" "}
+              {seatsMaximum === 1 ? "spot" : "spots"}. The team will follow up
+              if space becomes available or details change.
             </p>
           ) : (
-            <p className="text-sm font-medium text-charcoal/62">
+            <p
+              aria-live="polite"
+              className="text-sm font-medium text-charcoal/62"
+              id="seat-availability"
+            >
               Live availability: {availabilityLabel}
             </p>
           )}
-          <label className="grid gap-2 text-sm font-medium text-neutral-900">
+          <label className="grid gap-2 text-sm font-semibold text-charcoal">
             Notes/questions
             <textarea
-              className="min-h-32 rounded-xl border border-neutral-300 bg-white p-3 text-sm outline-none transition-all duration-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+              autoComplete="off"
+              className="min-h-32 rounded-lg border border-charcoal/18 bg-off-white/30 p-3.5 text-base text-charcoal outline-none transition focus:border-medical-red focus:ring-2 focus:ring-medical-red/15"
               name="notes"
               placeholder="Share any questions before registration."
             />
           </label>
           <Button
-            className="mt-3 w-full sm:w-fit"
+            className="mt-1 w-full sm:w-fit"
             disabled={disabled || isSubmitting}
             type="submit"
           >
@@ -361,18 +403,24 @@ export function ClassRegistrationForm({
                 ? submitLabel
                 : `${submitLabel} - ${formatCurrency(total)}`}
           </Button>
-          <p className="text-sm leading-relaxed text-charcoal/58">
+          <p className="text-sm leading-6 text-charcoal/58">
             {isWaitlist
               ? "After submission, your waitlist request is saved. No payment is collected."
               : "After submission, your registration request is saved and this page shows preparation details. No payment is collected."}
           </p>
           {errorMessage ? (
-            <p className="text-sm font-medium text-medical-red">
+            <p
+              className="rounded-lg border border-medical-red/25 bg-medical-red/[0.06] p-3 text-sm font-semibold text-medical-red"
+              role="alert"
+            >
               {errorMessage}
             </p>
           ) : null}
           {disabled ? (
-            <p className="text-sm font-medium text-medical-red">
+            <p
+              className="rounded-lg border border-medical-red/25 bg-medical-red/[0.06] p-3 text-sm font-semibold text-medical-red"
+              role="alert"
+            >
               {remainingSeats === 0
                 ? "Registration is unavailable because this class has no seats remaining."
                 : remainingSeats === null
@@ -383,41 +431,49 @@ export function ClassRegistrationForm({
         </form>
       </Card>
 
-      <Card className="order-first border-medical-red/20 bg-white p-6 shadow-lg lg:order-none lg:sticky lg:top-28">
-        <Badge tone="neutral">{summaryLabel}</Badge>
-        <h2 className="mt-4 text-xl font-semibold text-neutral-900">
+      <Card
+        className="order-first p-6 lg:order-none lg:sticky lg:top-28"
+        variant="dark"
+      >
+        <Badge
+          className="border-white/12 bg-white/[0.06] text-off-white/76"
+          tone="neutral"
+        >
+          {summaryLabel}
+        </Badge>
+        <h2 className="mt-4 text-xl font-semibold text-off-white">
           {summaryLabel}
         </h2>
-        <dl className="mt-5 grid gap-4 text-sm leading-relaxed text-charcoal/62">
-          <div className="border-b border-neutral-200 pb-3">
-            <dt className="font-medium text-neutral-900">Class</dt>
-            <dd>{trainingClass.title}</dd>
+        <dl className="mt-5 grid gap-4 text-sm leading-6 text-off-white/66">
+          <div className="border-b border-white/10 pb-3">
+            <dt className="font-semibold text-off-white">Class</dt>
+            <dd className="mt-1">{trainingClass.title}</dd>
           </div>
-          <div className="border-b border-neutral-200 pb-3">
-            <dt className="font-medium text-neutral-900">{seatsLabel}</dt>
-            <dd>{seats}</dd>
+          <div className="border-b border-white/10 pb-3">
+            <dt className="font-semibold text-off-white">{seatsLabel}</dt>
+            <dd className="mt-1">{seats}</dd>
           </div>
           {!isWaitlist ? (
-            <div className="border-b border-neutral-200 pb-3">
-              <dt className="font-medium text-neutral-900">Remaining Seats</dt>
-              <dd>{availabilityLabel}</dd>
+            <div className="border-b border-white/10 pb-3">
+              <dt className="font-semibold text-off-white">Remaining Seats</dt>
+              <dd className="mt-1">{availabilityLabel}</dd>
             </div>
           ) : null}
           <div>
-            <dt className="font-medium text-neutral-900">{totalLabel}</dt>
-            <dd className="text-lg font-semibold text-neutral-900">
+            <dt className="font-semibold text-off-white">{totalLabel}</dt>
+            <dd className="mt-1 text-lg font-semibold text-off-white">
               {formatCurrency(total)}
             </dd>
           </div>
         </dl>
-        <div className="mt-6 border-t border-neutral-200 pt-5">
-          <h3 className="text-sm font-semibold text-neutral-900">
+        <div className="mt-6 border-t border-white/10 pt-5">
+          <h3 className="text-sm font-semibold text-off-white">
             {supportHeading}
           </h3>
-          <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-charcoal/62">
+          <ul className="mt-3 grid gap-2 text-sm leading-6 text-off-white/64">
             {trustBullets.map((item) => (
               <li className="flex gap-2" key={item}>
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-gold" />
                 <span>{item}</span>
               </li>
             ))}

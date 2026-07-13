@@ -53,7 +53,7 @@ npm.cmd run sanity:seed:fallback -- --replace --yes
 
 The seed script uses stable IDs:
 
-- Instructors: `instructor.<fallback id>`, such as `instructor.alex-morgan`
+- Instructors: `instructor.<fallback id>`, such as `instructor.brannon-schell`
 - Scheduled classes: the fallback class `id`, such as `class-cpr-first-aid-may`
 
 Class slugs are preserved exactly, so public URLs do not change. Scheduled class

@@ -1,11 +1,16 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ClassCard } from "@/components/domain/class-card";
+import { TrainingMedia } from "@/components/domain/training-media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHero } from "@/components/ui/page-hero";
 import { Section } from "@/components/ui/section";
+import { SectionHeading } from "@/components/ui/section-heading";
 import {
+  formatClassDate,
+  formatClassTimeRange,
   formatCurrency,
   getClassCtaLabel,
   getClassStatusLabel,
@@ -20,7 +25,6 @@ import {
   getClassStaticParams,
 } from "@/lib/sanity/classes";
 import { getInstructors } from "@/lib/sanity/instructors";
-import { getClassPlaceholderImage } from "@/lib/placeholder-images";
 
 type ClassDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -45,20 +49,32 @@ export function generateStaticParams() {
   return getClassStaticParams();
 }
 
-function DetailList({ items }: { items: string[] }) {
+function DetailList({
+  items,
+  tone = "light",
+}: {
+  items: string[];
+  tone?: "light" | "dark";
+}) {
+  const isDark = tone === "dark";
+
   if (items.length === 0) {
     return (
-      <p className="text-sm leading-relaxed text-charcoal/62">
+      <p
+        className={`text-sm leading-relaxed ${isDark ? "text-off-white/62" : "text-charcoal/62"}`}
+      >
         No class-specific requirements listed.
       </p>
     );
   }
 
   return (
-    <ul className="grid gap-3 text-sm leading-relaxed text-charcoal/68">
+    <ul
+      className={`grid gap-3 text-sm leading-relaxed ${isDark ? "text-off-white/68" : "text-charcoal/68"}`}
+    >
       {items.map((item) => (
         <li className="flex gap-3" key={item}>
-          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-medical-red" />
           <span>{item}</span>
         </li>
       ))}
@@ -69,15 +85,21 @@ function DetailList({ items }: { items: string[] }) {
 function DetailSection({
   title,
   children,
+  tone = "light",
 }: {
   title: string;
   children: React.ReactNode;
+  tone?: "light" | "dark";
 }) {
+  const isDark = tone === "dark";
+
   return (
-    <Card className="p-6 md:p-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-neutral-900">
+    <Card className="p-6 md:p-8" variant={isDark ? "dark" : "surface"}>
+      <h3
+        className={`text-xl font-semibold tracking-[-0.02em] md:text-2xl ${isDark ? "text-off-white" : "text-charcoal"}`}
+      >
         {title}
-      </h2>
+      </h3>
       <div className="mt-5">{children}</div>
     </Card>
   );
@@ -94,77 +116,99 @@ export default async function ClassDetailPage({
   }
 
   const category = getCategory(trainingClass.categoryId);
-  const classDetailImage =
-    trainingClass.image ||
-    getClassPlaceholderImage(category?.slug, category?.name);
-  const classDetailImageAlt = trainingClass.image
-    ? trainingClass.imageAlt || trainingClass.title
-    : `${category?.name ?? "Training class"} placeholder image`;
-  const instructorDirectory = await getInstructors();
+  const classDetailImage = trainingClass.image;
+  const classDetailImageAlt = trainingClass.imageAlt || trainingClass.title;
+  const [instructorDirectory, allClasses] = await Promise.all([
+    getInstructors(),
+    getClasses(),
+  ]);
   const instructor = instructorDirectory.find((item) =>
     trainingClass.instructorIds.includes(item.id),
   );
-  const allClasses = await getClasses();
   const relatedClasses = allClasses.filter((item) =>
     trainingClass.relatedClassIds.includes(item.id),
   );
   const disabled = isClassClosedToRequests(trainingClass.status);
-  const ctaLabel = getClassCtaLabel(trainingClass.status);
+  const ctaLabel =
+    trainingClass.status === "closed"
+      ? "Registration Closed"
+      : getClassCtaLabel(trainingClass.status);
   const policies = isClassWaitlist(trainingClass.status)
     ? [
         "Waitlist requests are saved for team follow-up if space becomes available or details change.",
-        "Weather, waiver, late arrival, and class-specific safety expectations may apply.",
+        "Review class-specific attendance, waiver, and safety requirements when the team provides them.",
         "No payment is collected online for waitlist requests.",
       ]
     : [
-        "Cancellation, transfer, and refund expectations are presented before registration completion.",
-        "Weather, waiver, late arrival, and class-specific safety expectations may apply.",
+        "Review class-specific attendance, cancellation, waiver, and safety requirements when the team provides them.",
+        "Ask about any requirement that is not clear before submitting your registration request.",
         "Registration requests are saved for team follow-up. No payment is collected online.",
       ];
 
   return (
     <>
-      <Section className="bg-white pb-28 md:pb-28" tone="light">
-        <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-start">
-          <div className="max-w-4xl">
-            <div className="flex flex-wrap gap-2">
-              <Badge tone={category?.accent === "red" ? "red" : "olive"}>
-                {category?.name ?? "Training"}
-              </Badge>
-              <Badge tone={statusTone[trainingClass.status]}>
-                {getClassStatusLabel(trainingClass.status)}
-              </Badge>
-            </div>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-neutral-900 md:text-5xl lg:text-6xl">
-              {trainingClass.title}
-            </h1>
-            <p className="mt-5 max-w-3xl text-lg leading-relaxed text-charcoal/62">
-              {trainingClass.summary}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button
-                disabled={disabled}
-                href={disabled ? "#" : `/register/${trainingClass.slug}`}
-                size="lg"
-              >
-                {ctaLabel}
-              </Button>
-              <Button href="/contact" size="lg" variant="outline">
-                Ask a Question
-              </Button>
-            </div>
-          </div>
+      <PageHero
+        actions={
+          <>
+            <Button
+              disabled={disabled}
+              href={disabled ? undefined : `/register/${trainingClass.slug}`}
+              size="lg"
+            >
+              {ctaLabel}
+            </Button>
+            <Button
+              className="border-white/24 text-off-white hover:border-white/40 hover:bg-white/[0.08]"
+              href="/contact"
+              size="lg"
+              variant="outline"
+            >
+              Ask a Question
+            </Button>
+          </>
+        }
+        body={trainingClass.summary}
+        eyebrow={category?.name ?? "Training"}
+        image={classDetailImage}
+        imageAlt={classDetailImageAlt}
+        supportingText={`${formatClassDate(trainingClass.date)} · ${formatClassTimeRange(trainingClass.startTime, trainingClass.endTime)} · ${trainingClass.locationCity}, ${trainingClass.locationState}`}
+        title={trainingClass.title}
+      >
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Badge
+            className="border-white/14 bg-white/[0.07] text-off-white"
+            tone={statusTone[trainingClass.status]}
+          >
+            {getClassStatusLabel(trainingClass.status)}
+          </Badge>
+          <span className="text-sm font-semibold text-off-white/68">
+            {skillLevelLabels[trainingClass.skillLevel]}
+          </span>
+          {trainingClass.certification !== "none" ? (
+            <span className="text-sm font-semibold text-off-white/68">
+              {trainingClass.certification}
+            </span>
+          ) : null}
+        </div>
+      </PageHero>
 
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold text-neutral-900">
-              Class Snapshot
-            </h2>
-            <dl className="mt-5 grid gap-4 text-sm leading-relaxed text-charcoal/62">
+      <Section id="class-snapshot" spacing="compact" tone="warm">
+        <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:items-start">
+          <SectionHeading
+            body="Review the schedule, location, availability, and preparation level before requesting a seat."
+            eyebrow="Class Snapshot"
+            title="The essential details, all in one place."
+          />
+          <Card className="p-6 md:p-8">
+            <dl className="grid gap-x-8 gap-y-5 text-sm leading-relaxed text-charcoal/62 sm:grid-cols-2">
               {[
-                ["Date", trainingClass.date],
+                ["Date", formatClassDate(trainingClass.date)],
                 [
                   "Time",
-                  `${trainingClass.startTime} - ${trainingClass.endTime}`,
+                  formatClassTimeRange(
+                    trainingClass.startTime,
+                    trainingClass.endTime,
+                  ),
                 ],
                 ["Duration", trainingClass.duration],
                 [
@@ -176,48 +220,40 @@ export default async function ClassDetailPage({
                   "Registration status",
                   getClassStatusLabel(trainingClass.status),
                 ],
-                [
-                  "Capacity",
-                  trainingClass.capacity.toString(),
-                ],
+                ["Capacity", `${trainingClass.capacity} attendees`],
                 ["Skill level", skillLevelLabels[trainingClass.skillLevel]],
                 [
                   "Certification",
                   trainingClass.certification === "none"
-                    ? "None"
+                    ? "No certification listed"
                     : `${trainingClass.certification} (${trainingClass.certificationBody})`,
                 ],
               ].map(([label, value]) => (
                 <div
-                  className="border-b border-neutral-200 pb-3 last:border-b-0 last:pb-0"
+                  className="border-b border-charcoal/10 pb-4 last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0"
                   key={label}
                 >
-                  <dt className="font-medium text-neutral-900">{label}</dt>
-                  <dd>{value}</dd>
+                  <dt className="font-semibold text-charcoal">{label}</dt>
+                  <dd className="mt-1 tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
           </Card>
         </div>
-        <Card className="relative mt-8 aspect-[16/9] max-h-[28rem] w-full overflow-hidden p-0 md:aspect-[21/9]">
-          <Image
-            fill
-            alt={classDetailImageAlt}
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 960px"
-            src={classDetailImage}
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-black/10 to-transparent" />
-        </Card>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
-        <div className="grid gap-6 lg:grid-cols-2">
+      <Section tone="light">
+        <SectionHeading
+          body="Understand the outcomes, intended audience, and required preparation before registration."
+          eyebrow="Course Details"
+          title="Know what to expect before class day."
+        />
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
           <DetailSection title="Overview">
-            <p className="leading-relaxed text-charcoal/68">
+            <p className="leading-7 text-charcoal/68">
               {trainingClass.description}
             </p>
-            <p className="mt-4 leading-relaxed text-charcoal/68">
+            <p className="mt-4 leading-7 text-charcoal/68">
               Students leave with a clearer understanding of class expectations,
               core skills, safety requirements, and practical next steps.
             </p>
@@ -245,54 +281,72 @@ export default async function ClassDetailPage({
         </div>
       </Section>
 
-      <Section className="bg-white" tone="light">
-        <div className="grid gap-6 lg:grid-cols-3">
-          <DetailSection title="Instructor">
-            {instructor ? (
-              <div>
-                <h3 className="text-xl font-semibold text-neutral-900">
+      <Section tone="dark">
+        <SectionHeading
+          body="Training logistics and instructor context are presented before you submit a request."
+          eyebrow="Instruction & Logistics"
+          title="Prepared instruction in a clearly defined environment."
+          tone="dark"
+        />
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          {instructor ? (
+            <Card className="overflow-hidden" variant="dark">
+              <TrainingMedia
+                alt={instructor.imageAlt || instructor.name}
+                className="aspect-[16/10]"
+                image={instructor.image}
+                label="Instructor"
+              />
+              <div className="p-6">
+                <h3 className="text-xl font-semibold text-off-white">
                   {instructor.name}
                 </h3>
-                <p className="mt-1 text-sm font-medium text-charcoal/58">
+                <p className="mt-1 text-sm font-semibold text-muted-gold/88">
                   {instructor.role}
                 </p>
-                <p className="mt-4 text-sm leading-relaxed text-charcoal/68">
+                <p className="mt-4 text-sm leading-7 text-off-white/68">
                   {instructor.bio}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   {instructor.credentials.map((credential) => (
-                    <Badge key={credential} tone="neutral">
+                    <Badge
+                      className="border-white/12 bg-white/[0.06] text-off-white/78"
+                      key={credential}
+                      tone="neutral"
+                    >
                       {credential}
                     </Badge>
                   ))}
                 </div>
               </div>
-            ) : (
-              <p className="text-sm leading-relaxed text-charcoal/62">
+            </Card>
+          ) : (
+            <DetailSection title="Instructor" tone="dark">
+              <p className="text-sm leading-7 text-off-white/68">
                 Instructor details will be confirmed before registration
                 completion.
               </p>
-            )}
-          </DetailSection>
+            </DetailSection>
+          )}
 
-          <DetailSection title="Location">
-            <dl className="grid gap-3 text-sm leading-relaxed text-charcoal/68">
+          <DetailSection title="Location" tone="dark">
+            <dl className="grid gap-4 text-sm leading-7 text-off-white/68">
               <div>
-                <dt className="font-medium text-neutral-900">Venue</dt>
+                <dt className="font-semibold text-off-white">Venue</dt>
                 <dd>{trainingClass.locationName}</dd>
               </div>
               <div>
-                <dt className="font-medium text-neutral-900">City</dt>
+                <dt className="font-semibold text-off-white">City</dt>
                 <dd>
                   {trainingClass.locationCity}, {trainingClass.locationState}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-neutral-900">Address</dt>
+                <dt className="font-semibold text-off-white">Address</dt>
                 <dd>{trainingClass.locationAddress}</dd>
               </div>
               <div>
-                <dt className="font-medium text-neutral-900">Arrival</dt>
+                <dt className="font-semibold text-off-white">Arrival</dt>
                 <dd>
                   Parking and arrival notes are confirmed before class day when
                   applicable.
@@ -301,54 +355,67 @@ export default async function ClassDetailPage({
             </dl>
           </DetailSection>
 
-          <DetailSection title="Policies">
-            <DetailList items={policies} />
+          <DetailSection title="Policies" tone="dark">
+            <DetailList items={policies} tone="dark" />
           </DetailSection>
         </div>
       </Section>
 
-      <Section className="bg-neutral-50" tone="light">
-        <div className="mb-12 max-w-3xl">
-          <Badge tone="olive">Related Classes</Badge>
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 md:text-3xl">
-            Next steps and similar training.
-          </h2>
+      <Section className="pb-24 lg:pb-0" tone="warm">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHeading
+            body="Continue with a related course or browse the complete upcoming schedule."
+            eyebrow="Related Classes"
+            title="Next steps and similar training."
+          />
+          <Button href="/classes" variant="outline">
+            View All Classes
+          </Button>
         </div>
         {relatedClasses.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {relatedClasses.map((relatedClass) => (
               <ClassCard key={relatedClass.id} trainingClass={relatedClass} />
             ))}
           </div>
         ) : (
-          <Card className="p-6">
-            <p className="leading-relaxed text-charcoal/62">
-              Related classes will appear here as more scheduled training is
-              added.
-            </p>
-          </Card>
+          <div className="mt-10">
+            <EmptyState
+              body="Related classes will appear as more scheduled training is added. Browse the current schedule in the meantime."
+              primaryHref="/classes"
+              primaryLabel="View Upcoming Classes"
+              secondaryHref="/contact"
+              secondaryLabel="Ask a Question"
+              title="More training is on the way."
+            />
+          </div>
         )}
       </Section>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-white/95 p-4 shadow-[0_-12px_30px_rgba(24,26,27,0.12)] backdrop-blur lg:hidden">
+      <aside
+        aria-label="Class registration action"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-charcoal/96 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-[0_-12px_30px_rgba(0,0,0,0.24)] backdrop-blur lg:hidden"
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-neutral-900">
-              {trainingClass.date} - {formatCurrency(trainingClass.price)}
+            <p className="truncate text-sm font-semibold text-off-white">
+              {formatClassDate(trainingClass.date, { compact: true })} •{" "}
+              {formatCurrency(trainingClass.price)}
             </p>
-            <p className="text-xs text-charcoal/58">
+            <p className="mt-0.5 text-xs font-semibold text-off-white/58">
               {getClassStatusLabel(trainingClass.status)}
             </p>
           </div>
           <Button
+            className="shrink-0"
             disabled={disabled}
-            href={disabled ? "#" : `/register/${trainingClass.slug}`}
+            href={disabled ? undefined : `/register/${trainingClass.slug}`}
             size="sm"
           >
             {ctaLabel}
           </Button>
         </div>
-      </div>
+      </aside>
     </>
   );
 }

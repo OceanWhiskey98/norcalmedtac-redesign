@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { Button } from "@/components/ui/button";
 
@@ -26,30 +27,39 @@ type HeaderProps = {
 
 export function Header({ siteSettings }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
   const { isAuthenticated } = useConvexAuth();
   const { signOut } = useAuthActions();
   const [isPending, startTransition] = useTransition();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-charcoal text-white">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-charcoal/95 text-off-white shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-xl">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-5 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          <Link className="flex min-h-10 items-center gap-3 font-semibold tracking-[0.02em]" href="/">
+          <Link className="group flex min-h-11 items-center gap-3" href="/">
             {siteSettings.logo ? (
               <Image
                 alt={siteSettings.logoAlt || siteSettings.businessName}
-                className="h-9 w-auto max-w-40 object-contain"
-                height={36}
+                className="h-10 w-auto max-w-44 object-contain sm:h-11 sm:max-w-52"
+                height={44}
+                priority
                 src={siteSettings.logo}
-                width={160}
+                width={208}
               />
             ) : (
-              siteSettings.businessName || "NorCal MedTac"
+              <>
+                <span aria-hidden="true" className="flex h-9 w-1.5 overflow-hidden rounded-full bg-medical-red">
+                  <span className="mt-auto h-1/3 w-full bg-muted-gold" />
+                </span>
+                <span className="font-display text-base font-bold uppercase leading-none tracking-[0.12em] sm:text-lg">
+                  {siteSettings.businessName || "NorCal MedTac"}
+                </span>
+              </>
             )}
           </Link>
-          <div className="flex items-center gap-2 md:hidden">
-            <Button href="/classes" size="sm" variant="primary">
-              View Upcoming Classes
+          <div className="flex items-center gap-2 lg:hidden">
+            <Button className="hidden sm:inline-flex" href="/classes" size="sm" variant="primary">
+              Upcoming Classes
             </Button>
             <button
               aria-controls="mobile-primary-nav"
@@ -68,20 +78,28 @@ export function Header({ siteSettings }: HeaderProps) {
             </button>
           </div>
         </div>
-        <nav aria-label="Primary navigation" className="hidden md:block">
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/82">
+        <nav aria-label="Primary navigation" className="hidden lg:block">
+          <ul className="flex items-center gap-x-5 text-sm text-off-white/70">
             {navItems.map((item) => (
               <li key={item.href}>
-                <Link className="transition-colors hover:text-white" href={item.href}>
+                <Link
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  className={`relative py-3 font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-medical-red after:transition-transform ${
+                    pathname === item.href
+                      ? "text-off-white after:scale-x-100"
+                      : "hover:text-off-white after:scale-x-0 hover:after:scale-x-100"
+                  }`}
+                  href={item.href}
+                >
                   {item.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <Button
-            className="border-white/20 text-white hover:bg-white/10"
+            className="px-3 text-off-white/70 hover:bg-white/[0.06] hover:text-off-white"
             href={isAuthenticated ? "/account" : "/account/sign-in"}
             variant="ghost"
           >
@@ -89,7 +107,7 @@ export function Header({ siteSettings }: HeaderProps) {
           </Button>
           {isAuthenticated ? (
             <Button
-              className="border-white/20 text-white hover:bg-white/10"
+              className="px-3 text-off-white/70 hover:bg-white/[0.06] hover:text-off-white"
               disabled={isPending}
               variant="ghost"
               onClick={() =>
@@ -101,28 +119,26 @@ export function Header({ siteSettings }: HeaderProps) {
               Sign out
             </Button>
           ) : null}
-          <Button
-            className="border-white/20 text-white hover:bg-white/10"
-            href="/admin/sign-in"
-            variant="ghost"
-          >
-            Staff Login
-          </Button>
           <Button href="/classes" variant="primary">
-            View Upcoming Classes
+            Upcoming Classes
           </Button>
         </div>
         {isMenuOpen ? (
           <nav
             aria-label="Mobile primary navigation"
-            className="md:hidden"
+            className="absolute inset-x-0 top-full border-b border-white/10 bg-charcoal px-4 pb-5 shadow-2xl lg:hidden"
             id="mobile-primary-nav"
           >
-            <ul className="space-y-2 border-t border-white/10 pt-2">
+            <ul className="space-y-1 border-t border-white/10 pt-3">
               {navItems.map((item) => (
                 <li key={item.href}>
                   <Link
-                    className="block rounded-md px-3 py-3 text-base text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className={`block rounded-md px-3 py-3 text-base font-semibold transition-colors ${
+                      pathname === item.href
+                        ? "bg-white/[0.08] text-off-white"
+                        : "text-off-white/78 hover:bg-white/[0.06] hover:text-off-white"
+                    }`}
                     href={item.href}
                     onClick={() => setIsMenuOpen(false)}
                   >
@@ -156,15 +172,6 @@ export function Header({ siteSettings }: HeaderProps) {
                   </button>
                 </li>
               ) : null}
-              <li>
-                <Link
-                  className="block rounded-md px-3 py-3 text-base font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white"
-                  href="/admin/sign-in"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Staff Login
-                </Link>
-              </li>
             </ul>
           </nav>
         ) : null}

@@ -1,42 +1,63 @@
 import Link from "next/link";
 
-const footerLinks = [
-  "FAQs",
-  "Policies",
-  "Waivers",
-  "Refund & Cancellation Policy",
-  "Instructor Credentials",
-  "Gallery",
-  "Blog / Resources",
-  "Reading List",
-  "Contact",
+const trainingLinks = [
+  { label: "Upcoming Classes", href: "/classes" },
+  { label: "Training Calendar", href: "/calendar" },
+  { label: "Group Training", href: "/group-training" },
+  { label: "Merch", href: "/merch" },
+];
+
+const organizationLinks = [
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "Student Account", href: "/account" },
+  { label: "Staff Access", href: "/admin/sign-in" },
 ];
 
 export function Footer() {
   return (
-    <footer className="bg-charcoal text-white">
-      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_2fr] lg:px-8">
-        <div>
-          <p className="text-lg font-semibold">NorCal MedTac</p>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-white/70">
+    <footer className="border-t border-white/10 bg-[#111314] text-off-white">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_0.7fr] lg:px-8">
+        <div className="max-w-lg">
+          <p className="font-display text-xl font-bold uppercase tracking-[0.1em]">NorCal MedTac</p>
+          <p className="mt-3 text-sm font-semibold uppercase tracking-[0.12em] text-muted-gold">
+            Prepared to respond. Trained to save.
+          </p>
+          <p className="mt-5 max-w-md text-sm leading-6 text-off-white/62">
             Professional medical, defensive, firearms-related, workplace, and
             group training in Northern California.
           </p>
         </div>
-        <nav aria-label="Footer navigation">
-          <ul className="grid gap-3 text-sm text-white/76 sm:grid-cols-2 lg:grid-cols-3">
-            {footerLinks.map((label) => (
-              <li key={label}>
-                <Link
-                  className="transition-colors hover:text-white"
-                  href={label === "Contact" ? "/contact" : "#"}
-                >
-                  {label}
+        <nav aria-label="Training links">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-off-white/45">Training</p>
+          <ul className="space-y-3 text-sm text-off-white/72">
+            {trainingLinks.map((item) => (
+              <li key={item.href}>
+                <Link className="transition-colors hover:text-off-white" href={item.href}>
+                  {item.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
+        <nav aria-label="Organization links">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-off-white/45">Organization</p>
+          <ul className="space-y-3 text-sm text-off-white/72">
+            {organizationLinks.map((item) => (
+              <li key={item.href}>
+                <Link className="transition-colors hover:text-off-white" href={item.href}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div className="border-t border-white/8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-off-white/42 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <p>© {new Date().getFullYear()} NorCal MedTac.</p>
+          <p>Training registrations are separate from merchandise purchases.</p>
+        </div>
       </div>
     </footer>
   );

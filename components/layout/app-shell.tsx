@@ -23,10 +23,10 @@ export function AppShell({ children, siteSettings }: AppShellProps) {
   }
 
   return (
-    <>
+    <div className="public-site flex min-h-screen flex-col">
       <Header siteSettings={siteSettings} />
       <main className="flex-1">{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }

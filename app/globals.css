@@ -11,6 +11,11 @@
   --muted-gold: #b98a2e;
   --background: var(--off-white);
   --foreground: var(--charcoal);
+  --public-border: rgb(244 242 237 / 0.14);
+  --public-muted: rgb(244 242 237 / 0.68);
+  --public-surface: rgb(244 242 237 / 0.055);
+  --public-surface-strong: rgb(244 242 237 / 0.095);
+  --public-focus: var(--muted-gold);
 }
 
 @theme inline {
@@ -24,8 +29,8 @@
   --color-field-olive: var(--field-olive);
   --color-medical-red: var(--medical-red);
   --color-muted-gold: var(--muted-gold);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Source Sans 3", "Source Sans 3 Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
 }
 
 * {
@@ -40,7 +45,7 @@ body {
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-source-sans), Arial, Helvetica, sans-serif;
 }
 
 a {
@@ -53,4 +58,59 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+::selection {
+  background: rgb(178 51 47 / 0.78);
+  color: var(--off-white);
+}
+
+.font-display,
+.public-site h1,
+.public-site h2,
+.public-site h3,
+.public-site h4,
+.public-site h5,
+.public-site h6 {
+  font-family: var(--font-archivo), Arial, Helvetica, sans-serif;
+}
+
+.public-site {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 16% -8%, rgb(75 90 60 / 0.22), transparent 32rem),
+    linear-gradient(180deg, #181a1b 0%, #141617 100%);
+  color: var(--off-white);
+}
+
+.public-site :focus-visible {
+  outline: 2px solid var(--public-focus);
+  outline-offset: 3px;
+}
+
+.public-grid {
+  background-image:
+    linear-gradient(rgb(244 242 237 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(244 242 237 / 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.public-noise {
+  background-image: radial-gradient(rgb(244 242 237 / 0.08) 0.55px, transparent 0.55px);
+  background-size: 7px 7px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

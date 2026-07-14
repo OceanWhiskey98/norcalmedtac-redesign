@@ -17,7 +17,7 @@
     "@convex-dev/auth": "^0.0.92",
     "@sanity/client": "^7.22.0",
     "convex": "^1.37.0",
-    "next": "16.2.4",
+    "next": "16.2.10",
     "next-sanity": "^12.3.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -31,7 +31,7 @@
     "@types/react-dom": "^19",
     "concurrently": "^9.2.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

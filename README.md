@@ -120,6 +120,8 @@ See `docs/operations/CONVEX_WORKFLOW.md`.
 - Full and closed classes block normal registration.
 - Active capacity counts `pending` and `confirmed` seats.
 - Waitlist requests bypass normal capacity checks.
+- Browser retries reuse an opaque request key so the same submission creates one
+  registration; a later intentional registration receives a new key.
 - No payment is collected; stored payment state remains `unpaid`.
 
 ## Public accounts

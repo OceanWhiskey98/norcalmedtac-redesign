@@ -18,6 +18,7 @@ type RegistrationInsert = {
   registrationStatus: "pending" | "waitlist_requested";
   seats: number;
   notes: string | null;
+  idempotencyKey: string;
   source: "website";
 };
 
@@ -33,6 +34,7 @@ type RegistrationRequestBody = Partial<
     | "phone"
     | "seats"
     | "notes"
+    | "idempotencyKey"
   >
 > & {
   requestType?: "registration" | "waitlist";
@@ -47,6 +49,7 @@ type ParsedRegistration = Pick<
   | "phone"
   | "seats"
   | "notes"
+  | "idempotencyKey"
 >;
 
 type ParsedRegistrationPayload =
@@ -92,6 +95,13 @@ function parseRegistrationPayload(
     return { ok: false, message: "Phone is required." };
   }
 
+  if (
+    !isNonEmptyString(body.idempotencyKey) ||
+    !/^[A-Za-z0-9_-]{16,128}$/.test(body.idempotencyKey)
+  ) {
+    return { ok: false, message: "Registration request identifier is invalid." };
+  }
+
   if (!Number.isInteger(seats) || seats < 1 || seats > 10) {
     return { ok: false, message: "Seats must be a whole number from 1 to 10." };
   }
@@ -103,6 +113,7 @@ function parseRegistrationPayload(
       firstName: body.firstName.trim(),
       lastName: body.lastName.trim(),
       email: body.email.trim(),
+      idempotencyKey: body.idempotencyKey,
       phone: body.phone.trim(),
       seats,
       notes: isNonEmptyString(body.notes) ? body.notes.trim() : null,

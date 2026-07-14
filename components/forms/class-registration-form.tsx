@@ -67,6 +67,7 @@ export function ClassRegistrationForm({
   trainingClass,
 }: ClassRegistrationFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const idempotencyKeyRef = useRef<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -213,11 +214,13 @@ export function ClassRegistrationForm({
             setIsSubmitting(true);
 
             const formData = new FormData(event.currentTarget);
+            idempotencyKeyRef.current ??= crypto.randomUUID();
             const payload = {
               classSlug: trainingClass.slug,
               firstName: String(formData.get("firstName") ?? ""),
               lastName: String(formData.get("lastName") ?? ""),
               email: String(formData.get("email") ?? ""),
+              idempotencyKey: idempotencyKeyRef.current,
               phone: String(formData.get("phone") ?? ""),
               requestType: isWaitlist ? "waitlist" : "registration",
               seats,

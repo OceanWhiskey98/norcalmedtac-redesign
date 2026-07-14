@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 3 — Enforce the authoritative Convex submission boundary (`SEC-001`)
+- Phase 4 — Add registration idempotency and duplicate policy (`REG-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -36,6 +36,12 @@
 - Added the smallest repository-native test stack and 23 focused Convex submission tests.
 - Recorded the boundary in ADR-021 and synchronized active environment, risk, context, and Convex documentation.
 - Committed the Phase 3 boundary implementation as `0d06037 refactor(convex): enforce authoritative submission boundaries`.
+- Committed the Phase 3 test harness as `32c3b73 test(convex): cover public submission contracts`.
+- Added a browser-generated opaque idempotency key that is stable for one logical form submission and reused on retries.
+- Added optional idempotency storage plus a dedicated Convex index without requiring historical-row migration.
+- Enforced replay lookup, conflicting-key rejection, and insert atomically in Convex.
+- Added a pre-authority replay path so a completed request can return its original safe result before a fresh class lookup.
+- Documented that new keys permit legitimate later registrations while matching replays return the original row.
 
 ## Files modified
 
@@ -65,6 +71,8 @@
 - `docs/ai/ARCHITECTURE_DECISIONS.md`
 - `docs/ai/KNOWN_RISKS.md`
 - `docs/ai/PROJECT_CONTEXT.md`
+- `components/forms/class-registration-form.tsx`
+- `convex/schema.ts`
 
 ## Commands run
 
@@ -99,6 +107,9 @@
 - `npm.cmd run lint` (Phase 3)
 - `npm.cmd run build` (Phase 3)
 - Static public Convex function inventory with `rg`
+- `npm.cmd run test:convex` (Phase 4)
+- `npm.cmd run lint` (Phase 4)
+- `npm.cmd run build` (Phase 4)
 
 ## Verification results
 
@@ -121,6 +132,8 @@
 - Phase 3 lint passed.
 - Phase 3 production build passed and generated all 34 application page entries.
 - Static function inventory confirmed that `convex/submissions.ts` exposes no public registration or inquiry write mutation; its only public export is the read-only remaining-seat query.
+- All 28 Convex tests passed after Phase 4, including browser HTTP retry, concurrent same-key replay, conflicting-key rejection, legitimate later registration, and different-class registration.
+- Phase 4 lint and production build passed; all 34 application page entries generated.
 
 ## Unresolved findings
 
@@ -128,7 +141,8 @@
 - `CMS-001` unsafe Studio/CLI defaults: resolved locally; live Preview/Production values remain an operator verification item.
 - `SEC-001` direct public Convex write bypass: resolved locally.
 - `INQ-001`, `PRIV-001`, and `MAINT-001`: resolved for the submission boundary.
-- `API-001` and `REG-001`: authoritative validation/class-policy portions resolved; route/UI alignment and idempotency continue in Phases 4 and 7.
+- `API-001`: authoritative validation portion resolved; route/UI alignment continues in Phase 7.
+- `REG-001` idempotency/duplicate-policy portion: resolved.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -144,4 +158,4 @@
 
 ## Exact next action
 
-- Commit the verified Phase 3 test harness as `test(convex): cover public submission contracts`, then begin Phase 4 by adding registration idempotency without weakening the new boundary.
+- Commit Phase 4 as `fix(registration): add idempotent submission handling`, then begin Phase 5 by replacing server-timezone date filtering with Pacific date keys and focused date tests.

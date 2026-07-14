@@ -1,6 +1,7 @@
-import { internalMutation, query } from "./_generated/server";
+import { internalMutation, internalQuery, query } from "./_generated/server";
 import { v } from "convex/values";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 import {
   INQUIRY_RATE_LIMIT_MAX,
   INQUIRY_RATE_LIMIT_WINDOW_MS,
@@ -14,6 +15,7 @@ import {
 export type RegistrationResult =
   | {
       errorCode: null;
+      idempotentReplay: boolean;
       message: null;
       ok: true;
       registrationId: string;
@@ -21,7 +23,11 @@ export type RegistrationResult =
       remainingSeats: number | null;
     }
   | {
-      errorCode: "class_unavailable" | "insufficient_seats" | "invalid_input";
+      errorCode:
+        | "class_unavailable"
+        | "idempotency_conflict"
+        | "insufficient_seats"
+        | "invalid_input";
       message: string;
       ok: false;
       registrationId: null;
@@ -55,6 +61,90 @@ function invalidRegistration(message: string): RegistrationResult {
   };
 }
 
+type RegistrationInput = ReturnType<typeof normalizeRegistration>;
+
+async function findIdempotentRegistration(
+  ctx: Pick<QueryCtx, "db"> | Pick<MutationCtx, "db">,
+  idempotencyKey: string,
+): Promise<Doc<"registrations"> | null> {
+  return await ctx.db
+    .query("registrations")
+    .withIndex("by_idempotencyKey", (q) => q.eq("idempotencyKey", idempotencyKey))
+    .unique();
+}
+
+function matchesRegistrationRequest(
+  row: Doc<"registrations">,
+  registration: RegistrationInput,
+): boolean {
+  return (
+    row.classSlug === registration.classSlug &&
+    row.emailNormalized === normalizeEmail(registration.email) &&
+    row.firstName === registration.firstName &&
+    row.lastName === registration.lastName &&
+    row.notes === registration.notes &&
+    row.phone === registration.phone &&
+    row.seats === registration.seats
+  );
+}
+
+function replayRegistration(row: Doc<"registrations">): RegistrationResult {
+  return {
+    errorCode: null,
+    idempotentReplay: true,
+    message: null,
+    ok: true,
+    registrationId: row._id,
+    registrationStatus:
+      row.registrationStatus === "waitlist_requested"
+        ? "waitlist_requested"
+        : "pending",
+    remainingSeats: row.remainingSeatsAfter ?? null,
+  };
+}
+
+const registrationReplayArgs = {
+  classSlug: v.string(),
+  email: v.string(),
+  firstName: v.string(),
+  idempotencyKey: v.string(),
+  lastName: v.string(),
+  notes: v.union(v.string(), v.null()),
+  phone: v.string(),
+  seats: v.number(),
+};
+
+export const getRegistrationReplay = internalQuery({
+  args: registrationReplayArgs,
+  handler: async (ctx, args) => {
+    let registration;
+    try {
+      registration = normalizeRegistration(args);
+    } catch {
+      return { status: "conflict" as const };
+    }
+
+    const existing = await findIdempotentRegistration(
+      ctx,
+      registration.idempotencyKey,
+    );
+    if (!existing) {
+      return { status: "absent" as const };
+    }
+    if (!matchesRegistrationRequest(existing, registration)) {
+      return { status: "conflict" as const };
+    }
+
+    const replay = replayRegistration(existing);
+    return {
+      registrationId: replay.registrationId,
+      registrationStatus: replay.registrationStatus,
+      remainingSeats: replay.remainingSeats,
+      status: "replay" as const,
+    };
+  },
+});
+
 export const createRegistrationRequest = internalMutation({
   args: {
     classPolicy: v.object({
@@ -71,6 +161,7 @@ export const createRegistrationRequest = internalMutation({
     }),
     email: v.string(),
     firstName: v.string(),
+    idempotencyKey: v.string(),
     lastName: v.string(),
     notes: v.union(v.string(), v.null()),
     phone: v.string(),
@@ -78,18 +169,45 @@ export const createRegistrationRequest = internalMutation({
   },
   handler: async (ctx, args): Promise<RegistrationResult> => {
     let registration;
-    let classPolicy;
 
     try {
       registration = normalizeRegistration({
         classSlug: args.classPolicy.slug,
         email: args.email,
         firstName: args.firstName,
+        idempotencyKey: args.idempotencyKey,
         lastName: args.lastName,
         notes: args.notes,
         phone: args.phone,
         seats: args.seats,
       });
+    } catch (error) {
+      return invalidRegistration(
+        error instanceof ValidationError
+          ? error.message
+          : "Invalid registration request.",
+      );
+    }
+
+    const existing = await findIdempotentRegistration(
+      ctx,
+      registration.idempotencyKey,
+    );
+    if (existing) {
+      return matchesRegistrationRequest(existing, registration)
+        ? replayRegistration(existing)
+        : {
+            errorCode: "idempotency_conflict",
+            message: "Registration request identifier was already used.",
+            ok: false,
+            registrationId: null,
+            registrationStatus: null,
+            remainingSeats: null,
+          };
+    }
+
+    let classPolicy;
+    try {
       classPolicy = normalizeClassPolicy(args.classPolicy);
     } catch (error) {
       return invalidRegistration(
@@ -127,17 +245,20 @@ export const createRegistrationRequest = internalMutation({
         email: registration.email,
         emailNormalized: normalizeEmail(registration.email),
         firstName: registration.firstName,
+        idempotencyKey: registration.idempotencyKey,
         lastName: registration.lastName,
         notes: registration.notes,
         paymentStatus: "unpaid",
         phone: registration.phone,
         registrationStatus: "waitlist_requested",
+        remainingSeatsAfter: null,
         seats: registration.seats,
         source: "website",
       });
 
       return {
         errorCode: null,
+        idempotentReplay: false,
         message: null,
         ok: true,
         registrationId,
@@ -176,6 +297,7 @@ export const createRegistrationRequest = internalMutation({
       };
     }
 
+    const remainingSeatsAfter = Math.max(remainingSeats - registration.seats, 0);
     const registrationId = await ctx.db.insert("registrations", {
       accountTokenIdentifier,
       amountDue,
@@ -185,22 +307,25 @@ export const createRegistrationRequest = internalMutation({
       email: registration.email,
       emailNormalized: normalizeEmail(registration.email),
       firstName: registration.firstName,
+      idempotencyKey: registration.idempotencyKey,
       lastName: registration.lastName,
       notes: registration.notes,
       paymentStatus: "unpaid",
       phone: registration.phone,
       registrationStatus: "pending",
+      remainingSeatsAfter,
       seats: registration.seats,
       source: "website",
     });
 
     return {
       errorCode: null,
+      idempotentReplay: false,
       message: null,
       ok: true,
       registrationId,
       registrationStatus: "pending",
-      remainingSeats: Math.max(remainingSeats - registration.seats, 0),
+      remainingSeats: remainingSeatsAfter,
     };
   },
 });

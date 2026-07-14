@@ -16,6 +16,7 @@ const ipHash = "a".repeat(64);
 const registration = {
   email: "student@example.com",
   firstName: "Taylor",
+  idempotencyKey: "registration-key-0001",
   lastName: "Student",
   notes: null,
   phone: "916-555-0100",
@@ -144,6 +145,7 @@ describe("registration boundary", () => {
       internal.submissions.createRegistrationRequest,
       {
         ...registration,
+        idempotencyKey: "registration-key-limited",
         classPolicy: {
           ...openPolicy,
           slug: "test-limited-class",
@@ -254,10 +256,12 @@ describe("registration boundary", () => {
     const results = await Promise.all([
       t.mutation(internal.submissions.createRegistrationRequest, {
         ...registration,
+        idempotencyKey: "final-seat-request-a",
         classPolicy: finalSeatPolicy,
       }),
       t.mutation(internal.submissions.createRegistrationRequest, {
         ...registration,
+        idempotencyKey: "final-seat-request-b",
         classPolicy: finalSeatPolicy,
       }),
     ]);
@@ -297,6 +301,7 @@ describe("registration boundary", () => {
       internal.submissions.createRegistrationRequest,
       {
         ...registration,
+        idempotencyKey: "replacement-request-key",
         classPolicy: { ...openPolicy, capacity: 1 },
       },
     );
@@ -315,6 +320,145 @@ describe("registration boundary", () => {
     });
 
     expect(response.status).toBe(401);
+  });
+
+  test("replays the same request key without creating a duplicate", async () => {
+    const t = convexTest(schema, modules);
+    const first = await t.mutation(
+      internal.submissions.createRegistrationRequest,
+      { ...registration, classPolicy: openPolicy },
+    );
+    const replay = await t.mutation(
+      internal.submissions.createRegistrationRequest,
+      { ...registration, classPolicy: openPolicy },
+    );
+    const rows = await t.run(async (ctx) =>
+      ctx.db
+        .query("registrations")
+        .withIndex("by_idempotencyKey", (q) =>
+          q.eq("idempotencyKey", registration.idempotencyKey),
+        )
+        .collect(),
+    );
+
+    expect(first.ok).toBe(true);
+    expect(replay).toMatchObject({
+      idempotentReplay: true,
+      ok: true,
+      registrationId: first.registrationId,
+    });
+    expect(rows).toHaveLength(1);
+  });
+
+  test("browser HTTP retry returns the original registration", async () => {
+    const t = convexTest(schema, modules);
+    const body = JSON.stringify({
+      ...registration,
+      classSlug: "cpr-aed-first-aid-may",
+      idempotencyKey: "browser-http-retry-key",
+    });
+    const request = () =>
+      t.fetch("/api/submissions/registration", {
+        body,
+        headers: {
+          "content-type": "application/json",
+          "x-norcal-submission-secret": serviceSecret,
+        },
+        method: "POST",
+      });
+
+    const first = await request();
+    const replay = await request();
+    const rows = await t.run(async (ctx) =>
+      ctx.db
+        .query("registrations")
+        .withIndex("by_idempotencyKey", (q) =>
+          q.eq("idempotencyKey", "browser-http-retry-key"),
+        )
+        .collect(),
+    );
+
+    expect(first.status).toBe(201);
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).toMatchObject({ idempotentReplay: true });
+    expect(rows).toHaveLength(1);
+  });
+
+  test("two concurrent tabs replaying one key create one row", async () => {
+    const t = convexTest(schema, modules);
+    const results = await Promise.all([
+      t.mutation(internal.submissions.createRegistrationRequest, {
+        ...registration,
+        classPolicy: openPolicy,
+        idempotencyKey: "shared-two-tab-request-key",
+      }),
+      t.mutation(internal.submissions.createRegistrationRequest, {
+        ...registration,
+        classPolicy: openPolicy,
+        idempotencyKey: "shared-two-tab-request-key",
+      }),
+    ]);
+    const rows = await t.run(async (ctx) =>
+      ctx.db
+        .query("registrations")
+        .withIndex("by_idempotencyKey", (q) =>
+          q.eq("idempotencyKey", "shared-two-tab-request-key"),
+        )
+        .collect(),
+    );
+
+    expect(results.every((result) => result.ok)).toBe(true);
+    expect(results.some((result) => result.ok && result.idempotentReplay)).toBe(true);
+    expect(rows).toHaveLength(1);
+  });
+
+  test("rejects reuse of a key for different request data", async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.submissions.createRegistrationRequest, {
+      ...registration,
+      classPolicy: openPolicy,
+    });
+    const conflict = await t.mutation(
+      internal.submissions.createRegistrationRequest,
+      {
+        ...registration,
+        classPolicy: openPolicy,
+        seats: 2,
+      },
+    );
+
+    expect(conflict).toMatchObject({
+      errorCode: "idempotency_conflict",
+      ok: false,
+    });
+  });
+
+  test("new keys allow legitimate later and different-class registrations", async () => {
+    const t = convexTest(schema, modules);
+    const first = await t.mutation(
+      internal.submissions.createRegistrationRequest,
+      { ...registration, classPolicy: openPolicy },
+    );
+    const later = await t.mutation(
+      internal.submissions.createRegistrationRequest,
+      {
+        ...registration,
+        classPolicy: openPolicy,
+        idempotencyKey: "legitimate-later-request-key",
+      },
+    );
+    const otherClass = await t.mutation(
+      internal.submissions.createRegistrationRequest,
+      {
+        ...registration,
+        classPolicy: { ...openPolicy, slug: "different-class" },
+        idempotencyKey: "different-class-request-key",
+      },
+    );
+
+    expect(first.ok).toBe(true);
+    expect(later.ok).toBe(true);
+    expect(otherClass.ok).toBe(true);
   });
 });
 

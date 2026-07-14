@@ -4,6 +4,7 @@ export const INQUIRY_RATE_LIMIT_WINDOW_MS = 10 * 60_000;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ipHashPattern = /^[a-f0-9]{64}$/;
+const idempotencyKeyPattern = /^[A-Za-z0-9_-]{16,128}$/;
 
 export class ValidationError extends Error {}
 
@@ -105,10 +106,18 @@ export function normalizeRegistration(input: Record<string, unknown>) {
     throw new ValidationError("Seats must be a whole number from 1 to 10.");
   }
 
+  if (
+    typeof input.idempotencyKey !== "string" ||
+    !idempotencyKeyPattern.test(input.idempotencyKey)
+  ) {
+    throw new ValidationError("Registration request identifier is invalid.");
+  }
+
   return {
     classSlug,
     email: email(input.email),
     firstName: requiredText(input.firstName, "First name", 1, 100),
+    idempotencyKey: input.idempotencyKey,
     lastName: requiredText(input.lastName, "Last name", 1, 100),
     notes: optionalText(input.notes, "Notes", 2000),
     phone: phone(input.phone, true) as string,

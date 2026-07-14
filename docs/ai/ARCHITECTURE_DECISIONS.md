@@ -458,4 +458,30 @@ Consequences:
 - Client IPs are transient between the two servers, hashed inside Convex when a
   secret salt exists, and never stored raw. Missing salt explicitly disables
   IP-hash enforcement rather than using a public fallback.
-- HTTP replay/idempotency is a separate registration concern handled in Phase 4.
+- Registration replay/idempotency follows ADR-022.
+
+---
+
+## ADR-022: Registration Retries Use Opaque Idempotency Keys
+
+Decision:
+Each rendered public registration form creates one opaque browser UUID for its
+logical submission. The same key is reused for retries. Convex stores the key on
+the resulting registration and enforces it transactionally through a dedicated
+index.
+
+Reason:
+- Disabling a submit button does not cover network retries or replayed requests.
+- Email/class deduplication would incorrectly block legitimate later registrations.
+- A request-scoped opaque key distinguishes retry identity from student identity.
+
+Consequences:
+- The same key and same normalized request return the original registration ID
+  and equivalent success state without inserting another row.
+- Concurrent requests carrying the same key create one row because lookup and
+  insert occur in the same mutation transaction.
+- Reusing a key for different attendee, class, or seat data returns a conflict.
+- A new key permits a legitimate later registration by the same person, whether
+  for the same or a different class.
+- Staff-created and historical rows may omit the key; the field is optional in
+  storage but required by the public registration boundary.

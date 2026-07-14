@@ -115,6 +115,7 @@ export const registrationSubmission = httpAction(async (ctx, request) => {
         "classSlug",
         "email",
         "firstName",
+        "idempotencyKey",
         "lastName",
         "notes",
         "phone",
@@ -125,6 +126,25 @@ export const registrationSubmission = httpAction(async (ctx, request) => {
     }
 
     const registration = normalizeRegistration(body);
+    const replay = await ctx.runQuery(
+      internal.submissions.getRegistrationReplay,
+      registration,
+    );
+    if (replay.status === "conflict") {
+      return json({ message: "Registration request identifier was already used." }, 409);
+    }
+    if (replay.status === "replay") {
+      return json(
+        {
+          id: replay.registrationId,
+          idempotentReplay: true,
+          registrationStatus: replay.registrationStatus,
+          remainingSeats: replay.remainingSeats,
+        },
+        200,
+      );
+    }
+
     const authority = await resolveClassRegistrationPolicy(registration.classSlug);
     if (authority.status === "unavailable") {
       return json({ message: "Registration is temporarily unavailable." }, 503);
@@ -139,6 +159,7 @@ export const registrationSubmission = httpAction(async (ctx, request) => {
         classPolicy: authority.policy,
         email: registration.email,
         firstName: registration.firstName,
+        idempotencyKey: registration.idempotencyKey,
         lastName: registration.lastName,
         notes: registration.notes,
         phone: registration.phone,
@@ -151,6 +172,7 @@ export const registrationSubmission = httpAction(async (ctx, request) => {
         result.errorCode === "invalid_input"
           ? 400
           : result.errorCode === "class_unavailable" ||
+              result.errorCode === "idempotency_conflict" ||
               result.errorCode === "insufficient_seats"
             ? 409
             : 500;
@@ -167,6 +189,7 @@ export const registrationSubmission = httpAction(async (ctx, request) => {
     return json(
       {
         id: result.registrationId,
+        idempotentReplay: result.idempotentReplay,
         registrationStatus: result.registrationStatus,
         remainingSeats: result.remainingSeats,
       },

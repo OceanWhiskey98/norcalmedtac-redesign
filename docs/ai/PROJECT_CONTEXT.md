@@ -238,6 +238,9 @@ Behavior:
 - Canceled registrations do not consume active capacity.
 - Waitlist requests bypass normal capacity checks.
 - Capacity enforcement and insert happen in one native Convex mutation transaction.
+- Public registration retries carry an opaque idempotency key. Replaying the
+  same key and normalized request returns the original result; a new key permits
+  a legitimate later registration.
 - `paymentStatus` remains `unpaid`; no payment is collected.
 
 ## Inquiry behavior

@@ -54,6 +54,9 @@ part of the public Convex function API.
 Registration HTTP Actions resolve class status, capacity, and price from Sanity
 inside Convex. When Sanity is intentionally unconfigured, the checked-in local
 class fallback is used. A configured Sanity failure blocks registration.
+Public registration requests also require an opaque idempotency key. Identical
+replays return the original row, conflicting reuse is rejected, and new keys
+allow legitimate later registrations.
 
 Do not describe Convex as using SQL schemas, RLS, service-role request writes,
 Postgres RPCs, or advisory locks.

@@ -506,3 +506,32 @@ Consequences:
 - Daylight-saving transitions are handled by `Intl.DateTimeFormat` with the
   explicit IANA timezone.
 - Invalid non-ISO date keys fail closed from upcoming-class results.
+
+---
+
+## ADR-024: Public Submission Dependencies Have Bounded Failure Windows
+
+Decision:
+Apply explicit deadlines to browser submission requests, Next.js-to-Convex
+submission calls, and Convex-to-Sanity class-authority reads. Do not retry
+non-idempotent inquiry writes automatically. If live registration availability
+cannot be read, render the registration page but disable submission.
+
+Reason:
+- An unavailable provider must not leave a browser or server request pending
+  indefinitely.
+- Retrying inquiry writes without a durable idempotency contract can create
+  duplicates.
+- Registration capacity cannot be represented safely when the authoritative
+  read fails.
+- Keeping entered browser values lets a person retry without re-entering data.
+
+Consequences:
+- Browser submissions time out after 15 seconds and retain entered values.
+- Next.js submission calls to Convex time out after 10 seconds.
+- Convex class-authority reads from Sanity time out after 8 seconds and fail
+  closed as unavailable.
+- Provider failures return a temporary-unavailability response instead of an
+  ambiguous internal error.
+- Registration-page availability failures emit bounded diagnostic metadata and
+  never log attendee data.

@@ -211,8 +211,8 @@ export async function POST(request: Request) {
     console.error("Convex group training inquiry insert failed.", error);
 
     return NextResponse.json(
-      { message: "Inquiry could not be saved." },
-      { status: 500 },
+      { message: "Inquiry is temporarily unavailable." },
+      { status: 503 },
     );
   }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchWithTimeout } from "@/lib/http/fetch-with-timeout";
 
 type SubmissionPath =
   | "api/submissions/contact"
@@ -48,12 +49,16 @@ export async function postConvexSubmission(
     headers.set("x-norcal-client-ip", options.clientIp.slice(0, 128));
   }
 
-  const response = await fetch(endpoint, {
-    body: JSON.stringify(body),
-    cache: "no-store",
-    headers,
-    method: "POST",
-  });
+  const response = await fetchWithTimeout(
+    endpoint,
+    {
+      body: JSON.stringify(body),
+      cache: "no-store",
+      headers,
+      method: "POST",
+    },
+    10_000,
+  );
 
   let responseBody: unknown;
   try {

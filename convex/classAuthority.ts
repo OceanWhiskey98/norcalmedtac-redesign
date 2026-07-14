@@ -1,4 +1,5 @@
 import { classes as fallbackClasses } from "../lib/data";
+import { fetchWithTimeout } from "../lib/http/fetch-with-timeout";
 import type { ClassStatus } from "../lib/data";
 
 export type ClassRegistrationPolicy = {
@@ -122,7 +123,11 @@ export async function resolveClassRegistrationPolicy(
   url.searchParams.set("$slug", JSON.stringify(slug));
 
   try {
-    const response = await fetch(url, { headers: { accept: "application/json" } });
+    const response = await fetchWithTimeout(
+      url,
+      { headers: { accept: "application/json" } },
+      8_000,
+    );
     if (!response.ok) {
       return { status: "unavailable" };
     }

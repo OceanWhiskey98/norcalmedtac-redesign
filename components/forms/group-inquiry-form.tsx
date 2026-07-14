@@ -5,6 +5,10 @@ import { useConvexAuth } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
+import {
+  fetchWithTimeout,
+  RequestTimeoutError,
+} from "@/lib/http/fetch-with-timeout";
 
 function setFormValue(
   form: HTMLFormElement | null,
@@ -65,7 +69,7 @@ export function GroupInquiryForm() {
         };
 
         try {
-          const response = await fetch("/api/group-training-inquiries", {
+          const response = await fetchWithTimeout("/api/group-training-inquiries", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -89,7 +93,11 @@ export function GroupInquiryForm() {
           setFormStartedAt(Date.now());
         } catch (error) {
           setErrorMessage(
-            error instanceof Error ? error.message : "Inquiry could not be sent.",
+            error instanceof RequestTimeoutError
+              ? "The request timed out. Your message is still here; please try again."
+              : error instanceof Error
+                ? error.message
+                : "Inquiry could not be sent.",
           );
         } finally {
           setIsSubmitting(false);

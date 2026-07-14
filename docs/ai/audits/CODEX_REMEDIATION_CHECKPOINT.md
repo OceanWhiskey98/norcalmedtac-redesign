@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 5 — Fix Pacific business-date correctness (`REL-001`)
+- Phase 6 — Handle provider outages and request timeouts (`REL-002`, `REL-003`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -47,6 +47,14 @@
 - Compared normalized `YYYY-MM-DD` values without ambiguous local `Date` parsing.
 - Added six focused tests covering Pacific morning/evening, UTC next-day overlap, midnight rollover, both daylight-saving transitions, date-only values, and past/future filtering.
 - Recorded the durable business-date decision in ADR-023.
+- Committed Phase 5 as `afb2bde fix(dates): use Pacific business date for class filtering`.
+- Added reusable request deadlines with distinct timeout errors and no implicit retries.
+- Applied a 15-second browser deadline while preserving entered registration and inquiry values after failure.
+- Applied a 10-second Next.js-to-Convex submission deadline and an 8-second Convex-to-Sanity authority deadline.
+- Made registration availability fail closed when its live Convex read is unavailable, while keeping the page renderable.
+- Changed inquiry provider failures to explicit temporary-unavailability responses.
+- Added direct tests for deadlines, single-attempt provider failures, successful fast responses, and configured Sanity outage behavior.
+- Recorded the bounded-failure policy in ADR-024 and synchronized the risk register.
 
 ## Files modified
 
@@ -81,6 +89,11 @@
 - `lib/dates/pacific-business-date.ts`
 - `lib/dates/pacific-business-date.test.ts`
 - `lib/sanity/classes.ts`
+- `lib/http/fetch-with-timeout.ts`
+- `lib/http/fetch-with-timeout.test.ts`
+- `components/forms/contact-form.tsx`
+- `components/forms/group-inquiry-form.tsx`
+- `app/register/[slug]/page.tsx`
 
 ## Commands run
 
@@ -122,6 +135,11 @@
 - `npm.cmd test` (Phase 5)
 - `npm.cmd run lint` (Phase 5)
 - `npm.cmd run build` (Phase 5)
+- `npx.cmd tsc --noEmit` (Phase 6)
+- `npm.cmd test` (Phase 6; first run exposed and then corrected asynchronous test-expectation ordering)
+- `npm.cmd run lint` (Phase 6)
+- `npm.cmd test` (Phase 6 final)
+- `npm.cmd run build` (Phase 6)
 
 ## Verification results
 
@@ -148,6 +166,10 @@
 - Phase 4 lint and production build passed; all 34 application page entries generated.
 - All 6 Pacific-date tests passed; the full 34-test suite passed.
 - Phase 5 lint and production build passed; all 34 application page entries generated.
+- All 38 tests passed after Phase 6, including deadline, one-attempt provider failure, fast response, and configured Sanity outage coverage.
+- Phase 6 TypeScript and lint checks passed.
+- The Phase 6 production build passed and generated all 34 application page entries.
+- React best-practices review found no new component-structure, hook, accessibility, or state-management violations in the edited form components.
 
 ## Unresolved findings
 
@@ -158,6 +180,8 @@
 - `API-001`: authoritative validation portion resolved; route/UI alignment continues in Phase 7.
 - `REG-001` idempotency/duplicate-policy portion: resolved.
 - `REL-001` Pacific business-date filtering: resolved.
+- `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
+- `REL-003`: explicit request deadlines resolved; route-level recovery boundaries continue in Phase 7.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -173,4 +197,4 @@
 
 ## Exact next action
 
-- Commit Phase 5 as `fix(dates): use Pacific business date for class filtering`, then begin Phase 6 by mapping Convex/Sanity failure and client timeout paths.
+- Commit Phase 6 as `fix(reliability): handle provider outages and request timeouts`, then begin Phase 7 validation, accessibility, navigation, and recovery-boundary work.

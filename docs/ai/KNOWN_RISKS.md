@@ -182,6 +182,26 @@ assumed to scale indefinitely.
 
 Status: low now; revisit before high-volume use or payments.
 
+## 12. Public provider outages and ambiguous writes
+
+Risk:
+Sanity or Convex can be unavailable after a person has entered form data. A
+network timeout can also be ambiguous: the backend may have accepted a write
+even if the browser did not receive the response.
+
+Controls:
+
+- Browser, server-to-server submission, and class-authority requests have
+  explicit deadlines.
+- Forms retain entered values after provider failures.
+- Registration retries reuse an idempotency key.
+- Inquiry writes are not automatically retried because they do not yet have a
+  durable idempotency contract.
+- Registration fails closed when authoritative class availability is unknown.
+
+Status: bounded outage behavior implemented; inquiry retry ambiguity remains an
+accepted limitation until inquiry idempotency is explicitly scoped.
+
 ## Secret hygiene closeout
 
 - [ ] Confirm previously exposed Sanity write tokens are revoked or rotated.

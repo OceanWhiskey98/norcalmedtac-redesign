@@ -3,6 +3,7 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "./_generated/api";
+import { resolveClassRegistrationPolicy } from "./classAuthority";
 import schema from "./schema";
 import {
   INQUIRY_RATE_LIMIT_MAX,
@@ -63,7 +64,22 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   delete process.env.CONVEX_SUBMISSION_SECRET;
+});
+
+describe("class authority outages", () => {
+  test("fails closed when the configured CMS provider is unavailable", async () => {
+    process.env.SANITY_PROJECT_ID = "test-project";
+    process.env.SANITY_DATASET = "preview";
+    const fetchMock = vi.fn().mockRejectedValue(new Error("provider unavailable"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      resolveClassRegistrationPolicy("test-open-class"),
+    ).resolves.toEqual({ status: "unavailable" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("registration boundary", () => {

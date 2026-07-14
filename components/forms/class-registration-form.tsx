@@ -16,6 +16,10 @@ import {
   type RegistrationPageContent,
   type TrainingClass,
 } from "@/lib/data";
+import {
+  fetchWithTimeout,
+  RequestTimeoutError,
+} from "@/lib/http/fetch-with-timeout";
 
 type ClassRegistrationFormProps = {
   content: Pick<
@@ -228,7 +232,7 @@ export function ClassRegistrationForm({
             };
 
             try {
-              const response = await fetch("/api/registrations", {
+              const response = await fetchWithTimeout("/api/registrations", {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
@@ -255,7 +259,9 @@ export function ClassRegistrationForm({
               setSubmitted(true);
             } catch (error) {
               setErrorMessage(
-                error instanceof Error
+                error instanceof RequestTimeoutError
+                  ? "Registration is taking longer than expected. Your details are still here; please try again."
+                  : error instanceof Error
                   ? normalizeRegistrationErrorMessage(error.message)
                   : fallbackErrorMessage,
               );

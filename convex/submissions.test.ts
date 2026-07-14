@@ -83,6 +83,49 @@ describe("class authority outages", () => {
 });
 
 describe("registration boundary", () => {
+  test("fails closed when legacy active rows exceed the documented initialization ceiling", async () => {
+    const t = convexTest(schema, modules);
+    const classSlug = "legacy-over-ceiling-class";
+
+    for (let batch = 0; batch < 9; batch += 1) {
+      const batchSize = batch === 8 ? 1 : 250;
+      await t.run(async (ctx) => {
+        for (let index = 0; index < batchSize; index += 1) {
+          await ctx.db.insert("registrations", {
+            amountDue: 1000,
+            canceledAt: null,
+            classSlug,
+            currency: "usd",
+            email: `legacy-${batch}-${index}@example.com`,
+            emailNormalized: `legacy-${batch}-${index}@example.com`,
+            firstName: "Legacy",
+            lastName: "Student",
+            notes: null,
+            paymentStatus: "unpaid",
+            phone: "916-555-0100",
+            registrationStatus: "pending",
+            seats: 1,
+            source: "website",
+          });
+        }
+      });
+    }
+
+    const result = await t.mutation(
+      internal.submissions.createRegistrationRequest,
+      {
+        ...registration,
+        classPolicy: { ...openPolicy, capacity: 10_000, slug: classSlug },
+        idempotencyKey: "legacy-over-ceiling-request",
+      },
+    );
+
+    expect(result).toMatchObject({
+      errorCode: "capacity_unavailable",
+      ok: false,
+    });
+  }, 20_000);
+
   test("resolves class status, capacity, and price inside the HTTP boundary", async () => {
     const t = convexTest(schema, modules);
     const response = await t.fetch("/api/submissions/registration", {
@@ -311,6 +354,12 @@ describe("registration boundary", () => {
         canceledAt: Date.now(),
         registrationStatus: "canceled",
       });
+      const counter = await ctx.db
+        .query("classSeatUsage")
+        .withIndex("by_classSlug", (q) => q.eq("classSlug", openPolicy.slug))
+        .unique();
+      if (!counter) throw new Error("Expected class seat counter.");
+      await ctx.db.patch(counter._id, { activeSeats: 0 });
     });
 
     const replacement = await t.mutation(

@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 8 — Pin and document the deployment runtime (`DEPLOY-001`)
+- Phase 9 — Remove unsafe operational read caps (`SCALE-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -79,6 +79,15 @@
 - Completed a clean lockfile install under bundled Node 24.14.0 after one Windows `ENOTEMPTY` retry.
 - Ran lint, all tests, and a production build under Node 24.14.0.
 - Recorded the runtime decision in ADR-025.
+- Committed Phase 8 as `28f0623 chore(runtime): pin supported Node LTS`.
+- Added transactional per-class active-seat counters with safe legacy initialization.
+- Replaced registration and admin capacity decisions with counter-backed reads and same-transaction counter updates.
+- Made legacy initialization fail closed above the documented 2,000-row-per-status ceiling instead of silently truncating.
+- Changed admin and account dashboard bounds to visibly partial `+` totals.
+- Kept admin registration/inquiry histories paginated and converted public-account registrations and inquiry histories to paginated queries with Load More controls.
+- Converted account email linking to cursor-based batches rather than silently stopping at 100 records.
+- Added a test with 2,001 legacy active rows proving capacity fails closed.
+- Recorded the scaling decision in ADR-026 and synchronized the risk register.
 
 ## Files modified
 
@@ -135,6 +144,13 @@
 - `README.md`
 - `docs/operations/ENVIRONMENT_MATRIX.md`
 - `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`
+- `convex/capacity.ts`
+- `convex/schema.ts`
+- `convex/submissions.ts`
+- `convex/admin.ts`
+- `convex/account.ts`
+- `app/admin/admin-client.tsx`
+- `app/account/account-client.tsx`
 
 ## Commands run
 
@@ -201,6 +217,11 @@
 - Node 24 npm `run lint` (Phase 8)
 - Node 24 npm `test` (Phase 8)
 - Node 24 npm `run build` (Phase 8)
+- `npx.cmd tsc --noEmit` (Phase 9)
+- `npm.cmd test` (Phase 9; first run identified a test-only direct database cancellation that bypassed the new counter, then passed after the fixture was aligned)
+- `npm.cmd run lint` (Phase 9)
+- `npm.cmd test` (Phase 9 final)
+- `npm.cmd run build` (Phase 9)
 
 ## Verification results
 
@@ -237,6 +258,7 @@
 - Phase 7c lint passed; the header contains the canonical CTA in tablet, desktop, and smallest-screen menu presentations.
 - Phase 7d lint and production build passed; all 34 page entries generated with the custom not-found boundary recognized.
 - Node 24 clean install passed; all 45 tests, lint, and the production build passed under Node 24.14.0 with all 34 page entries generated.
+- All 46 tests passed after Phase 9, including the 2,001-row fail-closed capacity case; TypeScript, lint, and production build passed with all 34 page entries.
 
 ## Unresolved findings
 
@@ -253,6 +275,7 @@
 - `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
 - `REL-003`: resolved with explicit request deadlines and compact App Router recovery states.
 - `DEPLOY-001`: resolved locally with Node 24 LTS metadata and aligned deployment documentation; live Vercel runtime remains an operator verification item.
+- `SCALE-001`: resolved for silent capacity undercount, dashboard partial totals, account linking, and operational history pagination; legacy over-ceiling data requires explicit migration.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -264,8 +287,8 @@
 - Live Sanity project membership, dataset ACLs, CORS, and environment separation were not inspected or changed.
 - Deployed form writes will remain unavailable until matching `CONVEX_SUBMISSION_SECRET`, Convex HTTP URL, Convex Sanity target, and inquiry salt values are configured in the intended preview/production environments.
 - No live Convex code or environment values were deployed or inspected; local tests use the mock Convex backend.
-- The existing 2,000-row capacity read bound remains and is assigned to Phase 9.
+- Legacy counter initialization has an enforced 2,000-row-per-status ceiling and fails closed above it; manual external data edits require reconciliation.
 
 ## Exact next action
 
-- Commit Phase 8 as `chore(runtime): pin supported Node LTS`, then begin Phase 9 operational read-cap remediation.
+- Commit Phase 9 as `fix(scale): remove unsafe operational read caps`, then begin Phase 10 CMS, admin error, and documentation cleanup.

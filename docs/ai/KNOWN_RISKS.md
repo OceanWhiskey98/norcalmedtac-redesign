@@ -176,11 +176,21 @@ Status: open content dependency for the brand-led redesign.
 ## 11. Capacity query bounds
 
 Risk:
-Capacity calculations currently read bounded sets of pending and confirmed
-registrations. This is sufficient for expected near-term volume but should not be
-assumed to scale indefinitely.
+Legacy classes may not yet have a transactional `classSeatUsage` counter. If a
+single class already exceeds 2,000 pending or 2,000 confirmed rows, automatic
+counter initialization refuses to infer an incomplete total.
 
-Status: low now; revisit before high-volume use or payments.
+Controls:
+
+- New and initialized classes use one transactional active-seat counter.
+- Registration, confirmation, waitlist promotion, cancellation, and roster drop
+  update the counter in the same transaction as the operational row.
+- Over-ceiling legacy initialization fails registration closed.
+- Dashboard totals show a `+` marker when bounded, while histories paginate.
+
+Status: silent undercount resolved. An explicit migration/reconciliation is
+required before high-volume use if deployed legacy data reaches the ceiling or
+has been edited outside application mutations.
 
 ## 12. Public provider outages and ambiguous writes
 

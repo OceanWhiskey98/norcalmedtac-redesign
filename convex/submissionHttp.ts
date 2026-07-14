@@ -171,6 +171,8 @@ export const registrationSubmission = httpAction(async (ctx, request) => {
       const status =
         result.errorCode === "invalid_input"
           ? 400
+          : result.errorCode === "capacity_unavailable"
+            ? 503
           : result.errorCode === "class_unavailable" ||
               result.errorCode === "idempotency_conflict" ||
               result.errorCode === "insufficient_seats"

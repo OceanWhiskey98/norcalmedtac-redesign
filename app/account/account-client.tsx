@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { Badge } from "@/components/ui/badge";
@@ -221,7 +221,33 @@ export function AccountFrame({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (viewer?.isAuthenticated) {
-      void Promise.all([syncProfile({}), linkRecords({})]);
+      let canceled = false;
+      void syncProfile({});
+      void (async () => {
+        try {
+          let cursors = {
+            contactCursor: null as string | null,
+            groupCursor: null as string | null,
+            registrationCursor: null as string | null,
+          };
+          while (!canceled) {
+            const result = await linkRecords(cursors);
+            if (result.isDone) break;
+            cursors = {
+              contactCursor: result.cursors.contact,
+              groupCursor: result.cursors.group,
+              registrationCursor: result.cursors.registration,
+            };
+          }
+        } catch (error) {
+          console.error("Account record linking is temporarily unavailable.", {
+            errorName: error instanceof Error ? error.name : "UnknownError",
+          });
+        }
+      })();
+      return () => {
+        canceled = true;
+      };
     }
   }, [linkRecords, syncProfile, viewer?.isAuthenticated]);
 
@@ -285,11 +311,11 @@ export function AccountDashboard({
   }
 
   const metrics = [
-    ["Registration records", dashboard.totals.registrations],
-    ["Confirmed", dashboard.totals.confirmedRegistrations],
-    ["Waitlist requests", dashboard.totals.waitlistRequests],
-    ["Contact inquiries", dashboard.totals.contactInquiries],
-    ["Group inquiries", dashboard.totals.groupTrainingInquiries],
+    ["Registration records", dashboard.totals.registrations, dashboard.partialTotals.registrations],
+    ["Confirmed", dashboard.totals.confirmedRegistrations, dashboard.partialTotals.confirmedRegistrations],
+    ["Waitlist requests", dashboard.totals.waitlistRequests, dashboard.partialTotals.waitlistRequests],
+    ["Contact inquiries", dashboard.totals.contactInquiries, dashboard.partialTotals.contactInquiries],
+    ["Group inquiries", dashboard.totals.groupTrainingInquiries, dashboard.partialTotals.groupTrainingInquiries],
   ] as const;
 
   return (
@@ -299,12 +325,14 @@ export function AccountDashboard({
         body="Review saved registration requests, waitlist requests, and inquiries connected to your verified email."
       />
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {metrics.map(([label, value]) => (
+        {metrics.map(([label, value, isPartial]) => (
           <Card className="p-5" key={label}>
             <p className="text-xs font-semibold uppercase tracking-wide text-steel-gray">
               {label}
             </p>
-            <p className="mt-3 text-3xl font-bold text-charcoal">{value}</p>
+            <p className="mt-3 text-3xl font-bold text-charcoal">
+              {value}{isPartial ? "+" : ""}
+            </p>
           </Card>
         ))}
       </section>
@@ -433,10 +461,14 @@ export function AccountRegistrationsView({
   classSummaries: AccountClassSummaryMap;
   kind: "registration" | "waitlist";
 }) {
-  const registrations = useQuery(api.account.listRegistrations, { kind });
+  const registrations = usePaginatedQuery(
+    api.account.listRegistrations,
+    { kind },
+    { initialNumItems: 25 },
+  );
   const isWaitlist = kind === "waitlist";
 
-  if (registrations === undefined) {
+  if (registrations.status === "LoadingFirstPage") {
     return <EmptyState label="Loading account records..." />;
   }
 
@@ -451,14 +483,14 @@ export function AccountRegistrationsView({
         }
       />
       <div className="space-y-4">
-        {registrations.map((registration) => (
+        {registrations.results.map((registration) => (
           <RegistrationRecord
             classSummary={classSummaries[registration.classSlug]}
             key={registration._id}
             registration={registration}
           />
         ))}
-        {registrations.length === 0 ? (
+        {registrations.results.length === 0 ? (
           <EmptyState
             label={
               isWaitlist
@@ -466,6 +498,11 @@ export function AccountRegistrationsView({
                 : "No registration records are connected to this account."
             }
           />
+        ) : null}
+        {registrations.status === "CanLoadMore" ? (
+          <Button variant="outline" onClick={() => registrations.loadMore(25)}>
+            Load More
+          </Button>
         ) : null}
       </div>
     </div>
@@ -659,9 +696,21 @@ export function AccountRegistrationDetailView({
 }
 
 export function AccountInquiriesView() {
-  const inquiries = useQuery(api.account.listInquiries);
+  const contactInquiries = usePaginatedQuery(
+    api.account.listContactInquiries,
+    {},
+    { initialNumItems: 25 },
+  );
+  const groupInquiries = usePaginatedQuery(
+    api.account.listGroupTrainingInquiries,
+    {},
+    { initialNumItems: 25 },
+  );
 
-  if (inquiries === undefined) {
+  if (
+    contactInquiries.status === "LoadingFirstPage" ||
+    groupInquiries.status === "LoadingFirstPage"
+  ) {
     return <EmptyState label="Loading inquiries..." />;
   }
 
@@ -671,16 +720,30 @@ export function AccountInquiriesView() {
         title="Inquiries"
         body="Review contact and group training inquiries connected to your verified email."
       />
-      <InquirySection rows={inquiries.contactInquiries} title="Contact Inquiries" />
-      <InquirySection rows={inquiries.groupTrainingInquiries} title="Group Training Inquiries" />
+      <InquirySection
+        canLoadMore={contactInquiries.status === "CanLoadMore"}
+        loadMore={() => contactInquiries.loadMore(25)}
+        rows={contactInquiries.results}
+        title="Contact Inquiries"
+      />
+      <InquirySection
+        canLoadMore={groupInquiries.status === "CanLoadMore"}
+        loadMore={() => groupInquiries.loadMore(25)}
+        rows={groupInquiries.results}
+        title="Group Training Inquiries"
+      />
     </div>
   );
 }
 
 function InquirySection({
+  canLoadMore,
+  loadMore,
   rows,
   title,
 }: {
+  canLoadMore: boolean;
+  loadMore: () => void;
   rows: Array<Doc<"contactInquiries"> | Doc<"groupTrainingInquiries">>;
   title: string;
 }) {
@@ -707,6 +770,11 @@ function InquirySection({
       ))}
       {rows.length === 0 ? (
         <EmptyState label={`No ${title.toLowerCase()} are connected to this account.`} />
+      ) : null}
+      {canLoadMore ? (
+        <Button variant="outline" onClick={loadMore}>
+          Load More
+        </Button>
       ) : null}
     </section>
   );

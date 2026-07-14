@@ -340,11 +340,11 @@ export function DashboardView() {
   }
 
   const metrics = [
-    ["Pending registrations", dashboard.counts.pendingRegistrations],
-    ["Confirmed registrations", dashboard.counts.confirmedRegistrations],
-    ["Waitlist requests", dashboard.counts.waitlistRequests],
-    ["New contact inquiries", dashboard.counts.newContactInquiries],
-    ["New group inquiries", dashboard.counts.newGroupTrainingInquiries],
+    ["Pending registrations", dashboard.counts.pendingRegistrations, dashboard.partialCounts.pendingRegistrations],
+    ["Confirmed registrations", dashboard.counts.confirmedRegistrations, dashboard.partialCounts.confirmedRegistrations],
+    ["Waitlist requests", dashboard.counts.waitlistRequests, dashboard.partialCounts.waitlistRequests],
+    ["New contact inquiries", dashboard.counts.newContactInquiries, dashboard.partialCounts.newContactInquiries],
+    ["New group inquiries", dashboard.counts.newGroupTrainingInquiries, dashboard.partialCounts.newGroupTrainingInquiries],
   ] as const;
 
   return (
@@ -392,12 +392,19 @@ export function DashboardView() {
         </div>
       </section>
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {metrics.map(([label, value]) => (
+        {metrics.map(([label, value, isPartial]) => (
           <div className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm" key={label}>
             <p className="text-xs font-semibold uppercase tracking-wide text-steel-gray">
               {label}
             </p>
-            <p className="mt-3 text-3xl font-bold text-charcoal">{value}</p>
+            <p className="mt-3 text-3xl font-bold text-charcoal">
+              {value}{isPartial ? "+" : ""}
+            </p>
+            {isPartial ? (
+              <p className="mt-2 text-xs font-medium text-charcoal/64">
+                Paginated list contains additional records.
+              </p>
+            ) : null}
           </div>
         ))}
       </section>

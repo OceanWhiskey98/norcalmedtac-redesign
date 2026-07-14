@@ -5,6 +5,13 @@ import { v } from "convex/values";
 export default defineSchema({
   ...authTables,
 
+  classSeatUsage: defineTable({
+    activeSeats: v.number(),
+    classSlug: v.string(),
+    initializedAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_classSlug", ["classSlug"]),
+
   registrations: defineTable({
     accountTokenIdentifier: v.optional(v.string()),
     amountDue: v.number(),

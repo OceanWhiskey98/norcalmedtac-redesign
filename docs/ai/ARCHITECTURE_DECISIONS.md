@@ -555,3 +555,29 @@ Consequences:
 - CI must read the repository runtime metadata or explicitly select Node 24.
 - Vercel runtime settings must be checked against Node 24 before release.
 - Runtime validation should use the latest available patched Node 24 release.
+
+---
+
+## ADR-026: Capacity Uses Transactional Per-Class Seat Counters
+
+Decision:
+Maintain active pending/confirmed seat usage in one indexed `classSeatUsage`
+document per class. Initialize a missing counter transactionally from legacy
+rows, then update the counter in the same mutation as registration creation,
+confirmation, promotion, cancellation, or roster removal.
+
+Reason:
+- Fixed `take(2000)` reads could silently undercount active seats.
+- A per-class counter makes capacity checks constant-size and preserves Convex
+  transaction conflict detection for concurrent final-seat requests.
+- Existing deployments may contain registrations created before counters exist.
+
+Consequences:
+- Legacy initialization reads at most 2,001 pending and 2,001 confirmed rows.
+  If either status exceeds the documented 2,000-row initialization ceiling,
+  capacity fails closed and requires an explicit operator migration.
+- New writes do not rely on the legacy read ceiling after initialization.
+- Manual database edits outside application mutations can invalidate counters
+  and require an operator reconciliation.
+- Admin/account histories use pagination; bounded dashboard totals display a
+  `+` marker when more records exist instead of claiming an exact total.

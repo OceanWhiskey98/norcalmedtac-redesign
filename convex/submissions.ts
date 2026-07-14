@@ -2,6 +2,7 @@ import { internalMutation, internalQuery, query } from "./_generated/server";
 import { v } from "convex/values";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
+import { adjustClassSeatUsage, readClassSeatUsage } from "./capacity";
 import {
   INQUIRY_RATE_LIMIT_MAX,
   INQUIRY_RATE_LIMIT_WINDOW_MS,
@@ -25,6 +26,7 @@ export type RegistrationResult =
   | {
       errorCode:
         | "class_unavailable"
+        | "capacity_unavailable"
         | "idempotency_conflict"
         | "insufficient_seats"
         | "invalid_input";
@@ -267,23 +269,18 @@ export const createRegistrationRequest = internalMutation({
       };
     }
 
-    const pendingRows = await ctx.db
-      .query("registrations")
-      .withIndex("by_classSlug_and_registrationStatus", (q) =>
-        q.eq("classSlug", classPolicy.slug).eq("registrationStatus", "pending"),
-      )
-      .take(2000);
-    const confirmedRows = await ctx.db
-      .query("registrations")
-      .withIndex("by_classSlug_and_registrationStatus", (q) =>
-        q.eq("classSlug", classPolicy.slug).eq("registrationStatus", "confirmed"),
-      )
-      .take(2000);
-
-    const registeredSeats = [...pendingRows, ...confirmedRows].reduce(
-      (total, row) => total + (row.canceledAt ? 0 : row.seats),
-      0,
-    );
+    const usage = await readClassSeatUsage(ctx, classPolicy.slug);
+    if (usage.status === "unavailable") {
+      return {
+        errorCode: "capacity_unavailable",
+        message: "Registration capacity is temporarily unavailable.",
+        ok: false,
+        registrationId: null,
+        registrationStatus: null,
+        remainingSeats: null,
+      };
+    }
+    const registeredSeats = usage.activeSeats;
     const remainingSeats = Math.max(classPolicy.capacity - registeredSeats, 0);
 
     if (remainingSeats < registration.seats) {
@@ -298,6 +295,21 @@ export const createRegistrationRequest = internalMutation({
     }
 
     const remainingSeatsAfter = Math.max(remainingSeats - registration.seats, 0);
+    const adjustedUsage = await adjustClassSeatUsage(
+      ctx,
+      classPolicy.slug,
+      registration.seats,
+    );
+    if (adjustedUsage.status === "unavailable") {
+      return {
+        errorCode: "capacity_unavailable",
+        message: "Registration capacity is temporarily unavailable.",
+        ok: false,
+        registrationId: null,
+        registrationStatus: null,
+        remainingSeats: null,
+      };
+    }
     const registrationId = await ctx.db.insert("registrations", {
       accountTokenIdentifier,
       amountDue,
@@ -336,22 +348,11 @@ export const getRemainingSeatsForClass = query({
     classSlug: v.string(),
   },
   handler: async (ctx, args) => {
-    const pendingRows = await ctx.db
-      .query("registrations")
-      .withIndex("by_classSlug_and_registrationStatus", (q) =>
-        q.eq("classSlug", args.classSlug).eq("registrationStatus", "pending"),
-      )
-      .take(2000);
-    const confirmedRows = await ctx.db
-      .query("registrations")
-      .withIndex("by_classSlug_and_registrationStatus", (q) =>
-        q.eq("classSlug", args.classSlug).eq("registrationStatus", "confirmed"),
-      )
-      .take(2000);
-    const registeredSeats = [...pendingRows, ...confirmedRows].reduce(
-      (total, row) => total + (row.canceledAt ? 0 : row.seats),
-      0,
-    );
+    const usage = await readClassSeatUsage(ctx, args.classSlug);
+    if (usage.status === "unavailable") {
+      return { remainingSeats: null, registeredSeats: null };
+    }
+    const registeredSeats = usage.activeSeats;
 
     return {
       remainingSeats: Math.max(args.classCapacity - registeredSeats, 0),

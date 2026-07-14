@@ -61,6 +61,11 @@ Important distinctions:
 - `SANITY_API_WRITE_TOKEN` is required by the guided `/admin/classes` and
   `/admin/pages` editors in the Next.js runtime. It is also used by the explicit
   seed workflow. Public Sanity reads and Studio authentication do not require it.
+- Sanity Studio and CLI require explicit `NEXT_PUBLIC_SANITY_PROJECT_ID` and
+  `NEXT_PUBLIC_SANITY_DATASET` values. They never default to a production
+  target, and Studio shows the active project/dataset in its title.
+- If both public Sanity identifiers are intentionally omitted, the public site
+  continues to use local fallback content; Studio and Sanity CLI remain blocked.
 - Google OAuth, JWT, admin allowlist, and Convex site URL values belong on the
   Convex deployment.
 - Never commit `.env.local` or expose server-only values to client code.

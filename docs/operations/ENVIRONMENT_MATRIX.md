@@ -11,8 +11,8 @@ document; values and secrets are not.
 
 | Variable | Exposure | Requirement | Purpose |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Public | Required for Sanity reads | Sanity project identifier |
-| `NEXT_PUBLIC_SANITY_DATASET` | Public | Required for Sanity reads | Sanity dataset |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Public | Required for Sanity reads, Studio, and CLI | Explicit Sanity project identifier; no default |
+| `NEXT_PUBLIC_SANITY_DATASET` | Public | Required for Sanity reads, Studio, and CLI | Explicit Sanity dataset; no default |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | Public | Recommended | Pinned API version |
 | `NEXT_PUBLIC_CONVEX_URL` | Public | Required | Convex client and Next.js helper URL |
 | `INQUIRY_IP_HASH_SALT` | Secret | Strongly recommended | Hashes request IPs without storing raw addresses |
@@ -21,6 +21,13 @@ document; values and secrets are not.
 
 The public site can read Sanity and use fallback data without a Sanity write
 token. The guided admin editors cannot publish without it.
+
+Studio and Sanity CLI fail closed when either public Sanity identifier is
+missing or blank. Configure preview and production targets independently; a
+local or preview session must never inherit an implicit production dataset.
+Studio displays the active `projectId/dataset` target in its title. When the
+identifiers are intentionally absent, public content helpers continue to use
+local fallback data, but Studio and Sanity CLI are unavailable.
 
 ## Vercel build environment
 

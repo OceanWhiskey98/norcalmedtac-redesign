@@ -35,6 +35,7 @@
 - Removed the public fixed inquiry hash salt, moved hashing into Convex, and added a `server-only` boundary to the Next.js inquiry helper.
 - Added the smallest repository-native test stack and 23 focused Convex submission tests.
 - Recorded the boundary in ADR-021 and synchronized active environment, risk, context, and Convex documentation.
+- Committed the Phase 3 boundary implementation as `0d06037 refactor(convex): enforce authoritative submission boundaries`.
 
 ## Files modified
 
@@ -143,4 +144,4 @@
 
 ## Exact next action
 
-- Commit Phase 3 as focused Convex boundary, inquiry enforcement, and test commits, then begin Phase 4 by adding registration idempotency without weakening the new boundary.
+- Commit the verified Phase 3 test harness as `test(convex): cover public submission contracts`, then begin Phase 4 by adding registration idempotency without weakening the new boundary.

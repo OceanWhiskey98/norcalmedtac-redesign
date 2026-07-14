@@ -9,6 +9,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
+    "test:convex": "vitest run convex/submissions.test.ts",
     "sanity:seed:fallback": "node scripts/seed-sanity-fallback.mjs",
     "sanity:seed:fallback:dry": "node scripts/seed-sanity-fallback.mjs --dry-run"
   },
@@ -25,14 +27,17 @@
     "styled-components": "^6.4.1"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "concurrently": "^9.2.1",
+    "convex-test": "0.0.54",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "4.1.10"
   }
 }

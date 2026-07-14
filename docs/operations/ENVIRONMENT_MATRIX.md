@@ -99,7 +99,9 @@ server-side Sanity variables above. When both are intentionally absent, the
 checked-in local class fallback remains authoritative. Partial configuration or
 a configured Sanity outage fails registration closed. If
 `INQUIRY_IP_HASH_SALT` is absent, IP-hash rate enforcement is explicitly
-disabled; no public fixed salt is used.
+disabled; no public fixed salt is used. Configure a distinct salt in every
+intended Convex deployment. It does not belong in Vercel because hashing and
+rate enforcement occur in the Convex HTTP Action.
 
 Example setup commands:
 

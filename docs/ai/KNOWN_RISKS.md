@@ -31,8 +31,10 @@ Convex; inquiry rate checking and insertion are atomic. Direct unauthenticated
 HTTP attempts and protected-field attempts are covered by automated tests.
 
 Remaining operational requirement:
-`CONVEX_SUBMISSION_SECRET`, Convex Sanity targeting, the Convex HTTP Actions URL,
-and the inquiry salt must be configured on the matching deployed environments.
+`CONVEX_SUBMISSION_SECRET`, Convex Sanity targeting, and the Convex HTTP Actions
+URL must be configured on matching deployed environments. `INQUIRY_IP_HASH_SALT`
+must be configured in each intended Convex deployment, where hashing and atomic
+rate enforcement occur.
 No live deployment was changed or verified during local remediation.
 
 ## 2. Sanity write-token exposure and availability
@@ -69,15 +71,18 @@ integration can still drift from locally verified behavior.
 
 Controls:
 
-- The repository test command covers capacity, waitlists, direct bypass,
+- The 68-test repository command covers capacity, waitlists, direct bypass,
+  admin authorization, account isolation, identity linkage, Sanity targeting,
   idempotency, validation, dates, provider failures, and contrast.
-- The repository CI workflow gates locked install, lint, build, tests, and the
-  reviewed production dependency audit baseline on pushes to `main` and pull requests.
+- The repository CI workflow gates locked install, typecheck, lint, tests,
+  build, and the reviewed production dependency audit baseline on pushes to
+  `main` and pull requests targeting `main`.
 - The deployment checklist requires isolated manual write, OAuth, account, admin,
   and Studio checks before real operational use.
 
 Status: local automated coverage and CI configuration implemented; the workflow
-has not run remotely on this unpushed branch, and deployed E2E verification remains open.
+has not run remotely on this unpushed branch. Opening a pull request to `main`
+starts remote validation; deployed E2E verification remains open.
 
 ## 4. No staff notification workflow
 

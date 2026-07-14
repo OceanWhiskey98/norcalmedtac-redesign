@@ -125,9 +125,9 @@ the remaining connected-environment verification required for release.
 
 ### Completed locally
 
-- Added repository CI gates for locked install, lint, tests, build, and an exact
-  reviewed production dependency advisory baseline.
-- Verified the locked dependency tree, TypeScript, lint, 47 tests, production
+- Added repository CI gates for locked install, typecheck, lint, the full test
+  suite, build, and an exact reviewed production dependency advisory baseline.
+- Verified the locked dependency tree, TypeScript, lint, 68 tests, production
   build, and production audit gate under Node 24.14.0.
 
 ## Current milestone — Public-preview release validation
@@ -139,7 +139,8 @@ services without writing to production or weakening the local safeguards.
 
 ### Remaining release work
 
-- Run the new workflow remotely on the exact candidate commit.
+- Open a pull request targeting `main` to run the readiness workflow remotely on
+  the exact candidate commit; branch pushes alone do not trigger it.
 - Verify auth, Studio, Vercel, Convex, Sanity, and real write flows in an isolated
   deployed environment.
 - Decide whether browser smoke automation is justified after the manual deployed

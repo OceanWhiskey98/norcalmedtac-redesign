@@ -32,15 +32,20 @@ git log --oneline -5
 ## 3. Code/config validation
 
 ```powershell
+npx.cmd tsc --noEmit
 npm.cmd run lint
+npm.cmd test
 npm.cmd run build
+npm.cmd run audit:production
 ```
 
+- [ ] TypeScript passes or failures are fully reported.
 - [ ] Lint passes or failures are fully reported.
+- [ ] The standard 68-test gate passes: 63 Vitest tests and 5 Sanity environment tests.
 - [ ] Build passes or failures are fully reported.
+- [ ] The reviewed production advisory gate passes.
 - [ ] New warnings are understood.
 - [ ] Relevant routes and workflows receive manual smoke testing.
-- [ ] No automated-test claim is made; no test suite is currently configured.
 
 ## 4. Documentation-only validation
 

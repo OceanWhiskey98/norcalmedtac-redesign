@@ -41,8 +41,7 @@ Completed plans and older handoffs are historical reference only.
 - Vercel deployment
 
 No Stripe, class payment collection, email/SMS notifications,
-CAPTCHA/Turnstile, real merchandise checkout, or automated test suite is
-implemented.
+CAPTCHA/Turnstile, or real merchandise checkout is implemented.
 
 ## Public experience
 
@@ -292,12 +291,19 @@ Key distinctions:
 Available automated commands:
 
 ```powershell
+npx.cmd tsc --noEmit
 npm.cmd run lint
+npm.cmd test
 npm.cmd run build
+npm.cmd run audit:production
 ```
 
-No test runner or automated browser suite is configured. Use the manual checks in
-`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` until automated coverage is scoped.
+The standard local gate contains 63 Vitest tests plus 5 Sanity environment
+tests. It covers submission security contracts, admin capacity transitions,
+account isolation, retries, validation, dates, request limits/timeouts, provider
+failures, and contrast. No connected-service or deployed-browser end-to-end
+suite is configured, so the manual checks in
+`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` remain required.
 
 ## Current known limitations
 
@@ -319,6 +325,7 @@ No test runner or automated browser suite is configured. Use the manual checks i
 
 ## Current milestone
 
-The brand-led public-site redesign is complete. The active milestone is security,
-reliability, CI, and production-readiness hardening without expanding payments,
-notifications, CAPTCHA, or account/admin product scope.
+The brand-led redesign and local security/test hardening are complete. The
+active milestone is remote CI and isolated-preview validation without expanding
+payments, notifications, CAPTCHA, or account/admin product scope. Connected
+Vercel, Convex, Sanity, OAuth, and browser behavior remains unverified.

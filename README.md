@@ -39,12 +39,15 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Validation
 
 ```powershell
+npx.cmd tsc --noEmit
 npm.cmd run lint
-npm.cmd run build
 npm.cmd test
+npm.cmd run build
+npm.cmd run audit:production
 ```
 
-Focused automated tests cover critical local boundaries and correctness rules.
+The standard gate runs 63 Vitest tests and 5 Sanity environment tests. They
+cover critical local security boundaries and correctness rules.
 The manual connected-environment smoke checks in
 `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` remain required before release.
 
@@ -75,6 +78,8 @@ Important distinctions:
   continues to use local fallback content; Studio and Sanity CLI remain blocked.
 - Google OAuth, JWT, admin allowlist, and Convex site URL values belong on the
   Convex deployment.
+- `INQUIRY_IP_HASH_SALT` belongs in every intended Convex deployment because the
+  Convex HTTP Action performs hashing and rate enforcement.
 - Never commit `.env.local` or expose server-only values to client code.
 
 ## Current architecture

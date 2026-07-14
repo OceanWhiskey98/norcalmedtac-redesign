@@ -44,7 +44,8 @@ Verify against `docs/operations/ENVIRONMENT_MATRIX.md`.
 
 - [ ] Vercel Production and Preview point to the intended Sanity project/dataset.
 - [ ] Vercel Production and Preview point to the intended Convex deployment.
-- [ ] `INQUIRY_IP_HASH_SALT` is set in deployed Next.js environments.
+- [ ] `INQUIRY_IP_HASH_SALT` is set in every intended Convex deployment because
+      the Convex HTTP Action performs hashing and atomic rate enforcement.
 - [ ] `SANITY_REVALIDATE_SECRET` is set and matches the webhook.
 - [ ] `SANITY_API_WRITE_TOKEN` is set where guided admin editing is enabled.
 - [ ] Sanity write-token permissions are limited and current.

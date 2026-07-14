@@ -9,8 +9,8 @@
 
 ## Current phase
 
-- Phase 11b — Final verification and audit disposition
-- Status: complete; ready to commit
+- Independent-review corrective pass — Phase 4 final verification
+- Status: complete locally; ready for remote CI and isolated Preview validation
 
 ## Independent-review corrective pass
 
@@ -48,6 +48,41 @@ and review files remain user-owned and untouched.
   cross-account record isolation, authenticated identity linkage, and rejection
   of a supplied account identifier.
 - The standard suite contains 63 Vitest tests plus 5 Sanity environment tests.
+
+### Phase 3 - active deployment and readiness guidance
+
+- Corrected the inquiry-salt location: every intended Convex deployment needs
+  `INQUIRY_IP_HASH_SALT` because the Convex HTTP Action performs hashing and
+  atomic rate enforcement.
+- Removed the obsolete direct-public-mutation and no-test-suite claims from
+  active guidance.
+- Recorded the current 68-test gate and the pull-request-to-`main` CI trigger.
+- Set the current milestone to remote CI and isolated-preview validation while
+  retaining connected-service, production, and legacy-counter limitations.
+
+### Phase 4 - full local verification
+
+- Verified with Node 24.14.0 and npm 11.12.1.
+- Clean locked install, explicit TypeScript, lint, 63 Vitest tests, 5 Sanity
+  tests, and the 34-entry Next.js production build passed.
+- The reviewed production audit gate passed at 23 inherited findings: 5 High,
+  16 Moderate, 2 Low, and 0 Critical. The raw production audit returned the
+  expected nonzero exit for that exact baseline; no direct High/Critical package
+  or direct Next.js advisory was introduced.
+- `npm ls --depth=0` and `git diff --check main...HEAD` passed. npm continues to
+  display the documented optional `@emnapi/runtime` package as extraneous after
+  a clean install without returning a dependency-tree failure.
+- Only the three pre-existing user-owned untracked audit/review paths remain.
+
+### Independent-review finding disposition
+
+| Finding | Status | Corrective result |
+| --- | --- | --- |
+| `NCM-REV-001` | Resolved locally | All five Sanity environment tests are part of the default gated test command. |
+| `NCM-REV-002` | Resolved locally | Every non-consuming-to-consuming admin status transition enforces capacity in the Convex transaction; runtime transition tests pass. |
+| `NCM-REV-003` | Resolved locally | CI has explicit typecheck, isolated non-production Sanity configuration, correct main/PR triggers, and runtime authorization/identity tests. |
+| `NCM-REV-004` | Resolved in active docs | Inquiry salt ownership and the removed public mutation exposure are documented accurately. |
+| `NCM-REV-005` | Resolved in active docs | Test count, current milestone, CI trigger, and remaining connected/migration limits are synchronized. |
 
 ## Completed changes
 
@@ -390,7 +425,7 @@ and review files remain user-owned and untouched.
 | `REL-002` | Medium | Resolved locally | Fail-closed availability and bounded provider errors; outage tests pass | Live provider failure behavior not exercised |
 | `DEPLOY-001` | Medium | Partially resolved | Node 24 metadata/docs; clean Node 24.14.0 verification passes | Vercel and remote CI runtime not verified |
 | `DOC-001` | Medium | Resolved | Active roadmap/context synchronized | Documentation must continue to track deployed state |
-| `TEST-001` | Medium | Partially resolved | 47 tests and CI install/lint/test/build/audit gates added | Workflow is unpushed/unrun; no deployed E2E automation |
+| `TEST-001` | Medium | Partially resolved | 68 tests and CI install/typecheck/lint/test/build/audit gates added | Workflow is unpushed/unrun; no deployed E2E automation |
 | `CMS-002` | Low | Resolved | ADR-027 documents nonempty-CMS replacement semantics | Editors must publish complete collections |
 | `ERR-001` | Low | Resolved | Admin responses bounded; raw details remain server diagnostics; test passes | Connected logging access controls remain operational |
 | `MAINT-001` | Low | Resolved | Secret-bearing helpers have `server-only` guards | None identified locally |
@@ -412,4 +447,6 @@ and review files remain user-owned and untouched.
 
 ## Exact next action
 
-- Commit Phase 11b as `docs: record audit remediation results`. Do not push or merge; hand the branch to the user for review and isolated preview validation.
+- Push the branch when authorized, open a pull request targeting `main` to start
+  remote readiness CI, then validate the exact candidate against isolated
+  Vercel, Convex, Sanity, and OAuth services before merge consideration.

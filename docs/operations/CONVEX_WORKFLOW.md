@@ -138,4 +138,9 @@ Escalate for technical review when:
 - No general-purpose submission editing
 - No payment handling
 - No automatic CRM integration
-- Direct public Convex submission exposure remains a known technical risk
+- No automated connected-service or deployed-browser end-to-end suite
+
+Public submission writes are no longer directly reachable as public Convex
+mutations. They enter through the authenticated Convex HTTP Action and private
+mutations. Configure `INQUIRY_IP_HASH_SALT` in each intended Convex deployment,
+where hashing and rate enforcement occur.

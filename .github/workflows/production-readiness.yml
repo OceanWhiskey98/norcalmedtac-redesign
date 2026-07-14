@@ -1,0 +1,46 @@
+name: Production readiness
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm.cmd ci
+
+      - name: Lint
+        run: npm.cmd run lint
+
+      - name: Test
+        run: npm.cmd test
+
+      - name: Build
+        run: npm.cmd run build
+
+      - name: Capture production dependency audit
+        shell: pwsh
+        run: |
+          npm.cmd audit --omit=dev --json | Out-File -Encoding utf8 audit-production.json
+          exit 0
+
+      - name: Enforce reviewed production audit baseline
+        run: node scripts/check-production-audit.mjs audit-production.json

@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 10b — Synchronize CMS and active documentation (`CMS-002`, `DOC-001`, `DOC-002`, `MAINT-001`)
+- Phase 11a — Add production readiness CI and dependency audit gates
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -99,6 +99,10 @@
 - Corrected staff sign-in copy to state that public accounts do not grant staff access.
 - Synchronized the accepted Sanity-auth-only Studio policy, automated test state, capacity counter model, and deployment checklist.
 - Confirmed secret-bearing inquiry and admin error modules retain `server-only` boundaries.
+- Updated Convex from 1.37.0 to 1.42.1, removing the direct Convex/`ws` production advisory without changing application contracts.
+- Added a Windows/Node 24 CI workflow that installs the lockfile, lints, tests, builds, captures `npm.cmd audit --omit=dev`, and enforces the reviewed audit baseline.
+- Added an exact advisory-ID audit gate: reductions pass, while new advisories, count regressions, direct High/Critical dependencies, or a direct Next.js advisory fail.
+- Kept the remaining 23 production-tree findings explicit rather than applying a blanket audit fix: 2 Low, 16 Moderate, 5 High, and 0 Critical.
 
 ## Files modified
 
@@ -155,6 +159,8 @@
 - `README.md`
 - `docs/operations/ENVIRONMENT_MATRIX.md`
 - `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`
+- `.github/workflows/production-readiness.yml`
+- `scripts/check-production-audit.mjs`
 - `README.md`
 - `convex/capacity.ts`
 - `convex/schema.ts`
@@ -252,6 +258,13 @@
 - `npm.cmd run build` (Phase 10a)
 - Active documentation drift searches for milestone, tests, Studio, accounts, and fallback semantics (Phase 10b)
 - `npm.cmd run lint` (Phase 10b)
+- `npm.cmd install convex@^1.42.1` (Phase 11a)
+- `npm.cmd ls convex ws --depth=2` (Phase 11a)
+- `npm.cmd audit --omit=dev --json` (Phase 11a)
+- `npm.cmd run audit:production` (Phase 11a)
+- `npm.cmd test` (Phase 11a)
+- `npm.cmd run lint` (Phase 11a)
+- `npm.cmd run build` (Phase 11a)
 
 ## Verification results
 
@@ -293,6 +306,9 @@
 - Static review found provider messages only in bounded server diagnostic paths, not response serialization.
 - Active documentation now identifies the completed redesign, current hardening milestone, accepted Studio policy, public/staff account distinction, local test coverage, and connected deployment limitations.
 - Phase 10b lint passed after the staff-facing copy correction.
+- Convex 1.42.1 resolves `ws` 8.21.0; the prior direct Convex production finding is absent.
+- The production audit gate passed at its reviewed baseline: 23 total, 5 High, 16 Moderate, 2 Low, and 0 Critical; no direct High/Critical package and no direct Next.js advisory were present.
+- All 47 tests, lint, and the production build passed after the Convex update and CI gate addition; all 34 application page entries generated.
 
 ## Unresolved findings
 
@@ -315,12 +331,12 @@
 - `DOC-001`: resolved; active roadmap/context no longer call the completed redesign current.
 - `DOC-002`: resolved for Studio policy and staff account copy.
 - `MAINT-001`: resolved; secret-bearing helpers use compile-time server-only guards.
-- All other audit findings remain unresolved and are assigned to later phases.
+- `TEST-001`: resolved locally with repository tests and CI gates; remote workflow execution and connected-environment smoke tests remain release verification items.
 
 ## Known risks
 
 - The npm advisory database still attributes a Moderate bundled PostCSS advisory to Next.js 16.2.10 and proposes an invalid breaking downgrade; this requires upstream resolution or a later documented gate policy.
-- Six remaining High production-tree findings are transitive through other direct dependencies and remain for scoped review; no blanket audit fix was run.
+- Five remaining High production-tree findings are transitive through Sanity/build tooling and are constrained by an exact reviewed advisory baseline; no blanket audit fix was run.
 - Earlier checks used Node 25.9.0; Phase 8 repeated the clean install, lint, tests, and build successfully under bundled Node 24.14.0.
 - Live deployment settings and production data are outside this local remediation scope.
 - Live Sanity project membership, dataset ACLs, CORS, and environment separation were not inspected or changed.
@@ -330,4 +346,4 @@
 
 ## Exact next action
 
-- Commit Phase 10b as `docs: synchronize remediation and deployment status`, then begin Phase 11 CI and final verification.
+- Commit Phase 11a as `ci: add production readiness gates`, then run the clean Node 24 final verification and record every finding's final disposition.

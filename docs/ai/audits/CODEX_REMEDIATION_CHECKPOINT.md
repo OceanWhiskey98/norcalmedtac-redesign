@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 7b — Correct confirmed accessibility contrast (`A11Y-001`, `A11Y-002`)
+- Phase 7c — Restore canonical global navigation CTA (`UX-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -67,6 +67,9 @@
 - Raised confirmed low-contrast small-text colors on light and dark surfaces while preserving the existing visual hierarchy.
 - Added WCAG contrast calculations covering charcoal text on white/off-white and off-white text on dark surfaces.
 - Confirmed no public/app small-text classes remain in the audited failing charcoal or off-white opacity ranges.
+- Committed Phase 7b as `10644a8 fix(a11y): correct contrast and error associations`.
+- Restored the exact `View Upcoming Classes` label for tablet and desktop header actions.
+- Added a distinct full-width `View Upcoming Classes` action inside the smallest-screen menu while retaining the normal Classes navigation item.
 
 ## Files modified
 
@@ -170,6 +173,8 @@
 - `npm.cmd test` (Phase 7b)
 - `npm.cmd run lint` (Phase 7b)
 - Static search for remaining audited low-opacity text classes
+- `npm.cmd run lint` (Phase 7c)
+- Static inventory of canonical header CTA occurrences
 
 ## Verification results
 
@@ -203,6 +208,7 @@
 - All 41 tests passed after Phase 7a; TypeScript and lint checks passed.
 - All 43 tests passed after field-error association; final TypeScript, lint, and production build passed with all 34 page entries generated.
 - All 45 tests passed after contrast correction; lint passed; the targeted class search returned no remaining matches.
+- Phase 7c lint passed; the header contains the canonical CTA in tablet, desktop, and smallest-screen menu presentations.
 
 ## Unresolved findings
 
@@ -213,6 +219,7 @@
 - `API-001`: resolved locally across browser hints, Next.js routes, and the authoritative Convex boundary.
 - `A11Y-001`: resolved for the confirmed failing small-text color combinations.
 - `A11Y-002`: resolved for public registration, contact, and group-training forms.
+- `UX-001`: resolved with canonical global CTA wording and a distinct smallest-screen equivalent.
 - `REG-001` idempotency/duplicate-policy portion: resolved.
 - `REL-001` Pacific business-date filtering: resolved.
 - `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
@@ -232,4 +239,4 @@
 
 ## Exact next action
 
-- Commit Phase 7b as `fix(a11y): correct contrast and error associations`, then restore the canonical upcoming-classes navigation CTA.
+- Commit Phase 7c as `fix(nav): restore canonical upcoming-classes CTA`, then add compact App Router recovery states.

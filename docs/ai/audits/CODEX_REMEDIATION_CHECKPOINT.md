@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 7c — Restore canonical global navigation CTA (`UX-001`)
+- Phase 7d — Add bounded App Router recovery states (`REL-003`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -70,6 +70,9 @@
 - Committed Phase 7b as `10644a8 fix(a11y): correct contrast and error associations`.
 - Restored the exact `View Upcoming Classes` label for tablet and desktop header actions.
 - Added a distinct full-width `View Upcoming Classes` action inside the smallest-screen menu while retaining the normal Classes navigation item.
+- Committed Phase 7c as `fcbc088 fix(nav): restore canonical upcoming-classes CTA`.
+- Added compact root `error.tsx`, `loading.tsx`, and `not-found.tsx` states using native headings, status semantics, and existing button styles.
+- Provided bounded recovery actions to retry, return home, or view current classes without changing API/data behavior.
 
 ## Files modified
 
@@ -117,6 +120,9 @@
 - `lib/accessibility/contrast.test.ts`
 - `components/layout/footer.tsx`
 - `components/domain/class-card.tsx`
+- `app/error.tsx`
+- `app/loading.tsx`
+- `app/not-found.tsx`
 
 ## Commands run
 
@@ -175,6 +181,8 @@
 - Static search for remaining audited low-opacity text classes
 - `npm.cmd run lint` (Phase 7c)
 - Static inventory of canonical header CTA occurrences
+- `npm.cmd run lint` (Phase 7d)
+- `npm.cmd run build` (Phase 7d)
 
 ## Verification results
 
@@ -209,6 +217,7 @@
 - All 43 tests passed after field-error association; final TypeScript, lint, and production build passed with all 34 page entries generated.
 - All 45 tests passed after contrast correction; lint passed; the targeted class search returned no remaining matches.
 - Phase 7c lint passed; the header contains the canonical CTA in tablet, desktop, and smallest-screen menu presentations.
+- Phase 7d lint and production build passed; all 34 page entries generated with the custom not-found boundary recognized.
 
 ## Unresolved findings
 
@@ -223,7 +232,7 @@
 - `REG-001` idempotency/duplicate-policy portion: resolved.
 - `REL-001` Pacific business-date filtering: resolved.
 - `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
-- `REL-003`: explicit request deadlines resolved; route-level recovery boundaries continue in Phase 7.
+- `REL-003`: resolved with explicit request deadlines and compact App Router recovery states.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -239,4 +248,4 @@
 
 ## Exact next action
 
-- Commit Phase 7c as `fix(nav): restore canonical upcoming-classes CTA`, then add compact App Router recovery states.
+- Commit Phase 7d as `fix(routes): add bounded recovery states`, then begin Phase 8 runtime pinning and deployment documentation.

@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 7d — Add bounded App Router recovery states (`REL-003`)
+- Phase 8 — Pin and document the deployment runtime (`DEPLOY-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -73,6 +73,12 @@
 - Committed Phase 7c as `fcbc088 fix(nav): restore canonical upcoming-classes CTA`.
 - Added compact root `error.tsx`, `loading.tsx`, and `not-found.tsx` states using native headings, status semantics, and existing button styles.
 - Provided bounded recovery actions to retry, return home, or view current classes without changing API/data behavior.
+- Committed Phase 7d as `897d9c1 fix(routes): add bounded recovery states`.
+- Selected Node.js 24 LTS based on the active Node release line and installed Next.js/Sanity engine requirements.
+- Added `package.json` `24.x` engine metadata and `.nvmrc`, then synchronized local, CI, Vercel, environment, and readiness documentation.
+- Completed a clean lockfile install under bundled Node 24.14.0 after one Windows `ENOTEMPTY` retry.
+- Ran lint, all tests, and a production build under Node 24.14.0.
+- Recorded the runtime decision in ADR-025.
 
 ## Files modified
 
@@ -123,6 +129,12 @@
 - `app/error.tsx`
 - `app/loading.tsx`
 - `app/not-found.tsx`
+- `.nvmrc`
+- `package.json`
+- `package-lock.json`
+- `README.md`
+- `docs/operations/ENVIRONMENT_MATRIX.md`
+- `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`
 
 ## Commands run
 
@@ -183,6 +195,12 @@
 - Static inventory of canonical header CTA occurrences
 - `npm.cmd run lint` (Phase 7d)
 - `npm.cmd run build` (Phase 7d)
+- Node 24 npm `install --package-lock-only --ignore-scripts` (Phase 8)
+- Node 24 npm `ci` (Phase 8; first completed attempt hit Windows `ENOTEMPTY`, retry passed)
+- Node 24 `node --version` (`v24.14.0`)
+- Node 24 npm `run lint` (Phase 8)
+- Node 24 npm `test` (Phase 8)
+- Node 24 npm `run build` (Phase 8)
 
 ## Verification results
 
@@ -218,6 +236,7 @@
 - All 45 tests passed after contrast correction; lint passed; the targeted class search returned no remaining matches.
 - Phase 7c lint passed; the header contains the canonical CTA in tablet, desktop, and smallest-screen menu presentations.
 - Phase 7d lint and production build passed; all 34 page entries generated with the custom not-found boundary recognized.
+- Node 24 clean install passed; all 45 tests, lint, and the production build passed under Node 24.14.0 with all 34 page entries generated.
 
 ## Unresolved findings
 
@@ -233,13 +252,14 @@
 - `REL-001` Pacific business-date filtering: resolved.
 - `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
 - `REL-003`: resolved with explicit request deadlines and compact App Router recovery states.
+- `DEPLOY-001`: resolved locally with Node 24 LTS metadata and aligned deployment documentation; live Vercel runtime remains an operator verification item.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
 
 - The npm advisory database still attributes a Moderate bundled PostCSS advisory to Next.js 16.2.10 and proposes an invalid breaking downgrade; this requires upstream resolution or a later documented gate policy.
 - Six remaining High production-tree findings are transitive through other direct dependencies and remain for scoped review; no blanket audit fix was run.
-- Local verification used Node 25.9.0 and emitted the pre-existing `--localstorage-file` warning; Phase 8 will pin a supported LTS runtime.
+- Earlier checks used Node 25.9.0; Phase 8 repeated the clean install, lint, tests, and build successfully under bundled Node 24.14.0.
 - Live deployment settings and production data are outside this local remediation scope.
 - Live Sanity project membership, dataset ACLs, CORS, and environment separation were not inspected or changed.
 - Deployed form writes will remain unavailable until matching `CONVEX_SUBMISSION_SECRET`, Convex HTTP URL, Convex Sanity target, and inquiry salt values are configured in the intended preview/production environments.
@@ -248,4 +268,4 @@
 
 ## Exact next action
 
-- Commit Phase 7d as `fix(routes): add bounded recovery states`, then begin Phase 8 runtime pinning and deployment documentation.
+- Commit Phase 8 as `chore(runtime): pin supported Node LTS`, then begin Phase 9 operational read-cap remediation.

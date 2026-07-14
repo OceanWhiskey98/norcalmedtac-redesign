@@ -23,6 +23,9 @@ The documentation index is at `docs/README.md`.
 
 ## Development
 
+Use Node.js 24 LTS for local development, CI, and deployment. The repository
+declares `24.x` in `package.json`; version managers can use `.nvmrc`.
+
 ```powershell
 npm install
 npm.cmd run dev

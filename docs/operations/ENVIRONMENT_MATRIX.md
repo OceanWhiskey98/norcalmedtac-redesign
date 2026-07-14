@@ -9,6 +9,10 @@ document; values and secrets are not.
 
 ## Next.js and Vercel runtime
 
+Use Node.js 24 LTS across local development, CI, and Vercel. Repository metadata
+declares `24.x`; do not use the audit workstation's Node 25 runtime. Confirm the
+Vercel project runtime resolves to Node 24 before a preview or production build.
+
 | Variable | Exposure | Requirement | Purpose |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Public | Required for Sanity reads, Studio, and CLI | Explicit Sanity project identifier; no default |
@@ -115,6 +119,7 @@ dataset and operations.
 
 ## Verification checklist
 
+- [ ] Local, CI, and Vercel builds use Node.js 24 LTS.
 - [ ] No secret has a `NEXT_PUBLIC_` prefix.
 - [ ] `.env.local` remains ignored and untracked.
 - [ ] Vercel Preview and Production values target the intended deployments.

@@ -535,3 +535,23 @@ Consequences:
   ambiguous internal error.
 - Registration-page availability failures emit bounded diagnostic metadata and
   never log attendee data.
+
+---
+
+## ADR-025: Runtime Uses Node.js 24 LTS
+
+Decision:
+Use the Node.js 24 LTS major line for local development, CI, and Vercel builds.
+Declare `24.x` in `package.json` and provide `.nvmrc` for local version managers.
+
+Reason:
+- Node 24 is an active supported LTS line.
+- Next.js 16 requires Node 20.9 or newer, and the installed Sanity stack supports
+  Node 24.
+- Matching runtime majors removes avoidable local, CI, and deployment drift.
+
+Consequences:
+- Node 25 is not an accepted release runtime even if present on a workstation.
+- CI must read the repository runtime metadata or explicitly select Node 24.
+- Vercel runtime settings must be checked against Node 24 before release.
+- Runtime validation should use the latest available patched Node 24 release.

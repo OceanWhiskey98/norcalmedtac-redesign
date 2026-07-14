@@ -19,16 +19,20 @@ Related sources:
 ## 1. Repository and validation
 
 - [ ] Intended branch and working tree confirmed.
+- [ ] Local, CI, and Vercel runtime is Node.js 24 LTS as declared by the repository.
+- [ ] `npm.cmd ci` succeeds from the committed lockfile.
 - [ ] `npm.cmd run lint` passes.
 - [ ] `npm.cmd run build` passes.
+- [ ] `npm.cmd test` passes.
 - [ ] Warnings are reviewed and newly introduced warnings are understood.
 - [ ] No debug logs or temporary UI remain.
 - [ ] No `.env.local`, token, secret, private export, or sensitive screenshot is tracked.
 - [ ] Documentation reflects behavior changed by the release.
 - [ ] Manual verification date and deployed commit are recorded in the release notes.
 
-There is no automated test suite. Manual checks below are required until focused
-test coverage is added.
+Focused automated tests cover submission boundaries, retries, Pacific dates,
+request limits/timeouts, and contrast. Manual deployed checks remain required
+for connected environment and browser behavior.
 
 ## 2. Environment
 

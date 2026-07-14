@@ -34,6 +34,24 @@ Studio displays the active `projectId/dataset` target in its title. When the
 identifiers are intentionally absent, public content helpers continue to use
 local fallback data, but Studio and Sanity CLI are unavailable.
 
+## GitHub Actions readiness CI
+
+Configure these repository-level Actions variables under **Settings > Secrets
+and variables > Actions > Variables**:
+
+| Repository variable | Mapped build variable | Requirement |
+| --- | --- | --- |
+| `CI_SANITY_PROJECT_ID` | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Isolated CI/Preview Sanity project ID |
+| `CI_SANITY_DATASET` | `NEXT_PUBLIC_SANITY_DATASET` | Isolated non-production dataset; `production` is rejected |
+| `CI_SANITY_API_VERSION` | `NEXT_PUBLIC_SANITY_API_VERSION` | Pinned API version such as `2025-01-01` |
+
+These are public read identifiers, not secrets. Do not add a Sanity write token
+to readiness CI. The workflow fails before dependency installation when any of
+the three variables is absent and rejects the Production dataset explicitly.
+Pull requests targeting `main` and pushes to `main` run the full readiness
+workflow. Remote validation of a remediation branch therefore begins when its
+pull request to `main` is opened.
+
 ## Vercel build environment
 
 | Variable | Exposure | Requirement | Purpose |

@@ -207,6 +207,59 @@ describe("admin registration capacity transitions", () => {
     ).rejects.toThrow("Unauthorized");
   });
 
+  test("rejects non-admin submission administration mutations", async () => {
+    const base = convexTest(schema, modules);
+    const ids = await base.run(async (ctx) => ({
+      contact: await ctx.db.insert("contactInquiries", {
+        email: "contact@example.com",
+        emailNormalized: "contact@example.com",
+        fullName: "Contact Person",
+        ipHash: null,
+        message: "Question",
+        phone: null,
+        source: "website",
+        status: "new",
+        trainingInterest: null,
+        userAgent: null,
+      }),
+      group: await ctx.db.insert("groupTrainingInquiries", {
+        email: "group@example.com",
+        emailNormalized: "group@example.com",
+        fullName: "Group Person",
+        groupSize: 10,
+        ipHash: null,
+        location: null,
+        message: "Group question",
+        organization: null,
+        phone: null,
+        preferredDateRange: null,
+        source: "website",
+        status: "new",
+        trainingType: null,
+        userAgent: null,
+      }),
+    }));
+    const nonAdmin = base.withIdentity({
+      email: "student@example.com",
+      issuer: "https://auth.example.com",
+      subject: "student-subject",
+      tokenIdentifier: "https://auth.example.com|student-subject",
+    });
+
+    await expect(
+      nonAdmin.mutation(api.admin.updateContactInquiryStatus, {
+        id: ids.contact,
+        status: "in_review",
+      }),
+    ).rejects.toThrow("Unauthorized");
+    await expect(
+      nonAdmin.mutation(api.admin.updateGroupTrainingInquiryStatus, {
+        id: ids.group,
+        status: "in_review",
+      }),
+    ).rejects.toThrow("Unauthorized");
+  });
+
   test("initializes a missing legacy counter from active rows before transition", async () => {
     const t = adminTest();
     await insertRegistration(t, "pending", 2);

@@ -35,6 +35,20 @@ and review files remain user-owned and untouched.
   authorization, explicit override, and legacy counter initialization.
 - Focused tests, TypeScript, lint, and the 34-entry production build passed.
 
+### Phase 2 - truthful tests and CI
+
+- The default `npm test` gate now runs both Vitest and the five Node Sanity
+  environment tests.
+- Readiness CI now has an explicit TypeScript step and runs only for pull
+  requests targeting `main` and pushes to `main`.
+- Readiness CI maps documented repository Actions variables to an isolated
+  public-read Sanity target, fails early when they are absent, and rejects the
+  Production dataset.
+- Added runtime Convex coverage for non-allowlisted admin mutation attempts,
+  cross-account record isolation, authenticated identity linkage, and rejection
+  of a supplied account identifier.
+- The standard suite contains 63 Vitest tests plus 5 Sanity environment tests.
+
 ## Completed changes
 
 - Created an isolated remediation branch from the recorded baseline.

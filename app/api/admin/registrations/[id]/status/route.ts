@@ -55,7 +55,14 @@ export async function POST(
   }
 
   let classCapacity: number | undefined;
-  if (body.status === "confirmed") {
+  const currentlyConsumesCapacity =
+    !registration.canceledAt &&
+    (registration.registrationStatus === "pending" ||
+      registration.registrationStatus === "confirmed");
+  const nextConsumesCapacity =
+    body.status === "pending" || body.status === "confirmed";
+
+  if (!currentlyConsumesCapacity && nextConsumesCapacity) {
     const trainingClass = await getClassBySlug(registration.classSlug);
 
     if (!trainingClass) {

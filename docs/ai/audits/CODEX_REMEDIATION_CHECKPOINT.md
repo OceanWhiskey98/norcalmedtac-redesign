@@ -12,6 +12,29 @@
 - Phase 11b — Final verification and audit disposition
 - Status: complete; ready to commit
 
+## Independent-review corrective pass
+
+Started from `hardening/audit-remediation` at
+`4b1f28966b26c35fb97370c4f6e00fb2003978dc`. The pre-existing untracked audit
+and review files remain user-owned and untouched.
+
+### Phase 1 - admin capacity invariant
+
+- Corrected `admin.updateRegistrationStatus` so every transition from
+  `canceled` or `waitlist_requested` into either `pending` or `confirmed`
+  performs the capacity check before changing the counter or registration.
+- The admin status route resolves capacity server-side for every transition
+  that begins consuming capacity; the browser still supplies only the target
+  status.
+- Transitions between `pending` and `confirmed`, same-status updates, and
+  transitions out of an active state apply zero, zero, and negative seat deltas
+  respectively.
+- The explicit `promote_over_capacity` roster action remains separate from the
+  generic status mutation.
+- Added 12 runtime Convex tests covering the required transitions,
+  authorization, explicit override, and legacy counter initialization.
+- Focused tests, TypeScript, lint, and the 34-entry production build passed.
+
 ## Completed changes
 
 - Created an isolated remediation branch from the recorded baseline.

@@ -410,37 +410,32 @@ export const updateRegistrationStatus = mutation({
       throw new ConvexError("Registration not found.");
     }
 
-    if (args.status === "confirmed") {
-      if (
-        typeof args.classCapacity !== "number" ||
-        !Number.isFinite(args.classCapacity) ||
-        args.classCapacity < 0
-      ) {
-        throw new ConvexError("Class capacity is required to confirm.");
-      }
-
-      const usage = await readClassSeatUsage(ctx, registration.classSlug);
-      if (usage.status === "unavailable") {
-        throw new ConvexError("Class capacity is temporarily unavailable.");
-      }
-      const currentConsumesCapacity =
-        !registration.canceledAt &&
-        (registration.registrationStatus === "pending" ||
-          registration.registrationStatus === "confirmed");
-      const activeSeats = usage.activeSeats -
-        (currentConsumesCapacity ? registration.seats : 0);
-
-      if (activeSeats + registration.seats > args.classCapacity) {
-        throw new ConvexError("Confirming this registration would exceed capacity.");
-      }
-    }
-
     const currentConsumesCapacity =
       !registration.canceledAt &&
       (registration.registrationStatus === "pending" ||
         registration.registrationStatus === "confirmed");
     const nextConsumesCapacity =
       args.status === "pending" || args.status === "confirmed";
+
+    if (!currentConsumesCapacity && nextConsumesCapacity) {
+      if (
+        typeof args.classCapacity !== "number" ||
+        !Number.isFinite(args.classCapacity) ||
+        args.classCapacity < 0
+      ) {
+        throw new ConvexError("Class capacity is required to activate a registration.");
+      }
+
+      const usage = await readClassSeatUsage(ctx, registration.classSlug);
+      if (usage.status === "unavailable") {
+        throw new ConvexError("Class capacity is temporarily unavailable.");
+      }
+
+      if (usage.activeSeats + registration.seats > args.classCapacity) {
+        throw new ConvexError("Activating this registration would exceed capacity.");
+      }
+    }
+
     const seatDelta =
       (nextConsumesCapacity ? registration.seats : 0) -
       (currentConsumesCapacity ? registration.seats : 0);

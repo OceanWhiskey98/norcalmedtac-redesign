@@ -425,3 +425,37 @@ Consequences:
 - Active operational docs include status and last-reviewed metadata.
 - Archived plans receive an explicit completed/superseded header.
 - Current code remains final runtime authority.
+
+---
+
+## ADR-021: Convex Owns the Authoritative Public Submission Boundary
+
+Decision:
+Route public registration and inquiry writes from Next.js through
+server-authenticated Convex HTTP Actions. The HTTP Actions call private internal
+mutations; no registration or inquiry mutation is public Internet-callable.
+
+Reason:
+- Browser-facing validation and hidden function names are not security boundaries.
+- The previous public mutations let direct callers choose registration policy
+  inputs or bypass inquiry validation and rate checks.
+- HTTP headers can carry a server-only shared credential without placing it in
+  Convex function arguments.
+- Convex mutations preserve atomic capacity and rate-limit enforcement.
+
+Consequences:
+- `CONVEX_SUBMISSION_SECRET` must be a matching random value in Vercel and the
+  target Convex deployment.
+- Next.js forwards the optional Convex Auth bearer token so account association
+  remains identity-derived inside Convex.
+- Convex resolves class status, capacity, and price from Sanity before the
+  internal registration mutation. If Sanity is intentionally unconfigured,
+  checked-in fallback classes remain available; partial configuration or a
+  configured provider failure blocks registration.
+- Registration callers cannot submit capacity, amount, payment state, source,
+  waitlist state, or operational status.
+- Inquiry validation, IP-hash rate decision, and insert occur in one mutation.
+- Client IPs are transient between the two servers, hashed inside Convex when a
+  secret salt exists, and never stored raw. Missing salt explicitly disables
+  IP-hash enforcement rather than using a public fallback.
+- HTTP replay/idempotency is a separate registration concern handled in Phase 4.

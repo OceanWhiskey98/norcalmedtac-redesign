@@ -57,7 +57,10 @@ Important distinctions:
 
 - `CONVEX_DEPLOY_KEY` is a build/deployment credential. It is not a request-time
   service-role key.
-- Public Next.js form routes call native Convex functions.
+- Public Next.js form routes are the browser-facing submission endpoints.
+- Public form writes use server-authenticated Convex HTTP Actions, which resolve
+  authoritative class data and call private internal mutations. The shared
+  submission secret must be configured in both Vercel and Convex.
 - `SANITY_API_WRITE_TOKEN` is required by the guided `/admin/classes` and
   `/admin/pages` editors in the Next.js runtime. It is also used by the explicit
   seed workflow. Public Sanity reads and Studio authentication do not require it.
@@ -75,7 +78,8 @@ Important distinctions:
 - Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS 4
 - Sanity CMS for editable public content
 - Local fallback content in `lib/data.ts`
-- Native Convex tables and transactional mutations for registrations and inquiries
+- Server-authenticated Convex HTTP Actions and private transactional mutations
+  for registrations and inquiries
 - Convex Auth with Google OAuth for public accounts and staff access
 - Server-side Next.js API routes as the intended public form boundary
 - Guided staff tools under `/admin`

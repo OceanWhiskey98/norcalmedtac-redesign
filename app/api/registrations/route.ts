@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
 import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
-import { fetchMutation } from "convex/nextjs";
-import { api } from "@/convex/_generated/api";
 import {
   isClassClosedToRequests,
-  isClassRegistrationOpen,
-  isClassWaitlist,
 } from "@/lib/data";
+import { postConvexSubmission } from "@/lib/convex/submission-client";
 import { getClassBySlug } from "@/lib/sanity/classes";
 
 type RegistrationInsert = {
@@ -152,77 +149,52 @@ export async function POST(request: Request) {
     );
   }
 
-  const isWaitlistRequest = isClassWaitlist(trainingClass.status);
-  const shouldCheckSeatAvailability =
-    isClassRegistrationOpen(trainingClass.status);
-  const registrationInsertBase: Pick<
-    RegistrationInsert,
-    | "classSlug"
-    | "firstName"
-    | "lastName"
-    | "email"
-    | "phone"
-    | "seats"
-    | "notes"
-    | "amountDue"
-    | "currency"
-    | "source"
-  > = {
-    ...registration,
-    amountDue: Math.round(trainingClass.price * registration.seats * 100),
-    currency: "usd",
-    source: "website",
-  };
-
   const authToken = await convexAuthNextjsToken();
-  const atomicArgs = {
-    ...registrationInsertBase,
-    classCapacity: trainingClass.capacity,
-    isWaitlistRequest,
-  };
-  const atomicResult = authToken
-    ? await fetchMutation(api.submissions.createRegistrationRequestAtomic, atomicArgs, {
-        token: authToken,
-      })
-    : await fetchMutation(api.submissions.createRegistrationRequestAtomic, atomicArgs);
-
-  if (!atomicResult.ok) {
-
-    if (atomicResult.errorCode === "insufficient_seats") {
-      return NextResponse.json(
-        {
-          message: formatRemainingSeatMessage(atomicResult.remainingSeats ?? 0),
-        },
-        { status: 409 },
-      );
-    }
-
-    if (atomicResult.errorCode === "invalid_input") {
-      return NextResponse.json(
-        { message: atomicResult.message ?? "Invalid registration request." },
-        { status: 400 },
-      );
-    }
-
-    console.error("Convex atomic registration insert failed.", {
-      errorCode: atomicResult.errorCode,
-      message: atomicResult.message,
-    });
-
+  let submission;
+  try {
+    submission = await postConvexSubmission(
+      "api/submissions/registration",
+      registration,
+      { authToken },
+    );
+  } catch (error) {
+    console.error("Convex registration submission failed.", error);
     return NextResponse.json(
-      { message: "Registration could not be saved." },
-      { status: 500 },
+      { message: "Registration is temporarily unavailable." },
+      { status: 503 },
     );
   }
 
+  if (submission.status < 200 || submission.status >= 300) {
+    const remainingSeats =
+      typeof submission.body.remainingSeats === "number"
+        ? submission.body.remainingSeats
+        : null;
+    const message =
+      submission.body.errorCode === "insufficient_seats" && remainingSeats !== null
+        ? formatRemainingSeatMessage(remainingSeats)
+        : typeof submission.body.message === "string"
+          ? submission.body.message
+          : "Registration could not be saved.";
+    const status = [400, 404, 409, 429, 503].includes(submission.status)
+      ? submission.status
+      : 500;
+    return NextResponse.json({ message }, { status });
+  }
+
+  const isWaitlistRequest =
+    submission.body.registrationStatus === "waitlist_requested";
+  const remainingSeats =
+    typeof submission.body.remainingSeats === "number"
+      ? submission.body.remainingSeats
+      : null;
+
   return NextResponse.json({
-    id: atomicResult.registrationId,
+    id: typeof submission.body.id === "string" ? submission.body.id : null,
     message: isWaitlistRequest
       ? "Waitlist request received."
       : "Registration request received.",
     seatsRequested: registration.seats,
-    seatsRemaining: shouldCheckSeatAvailability
-      ? atomicResult.remainingSeats
-      : null,
-  });
+    seatsRemaining: isWaitlistRequest ? null : remainingSeats,
+  }, { status: 201 });
 }

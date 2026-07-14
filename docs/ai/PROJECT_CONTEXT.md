@@ -200,14 +200,10 @@ POST /api/contact-inquiries
 POST /api/group-training-inquiries
 ```
 
-The Next.js routes validate payloads, resolve class data, apply public-form spam
-controls where applicable, and call native Convex functions. These routes are the
-intended public form boundary.
-
-Important trust-boundary nuance: submission functions are currently exported as
-public Convex functions. Direct callers can reach the function contract without
-passing through all Next.js route checks. This is tracked in `KNOWN_RISKS.md` and
-must not be described as a secret-backed service-role boundary.
+The Next.js routes validate browser payloads and forward accepted submissions to
+server-authenticated Convex HTTP Actions. Convex independently validates the
+write contract, resolves authoritative class policy, and calls private internal
+mutations. Registration and inquiry mutations are not public Convex functions.
 
 Authenticated admin and account screens may use protected Convex client queries
 and mutations directly.
@@ -252,7 +248,7 @@ Next.js routes currently provide:
 
 - Payload validation
 - Honeypot and minimum-elapsed-time signals
-- Hashed-IP rate checking
+- Atomic hashed-IP rate enforcement inside the Convex insert mutation
 - Truncated user-agent storage
 - Generic client errors and server-side failure logging
 
@@ -293,8 +289,8 @@ No test runner or automated browser suite is configured. Use the manual checks i
 
 ## Current known limitations
 
-- Direct public Convex submission functions do not enforce the full Next.js
-  route boundary.
+- Deployed public form writes require matching Vercel/Convex submission secrets,
+  the Convex HTTP Actions URL, and aligned Sanity class-authority configuration.
 - Inquiry spam controls are intentionally lightweight.
 - There is no staff notification workflow.
 - Sanity guided editing requires a server-side write token in the deployed app.

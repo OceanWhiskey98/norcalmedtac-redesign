@@ -2,47 +2,36 @@
 
 Status: active risk register
 
-Last reviewed: 2026-07-12
+Last reviewed: 2026-07-14
 
 ## Priority summary
 
 | Risk | Priority | Status |
 | --- | --- | --- |
-| Public Convex submission trust boundary | High | Open; plan before security hardening |
+| Public Convex submission trust boundary | High | Resolved locally; deployment configuration required |
 | Sanity write-token exposure/availability | High | Operational control required |
 | No automated test suite | Medium-high | Open |
 | No staff notification workflow | Medium | Accepted for current phase |
-| Lightweight inquiry spam controls | Medium | Accepted initially |
+| Lightweight inquiry spam controls | Medium | Atomic and non-bypassable; CAPTCHA remains out of scope |
 | Studio access relies on Sanity auth | Low-medium | Initial policy accepted |
 | Documentation drift | Medium | Mitigated by active/archive structure |
 | Sanity dependency/version sensitivity | Medium | Watch |
-| Environment defaults mask configuration errors | Medium | Watch |
+| Environment defaults mask configuration errors | Medium | Sanity Studio/CLI defaults resolved locally |
 | Incomplete content, support links, and final assets | Medium | Open content dependency |
 | Bounded capacity queries at high volume | Low now | Revisit before scale |
 
 ## 1. Public Convex submission trust boundary
 
-Risk:
-Public forms are designed to pass through Next.js API routes, but the underlying
-submission functions are exported as public Convex functions.
+Status:
+Resolved in code by ADR-021. Public forms now enter Convex through authenticated
+HTTP Actions and private internal mutations. Class policy is resolved inside
+Convex; inquiry rate checking and insertion are atomic. Direct unauthenticated
+HTTP attempts and protected-field attempts are covered by automated tests.
 
-Current consequences:
-
-- Direct inquiry mutation callers can bypass Next.js honeypot, elapsed-time, and
-  rate-limit checks.
-- Direct registration mutation callers can supply `classCapacity` and
-  `amountDue`, which should be authoritative server-derived values.
-- Documentation cannot accurately call this a secret-backed service-role boundary.
-
-Mitigation direction:
-
-- Plan an enforceable server-controlled boundary, or move equivalent validation
-  and authoritative data resolution into a function contract that direct callers
-  cannot weaken.
-- Add automated tests for direct-call behavior.
-- Do not make an ad hoc security rewrite during unrelated redesign work.
-
-Status: open; next architecture-hardening milestone.
+Remaining operational requirement:
+`CONVEX_SUBMISSION_SECRET`, Convex Sanity targeting, the Convex HTTP Actions URL,
+and the inquiry salt must be configured on the matching deployed environments.
+No live deployment was changed or verified during local remediation.
 
 ## 2. Sanity write-token exposure and availability
 
@@ -99,12 +88,12 @@ Status: accepted for current phase; automation is a separate milestone.
 ## 5. Lightweight inquiry spam controls
 
 Risk:
-Current controls are honeypot, elapsed time, hashed-IP rate checks, and input
-validation. They are not CAPTCHA-grade and can be bypassed through direct public
-Convex calls while Risk 1 remains open.
+Current controls are honeypot, elapsed time, authoritative input validation, and
+atomic hashed-IP rate enforcement. They are not CAPTCHA-grade, but direct public
+Convex calls can no longer bypass them.
 
-Status: accepted initially. Add CAPTCHA/Turnstile only after explicit approval or
-demonstrated need.
+Status: accepted. Add CAPTCHA/Turnstile only after explicit approval or
+demonstrated need. IP-hash enforcement is disabled when the secret salt is absent.
 
 ## 6. Studio access policy
 
@@ -150,16 +139,18 @@ Status: watch.
 ## 9. Environment defaults can mask misconfiguration
 
 Risk:
-Sanity CLI/config defaults can make missing production values less obvious.
+Incorrect manually supplied environment values can still target the wrong
+Sanity project or dataset.
 
 Controls:
 
 - Use `docs/operations/ENVIRONMENT_MATRIX.md`.
-- Explicitly set Preview and Production values.
+- Studio and CLI now require explicit Preview and Production values and display
+  the active target.
 - Verify the target project, dataset, Convex deployment, and OAuth callback before
   writes or launch.
 
-Status: watch.
+Status: unsafe defaults resolved locally; deployment value review remains required.
 
 ## 10. Incomplete content, support links, and final assets
 

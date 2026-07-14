@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
-import { fetchMutation, fetchQuery } from "convex/nextjs";
-import { api } from "@/convex/_generated/api";
+import { postConvexSubmission } from "@/lib/convex/submission-client";
 import {
-  getIpHash,
+  getClientIp,
   getUserAgent,
   hasSpamSignal,
   isNonEmptyString,
@@ -136,34 +135,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const ipHash = getIpHash(request);
+  const clientIp = getClientIp(request);
   const userAgent = getUserAgent(request);
 
-  const rateLimited = await fetchQuery(api.submissions.isInquiryRateLimited, {
-    tableName: "contactInquiries",
-    ipHash,
-  });
-
-  if (rateLimited) {
-    return NextResponse.json(
-      { message: "Too many inquiry submissions. Please try again shortly." },
-      { status: 429 },
-    );
-  }
-
   const authToken = await convexAuthNextjsToken();
-  let inquiryId: string;
+  let submission;
   try {
-    const mutationArgs = {
+    submission = await postConvexSubmission(
+      "api/submissions/contact",
+      {
       ...parsedPayload.inquiry,
       userAgent,
-      ipHash,
-    };
-    inquiryId = authToken
-      ? await fetchMutation(api.submissions.createContactInquiry, mutationArgs, {
-          token: authToken,
-        })
-      : await fetchMutation(api.submissions.createContactInquiry, mutationArgs);
+      },
+      { authToken, clientIp },
+    );
   } catch (error) {
     console.error("Convex contact inquiry insert failed.", error);
     return NextResponse.json(
@@ -172,10 +157,24 @@ export async function POST(request: Request) {
     );
   }
 
+  if (submission.status < 200 || submission.status >= 300) {
+    const message =
+      typeof submission.body.message === "string"
+        ? submission.body.message
+        : "Inquiry could not be saved.";
+    const status = [400, 429, 503].includes(submission.status)
+      ? submission.status
+      : 500;
+    return NextResponse.json({ message }, { status });
+  }
+
   return NextResponse.json(
     {
       message: "Inquiry received.",
-      inquiryId,
+      inquiryId:
+        typeof submission.body.inquiryId === "string"
+          ? submission.body.inquiryId
+          : null,
     },
     { status: 201 },
   );

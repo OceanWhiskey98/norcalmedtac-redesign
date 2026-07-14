@@ -13,14 +13,18 @@ Before changing Convex code, read:
 ## Files
 
 - `schema.ts` — application tables, validators, and indexes.
-- `submissions.ts` — public registration and inquiry functions.
+- `submissionHttp.ts` — server-authenticated public form HTTP ingress.
+- `submissions.ts` — private transactional registration and inquiry mutations,
+  plus the public read-only remaining-seat query.
+- `classAuthority.ts` — authoritative Sanity/local class policy resolution.
+- `submissionValidation.ts` — write-boundary validation and abuse limits.
 - `account.ts` — authenticated public account/profile queries and mutations.
 - `accountMaintenance.ts` — internal account-linking maintenance.
 - `admin.ts` — allowlisted staff queries and workflow mutations.
 - `adminAllowlist.ts` — normalized staff email allowlist helper.
 - `auth.ts` — Convex Auth providers and exported auth functions.
 - `auth.config.ts` — JWT issuer configuration.
-- `http.ts` — Convex Auth HTTP routes.
+- `http.ts` — Convex Auth and submission HTTP routes.
 
 Generated files under `_generated/` are managed by Convex tooling.
 
@@ -42,9 +46,14 @@ Convex `query` and `mutation` exports are public Internet-callable functions.
 Protected admin/account functions derive identity from `ctx.auth`; they must not
 accept a caller-supplied user id for authorization.
 
-Public website forms are intended to pass through Next.js API routes before
-calling `submissions.ts`. The current direct-public-function trust-boundary risk
-is documented in `docs/ai/KNOWN_RISKS.md`.
+Public website forms pass through Next.js API routes and then authenticated
+Convex HTTP Actions. The HTTP boundary requires `CONVEX_SUBMISSION_SECRET` and
+calls only internal mutations. Registration and inquiry write mutations are not
+part of the public Convex function API.
+
+Registration HTTP Actions resolve class status, capacity, and price from Sanity
+inside Convex. When Sanity is intentionally unconfigured, the checked-in local
+class fallback is used. A configured Sanity failure blocks registration.
 
 Do not describe Convex as using SQL schemas, RLS, service-role request writes,
 Postgres RPCs, or advisory locks.
@@ -76,9 +85,10 @@ key.
 
 ## Validation
 
-The repository currently has no automated Convex test suite. After changes:
+Run the focused Convex submission suite and application gates after changes:
 
 ```powershell
+npm.cmd run test:convex
 npm.cmd run lint
 npm.cmd run build
 ```

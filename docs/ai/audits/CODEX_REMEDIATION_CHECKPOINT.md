@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 2 — Make Sanity environment targeting fail closed (`CMS-001`)
+- Phase 3 — Enforce the authoritative Convex submission boundary (`SEC-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -27,6 +27,14 @@
 - Preserved public-site local fallback behavior when public Sanity reads are intentionally unconfigured.
 - Preserved the server-only write boundary and separate `SANITY_API_WRITE_TOKEN` requirement.
 - Added focused configuration tests for missing, blank, preview, and explicitly supplied production targets.
+- Committed Phase 2 as `d6359fa fix(cms): require explicit Sanity project and dataset`.
+- Replaced public registration/inquiry mutations with server-authenticated Convex HTTP Actions and private internal mutations.
+- Moved authoritative registration class lookup into Convex, using explicit Sanity configuration or the checked-in fallback when Sanity is intentionally unconfigured.
+- Removed caller control over capacity, price/amount, waitlist state, payment state, source, and operational status.
+- Coupled inquiry validation, hashed-IP rate decision, and insert in one mutation transaction.
+- Removed the public fixed inquiry hash salt, moved hashing into Convex, and added a `server-only` boundary to the Next.js inquiry helper.
+- Added the smallest repository-native test stack and 23 focused Convex submission tests.
+- Recorded the boundary in ADR-021 and synchronized active environment, risk, context, and Convex documentation.
 
 ## Files modified
 
@@ -40,6 +48,22 @@
 - `sanity.config.ts`
 - `sanity/environment.mjs`
 - `sanity/environment.test.mjs`
+- `app/api/registrations/route.ts`
+- `app/api/contact-inquiries/route.ts`
+- `app/api/group-training-inquiries/route.ts`
+- `convex/classAuthority.ts`
+- `convex/http.ts`
+- `convex/submissionHttp.ts`
+- `convex/submissions.ts`
+- `convex/submissionValidation.ts`
+- `convex/submissions.test.ts`
+- `lib/convex/submission-client.ts`
+- `lib/inquiries/server.ts`
+- `vitest.config.ts`
+- `convex/README.md`
+- `docs/ai/ARCHITECTURE_DECISIONS.md`
+- `docs/ai/KNOWN_RISKS.md`
+- `docs/ai/PROJECT_CONTEXT.md`
 
 ## Commands run
 
@@ -65,6 +89,15 @@
 - `node --experimental-strip-types --input-type=module -e <public Sanity fallback assertion>`
 - `npm.cmd run lint` (Phase 2)
 - `npm.cmd run build` (Phase 2)
+- `npm.cmd view convex-test version peerDependencies --json`
+- `npm.cmd view vitest version engines --json`
+- `npm.cmd view @edge-runtime/vm version engines --json`
+- `npm.cmd install --save-dev --save-exact convex-test@0.0.54 vitest@4.1.10 @edge-runtime/vm@5.0.0`
+- `npx.cmd tsc --noEmit`
+- `npm.cmd run test:convex`
+- `npm.cmd run lint` (Phase 3)
+- `npm.cmd run build` (Phase 3)
+- Static public Convex function inventory with `rg`
 
 ## Verification results
 
@@ -83,11 +116,18 @@
 - Phase 2 lint passed.
 - Phase 2 production build passed and compiled the embedded Studio route along with all other routes.
 - Guided writes still import `server-only` and require both explicit public identifiers plus the server-only write token.
+- All 23 focused Convex tests passed, including open/limited/waitlist registration, full/closed/missing rejection, protected fields, negative amount, oversized fields, concurrent final-seat requests, canceled seats, inquiry validation, forged metadata/status/source, parallel rate limiting, rate-window expiry, and direct HTTP bypass attempts.
+- Phase 3 lint passed.
+- Phase 3 production build passed and generated all 34 application page entries.
+- Static function inventory confirmed that `convex/submissions.ts` exposes no public registration or inquiry write mutation; its only public export is the read-only remaining-seat query.
 
 ## Unresolved findings
 
 - `DEP-001` direct Next.js High advisory: resolved.
 - `CMS-001` unsafe Studio/CLI defaults: resolved locally; live Preview/Production values remain an operator verification item.
+- `SEC-001` direct public Convex write bypass: resolved locally.
+- `INQ-001`, `PRIV-001`, and `MAINT-001`: resolved for the submission boundary.
+- `API-001` and `REG-001`: authoritative validation/class-policy portions resolved; route/UI alignment and idempotency continue in Phases 4 and 7.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -97,7 +137,10 @@
 - Local verification used Node 25.9.0 and emitted the pre-existing `--localstorage-file` warning; Phase 8 will pin a supported LTS runtime.
 - Live deployment settings and production data are outside this local remediation scope.
 - Live Sanity project membership, dataset ACLs, CORS, and environment separation were not inspected or changed.
+- Deployed form writes will remain unavailable until matching `CONVEX_SUBMISSION_SECRET`, Convex HTTP URL, Convex Sanity target, and inquiry salt values are configured in the intended preview/production environments.
+- No live Convex code or environment values were deployed or inspected; local tests use the mock Convex backend.
+- The existing 2,000-row capacity read bound remains and is assigned to Phase 9.
 
 ## Exact next action
 
-- Commit Phase 2 as `fix(cms): require explicit Sanity project and dataset`, then begin Phase 3 by reading the repository Convex guidelines and mapping the current public submission boundary.
+- Commit Phase 3 as focused Convex boundary, inquiry enforcement, and test commits, then begin Phase 4 by adding registration idempotency without weakening the new boundary.

@@ -11,6 +11,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:convex": "vitest run convex/submissions.test.ts",
+    "test:dates": "vitest run lib/dates/pacific-business-date.test.ts",
     "sanity:seed:fallback": "node scripts/seed-sanity-fallback.mjs",
     "sanity:seed:fallback:dry": "node scripts/seed-sanity-fallback.mjs --dry-run"
   },

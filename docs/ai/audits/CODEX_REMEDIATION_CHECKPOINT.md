@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 4 — Add registration idempotency and duplicate policy (`REG-001`)
+- Phase 5 — Fix Pacific business-date correctness (`REL-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -42,6 +42,11 @@
 - Enforced replay lookup, conflicting-key rejection, and insert atomically in Convex.
 - Added a pre-authority replay path so a completed request can return its original safe result before a fresh class lookup.
 - Documented that new keys permit legitimate later registrations while matching replays return the original row.
+- Committed Phase 4 as `5a56380 fix(registration): add idempotent submission handling`.
+- Replaced process-local-midnight class filtering with explicit `America/Los_Angeles` date-key calculation.
+- Compared normalized `YYYY-MM-DD` values without ambiguous local `Date` parsing.
+- Added six focused tests covering Pacific morning/evening, UTC next-day overlap, midnight rollover, both daylight-saving transitions, date-only values, and past/future filtering.
+- Recorded the durable business-date decision in ADR-023.
 
 ## Files modified
 
@@ -73,6 +78,9 @@
 - `docs/ai/PROJECT_CONTEXT.md`
 - `components/forms/class-registration-form.tsx`
 - `convex/schema.ts`
+- `lib/dates/pacific-business-date.ts`
+- `lib/dates/pacific-business-date.test.ts`
+- `lib/sanity/classes.ts`
 
 ## Commands run
 
@@ -110,6 +118,10 @@
 - `npm.cmd run test:convex` (Phase 4)
 - `npm.cmd run lint` (Phase 4)
 - `npm.cmd run build` (Phase 4)
+- `npm.cmd run test:dates`
+- `npm.cmd test` (Phase 5)
+- `npm.cmd run lint` (Phase 5)
+- `npm.cmd run build` (Phase 5)
 
 ## Verification results
 
@@ -134,6 +146,8 @@
 - Static function inventory confirmed that `convex/submissions.ts` exposes no public registration or inquiry write mutation; its only public export is the read-only remaining-seat query.
 - All 28 Convex tests passed after Phase 4, including browser HTTP retry, concurrent same-key replay, conflicting-key rejection, legitimate later registration, and different-class registration.
 - Phase 4 lint and production build passed; all 34 application page entries generated.
+- All 6 Pacific-date tests passed; the full 34-test suite passed.
+- Phase 5 lint and production build passed; all 34 application page entries generated.
 
 ## Unresolved findings
 
@@ -143,6 +157,7 @@
 - `INQ-001`, `PRIV-001`, and `MAINT-001`: resolved for the submission boundary.
 - `API-001`: authoritative validation portion resolved; route/UI alignment continues in Phase 7.
 - `REG-001` idempotency/duplicate-policy portion: resolved.
+- `REL-001` Pacific business-date filtering: resolved.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -158,4 +173,4 @@
 
 ## Exact next action
 
-- Commit Phase 4 as `fix(registration): add idempotent submission handling`, then begin Phase 5 by replacing server-timezone date filtering with Pacific date keys and focused date tests.
+- Commit Phase 5 as `fix(dates): use Pacific business date for class filtering`, then begin Phase 6 by mapping Convex/Sanity failure and client timeout paths.

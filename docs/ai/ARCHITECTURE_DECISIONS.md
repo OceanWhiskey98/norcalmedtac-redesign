@@ -485,3 +485,24 @@ Consequences:
   for the same or a different class.
 - Staff-created and historical rows may omit the key; the field is optional in
   storage but required by the public registration boundary.
+
+---
+
+## ADR-023: Class Discovery Uses the Pacific Business Date
+
+Decision:
+Interpret “today” for upcoming-class filtering in `America/Los_Angeles`, and
+compare normalized `YYYY-MM-DD` keys instead of constructing local-midnight
+`Date` objects.
+
+Reason:
+- The server process timezone may be UTC or differ between local and hosted runs.
+- UTC can advance to the next calendar day while it is still evening in the
+  business service area.
+- Date-only class values do not need ambiguous time or offset parsing.
+
+Consequences:
+- A class remains upcoming for the entire Pacific calendar day.
+- Daylight-saving transitions are handled by `Intl.DateTimeFormat` with the
+  explicit IANA timezone.
+- Invalid non-ISO date keys fail closed from upcoming-class results.

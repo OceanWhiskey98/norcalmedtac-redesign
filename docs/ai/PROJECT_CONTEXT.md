@@ -175,6 +175,9 @@ Published reads use `useCdn: false`, a shared cache tag, and 60-second fallback
 revalidation. A signed Sanity webhook can invalidate the tag immediately through
 `POST /api/sanity/revalidate`.
 
+Upcoming-class filtering uses the `America/Los_Angeles` business date and
+normalized date-only keys, independent of the server process timezone.
+
 Initial Studio production policy: `/studio` remains publicly routable and relies
 on Sanity authentication. Revisit if the business or security posture changes.
 

@@ -20,6 +20,12 @@ import {
   fetchWithTimeout,
   RequestTimeoutError,
 } from "@/lib/http/fetch-with-timeout";
+import { PUBLIC_FORM_LIMITS } from "@/lib/forms/public-form-limits";
+import {
+  focusPublicFieldError,
+  matchPublicFieldError,
+  type PublicFieldError,
+} from "@/lib/forms/field-errors";
 
 type ClassRegistrationFormProps = {
   content: Pick<
@@ -75,6 +81,7 @@ export function ClassRegistrationForm({
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<PublicFieldError | null>(null);
   const [seatsRemainingAfterRegistration, setSeatsRemainingAfterRegistration] =
     useState<number | null>(null);
   const [seats, setSeats] = useState(1);
@@ -215,6 +222,7 @@ export function ClassRegistrationForm({
           onSubmit={async (event) => {
             event.preventDefault();
             setErrorMessage(null);
+            setFieldError(null);
             setIsSubmitting(true);
 
             const formData = new FormData(event.currentTarget);
@@ -226,7 +234,6 @@ export function ClassRegistrationForm({
               email: String(formData.get("email") ?? ""),
               idempotencyKey: idempotencyKeyRef.current,
               phone: String(formData.get("phone") ?? ""),
-              requestType: isWaitlist ? "waitlist" : "registration",
               seats,
               notes: String(formData.get("notes") ?? ""),
             };
@@ -258,13 +265,23 @@ export function ClassRegistrationForm({
               );
               setSubmitted(true);
             } catch (error) {
-              setErrorMessage(
+              const message =
                 error instanceof RequestTimeoutError
                   ? "Registration is taking longer than expected. Your details are still here; please try again."
                   : error instanceof Error
-                  ? normalizeRegistrationErrorMessage(error.message)
-                  : fallbackErrorMessage,
-              );
+                    ? normalizeRegistrationErrorMessage(error.message)
+                    : fallbackErrorMessage;
+              const nextFieldError = matchPublicFieldError(message, [
+                "email",
+                "firstName",
+                "lastName",
+                "notes",
+                "phone",
+                "seats",
+              ]);
+              setErrorMessage(message);
+              setFieldError(nextFieldError);
+              focusPublicFieldError(formRef.current, nextFieldError);
             } finally {
               setIsSubmitting(false);
             }
@@ -336,23 +353,54 @@ export function ClassRegistrationForm({
                 className="grid gap-2 text-sm font-semibold text-charcoal"
                 key={field.name}
               >
-                {field.label}
+                <span>
+                  {field.label} <span className="font-normal">(Required)</span>
+                </span>
                 <input
+                  aria-describedby={
+                    fieldError?.name === field.name
+                      ? `${field.name}-error`
+                      : undefined
+                  }
+                  aria-invalid={fieldError?.name === field.name || undefined}
                   autoComplete={field.autoComplete}
                   className="min-h-12 rounded-lg border border-charcoal/18 bg-off-white/30 px-3.5 text-base text-charcoal outline-none transition focus:border-medical-red focus:ring-2 focus:ring-medical-red/15"
                   defaultValue={field.defaultValue}
+                  maxLength={
+                    field.name === "email"
+                      ? PUBLIC_FORM_LIMITS.email
+                      : field.name === "phone"
+                        ? PUBLIC_FORM_LIMITS.phone
+                        : PUBLIC_FORM_LIMITS.firstName
+                  }
+                  minLength={field.name === "phone" ? 7 : undefined}
                   name={field.name}
                   placeholder={field.label}
                   required
                   type={field.type}
                 />
+                {fieldError?.name === field.name ? (
+                  <span
+                    className="text-sm font-medium text-medical-red"
+                    id={`${field.name}-error`}
+                  >
+                    {fieldError.message}
+                  </span>
+                ) : null}
               </label>
             ))}
           </div>
           <label className="grid gap-2 text-sm font-semibold text-charcoal">
-            {seatsLabel}
+            <span>
+              {seatsLabel} <span className="font-normal">(Required)</span>
+            </span>
             <input
-              aria-describedby="seat-availability"
+              aria-describedby={
+                fieldError?.name === "seats"
+                  ? "seat-availability seats-error"
+                  : "seat-availability"
+              }
+              aria-invalid={fieldError?.name === "seats" || undefined}
               className="min-h-12 rounded-lg border border-charcoal/18 bg-off-white/30 px-3.5 text-base text-charcoal outline-none transition focus:border-medical-red focus:ring-2 focus:ring-medical-red/15"
               disabled={disabled}
               inputMode="numeric"
@@ -373,6 +421,14 @@ export function ClassRegistrationForm({
               type="number"
               value={seats}
             />
+            {fieldError?.name === "seats" ? (
+              <span
+                className="text-sm font-medium text-medical-red"
+                id="seats-error"
+              >
+                {fieldError.message}
+              </span>
+            ) : null}
           </label>
           {isWaitlist ? (
             <p
@@ -393,13 +449,28 @@ export function ClassRegistrationForm({
             </p>
           )}
           <label className="grid gap-2 text-sm font-semibold text-charcoal">
-            Notes/questions
+            <span>
+              Notes/questions <span className="font-normal">(Optional)</span>
+            </span>
             <textarea
+              aria-describedby={
+                fieldError?.name === "notes" ? "notes-error" : undefined
+              }
+              aria-invalid={fieldError?.name === "notes" || undefined}
               autoComplete="off"
               className="min-h-32 rounded-lg border border-charcoal/18 bg-off-white/30 p-3.5 text-base text-charcoal outline-none transition focus:border-medical-red focus:ring-2 focus:ring-medical-red/15"
               name="notes"
+              maxLength={PUBLIC_FORM_LIMITS.notes}
               placeholder="Share any questions before registration."
             />
+            {fieldError?.name === "notes" ? (
+              <span
+                className="text-sm font-medium text-medical-red"
+                id="notes-error"
+              >
+                {fieldError.message}
+              </span>
+            ) : null}
           </label>
           <Button
             className="mt-1 w-full sm:w-fit"

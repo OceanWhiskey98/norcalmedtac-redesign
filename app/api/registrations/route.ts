@@ -4,6 +4,8 @@ import {
   isClassClosedToRequests,
 } from "@/lib/data";
 import { postConvexSubmission } from "@/lib/convex/submission-client";
+import { PUBLIC_FORM_LIMITS } from "@/lib/forms/public-form-limits";
+import { readBoundedJsonObject } from "@/lib/http/bounded-json";
 import { getClassBySlug } from "@/lib/sanity/classes";
 
 type RegistrationInsert = {
@@ -36,9 +38,7 @@ type RegistrationRequestBody = Partial<
     | "notes"
     | "idempotencyKey"
   >
-> & {
-  requestType?: "registration" | "waitlist";
-};
+>;
 
 type ParsedRegistration = Pick<
   RegistrationInsert,
@@ -75,12 +75,24 @@ function parseRegistrationPayload(
     return { ok: false, message: "Class is required." };
   }
 
+  if (body.classSlug.trim().length > PUBLIC_FORM_LIMITS.classSlug) {
+    return { ok: false, message: "Class is invalid." };
+  }
+
   if (!isNonEmptyString(body.firstName)) {
     return { ok: false, message: "First name is required." };
   }
 
+  if (body.firstName.trim().length > PUBLIC_FORM_LIMITS.firstName) {
+    return { ok: false, message: "First name must be 100 characters or less." };
+  }
+
   if (!isNonEmptyString(body.lastName)) {
     return { ok: false, message: "Last name is required." };
+  }
+
+  if (body.lastName.trim().length > PUBLIC_FORM_LIMITS.lastName) {
+    return { ok: false, message: "Last name must be 100 characters or less." };
   }
 
   if (!isNonEmptyString(body.email)) {
@@ -91,8 +103,26 @@ function parseRegistrationPayload(
     return { ok: false, message: "Enter a valid email address." };
   }
 
+  if (body.email.trim().length > PUBLIC_FORM_LIMITS.email) {
+    return { ok: false, message: "Email must be 254 characters or less." };
+  }
+
   if (!isNonEmptyString(body.phone)) {
     return { ok: false, message: "Phone is required." };
+  }
+
+  if (
+    body.phone.trim().length < 7 ||
+    body.phone.trim().length > PUBLIC_FORM_LIMITS.phone
+  ) {
+    return { ok: false, message: "Phone must be between 7 and 25 characters." };
+  }
+
+  if (
+    isNonEmptyString(body.notes) &&
+    body.notes.trim().length > PUBLIC_FORM_LIMITS.notes
+  ) {
+    return { ok: false, message: "Notes must be 2000 characters or less." };
   }
 
   if (
@@ -122,16 +152,23 @@ function parseRegistrationPayload(
 }
 
 export async function POST(request: Request) {
-  let body: RegistrationRequestBody;
-
-  try {
-    body = (await request.json()) as RegistrationRequestBody;
-  } catch {
+  const requestBody = await readBoundedJsonObject(request, [
+    "classSlug",
+    "email",
+    "firstName",
+    "idempotencyKey",
+    "lastName",
+    "notes",
+    "phone",
+    "seats",
+  ]);
+  if (!requestBody.ok) {
     return NextResponse.json(
-      { message: "Invalid registration request." },
-      { status: 400 },
+      { message: requestBody.message },
+      { status: requestBody.status },
     );
   }
+  const body = requestBody.body as RegistrationRequestBody;
 
   const parsedPayload = parseRegistrationPayload(body);
 

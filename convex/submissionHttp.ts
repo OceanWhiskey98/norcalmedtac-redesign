@@ -8,10 +8,10 @@ import {
   normalizeRegistration,
 } from "./submissionValidation";
 import { resolveClassRegistrationPolicy } from "./classAuthority";
+import { PUBLIC_FORM_LIMITS } from "../lib/forms/public-form-limits";
 
 const serviceSecretHeader = "x-norcal-submission-secret";
 const clientIpHeader = "x-norcal-client-ip";
-const maxRequestBytes = 16 * 1024;
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -57,7 +57,7 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
   }
 
   const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > maxRequestBytes) {
+  if (new TextEncoder().encode(text).byteLength > PUBLIC_FORM_LIMITS.bodyBytes) {
     throw new ValidationError("Submission request is too large.");
   }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { postConvexSubmission } from "@/lib/convex/submission-client";
+import { readBoundedJsonObject } from "@/lib/http/bounded-json";
 import {
   getClientIp,
   getUserAgent,
@@ -166,16 +167,26 @@ function parseGroupTrainingInquiryPayload(
 }
 
 export async function POST(request: Request) {
-  let body: GroupTrainingInquiryRequestBody;
-
-  try {
-    body = (await request.json()) as GroupTrainingInquiryRequestBody;
-  } catch {
+  const requestBody = await readBoundedJsonObject(request, [
+    "elapsedMs",
+    "email",
+    "fullName",
+    "groupSize",
+    "honeypot",
+    "location",
+    "message",
+    "organization",
+    "phone",
+    "preferredDateRange",
+    "trainingType",
+  ]);
+  if (!requestBody.ok) {
     return NextResponse.json(
-      { message: "Invalid inquiry request." },
-      { status: 400 },
+      { message: requestBody.message },
+      { status: requestBody.status },
     );
   }
+  const body = requestBody.body as GroupTrainingInquiryRequestBody;
 
   if (hasSpamSignal(body.honeypot, body.elapsedMs)) {
     return NextResponse.json(

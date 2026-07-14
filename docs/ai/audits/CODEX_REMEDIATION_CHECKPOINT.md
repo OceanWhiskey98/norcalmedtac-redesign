@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 6 — Handle provider outages and request timeouts (`REL-002`, `REL-003`)
+- Phase 7a — Align public validation limits (`API-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -55,6 +55,14 @@
 - Changed inquiry provider failures to explicit temporary-unavailability responses.
 - Added direct tests for deadlines, single-attempt provider failures, successful fast responses, and configured Sanity outage behavior.
 - Recorded the bounded-failure policy in ADR-024 and synchronized the risk register.
+- Committed Phase 6 as `f050e39 fix(reliability): handle provider outages and request timeouts`.
+- Centralized public field and body limits for browser, Next.js, and Convex use.
+- Added matching browser `maxLength` constraints to all three public forms.
+- Added 16 KiB byte limits, JSON content-type enforcement, object-shape checks, and unexpected/protected-field rejection to all public Next.js submission routes.
+- Kept equivalent independent checks at the authoritative Convex HTTP boundary.
+- Added focused bounded-JSON tests for valid input, wrong content type, oversized requests, and protected fields.
+- Added field-level mapping for authoritative validation messages across all three public forms.
+- Associated relevant errors with native fields through `aria-invalid` and `aria-describedby`, focused the first mapped field, preserved the general form alert, and visibly marked required/optional fields.
 
 ## Files modified
 
@@ -94,6 +102,11 @@
 - `components/forms/contact-form.tsx`
 - `components/forms/group-inquiry-form.tsx`
 - `app/register/[slug]/page.tsx`
+- `lib/forms/public-form-limits.ts`
+- `lib/http/bounded-json.ts`
+- `lib/http/bounded-json.test.ts`
+- `lib/forms/field-errors.ts`
+- `lib/forms/field-errors.test.ts`
 
 ## Commands run
 
@@ -140,6 +153,13 @@
 - `npm.cmd run lint` (Phase 6)
 - `npm.cmd test` (Phase 6 final)
 - `npm.cmd run build` (Phase 6)
+- `npx.cmd tsc --noEmit` (Phase 7a)
+- `npm.cmd test` (Phase 7a; first run identified a test-runner path-alias mismatch, then passed after relative import correction)
+- `npm.cmd run lint` (Phase 7a)
+- `npx.cmd tsc --noEmit` (Phase 7a field associations; first run found and corrected a JSX syntax error)
+- `npm.cmd test` (Phase 7a final)
+- `npm.cmd run lint` (Phase 7a final)
+- `npm.cmd run build` (Phase 7a)
 
 ## Verification results
 
@@ -170,6 +190,8 @@
 - Phase 6 TypeScript and lint checks passed.
 - The Phase 6 production build passed and generated all 34 application page entries.
 - React best-practices review found no new component-structure, hook, accessibility, or state-management violations in the edited form components.
+- All 41 tests passed after Phase 7a; TypeScript and lint checks passed.
+- All 43 tests passed after field-error association; final TypeScript, lint, and production build passed with all 34 page entries generated.
 
 ## Unresolved findings
 
@@ -177,7 +199,7 @@
 - `CMS-001` unsafe Studio/CLI defaults: resolved locally; live Preview/Production values remain an operator verification item.
 - `SEC-001` direct public Convex write bypass: resolved locally.
 - `INQ-001`, `PRIV-001`, and `MAINT-001`: resolved for the submission boundary.
-- `API-001`: authoritative validation portion resolved; route/UI alignment continues in Phase 7.
+- `API-001`: resolved locally across browser hints, Next.js routes, and the authoritative Convex boundary.
 - `REG-001` idempotency/duplicate-policy portion: resolved.
 - `REL-001` Pacific business-date filtering: resolved.
 - `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
@@ -197,4 +219,4 @@
 
 ## Exact next action
 
-- Commit Phase 6 as `fix(reliability): handle provider outages and request timeouts`, then begin Phase 7 validation, accessibility, navigation, and recovery-boundary work.
+- Commit Phase 7a as `fix(forms): align validation limits and field errors`, then correct confirmed small-text contrast tokens.

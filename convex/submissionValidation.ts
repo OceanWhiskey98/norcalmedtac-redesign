@@ -56,7 +56,7 @@ function optionalText(
 }
 
 function email(value: unknown): string {
-  const normalized = requiredText(value, "Email", 3, 254).toLowerCase();
+  const normalized = requiredText(value, "Email", 3, PUBLIC_FORM_LIMITS.email).toLowerCase();
   if (!emailPattern.test(normalized)) {
     throw new ValidationError("Enter a valid email address.");
   }
@@ -64,7 +64,7 @@ function email(value: unknown): string {
 }
 
 function phone(value: unknown, required: boolean): string | null {
-  const normalized = optionalText(value, "Phone", 25);
+  const normalized = optionalText(value, "Phone", PUBLIC_FORM_LIMITS.phone);
   if (!normalized) {
     if (required) {
       throw new ValidationError("Phone is required.");
@@ -92,7 +92,7 @@ function userAgent(value: unknown): string | null {
 }
 
 export function normalizeRegistration(input: Record<string, unknown>) {
-  const classSlug = requiredText(input.classSlug, "Class", 1, 120).toLowerCase();
+  const classSlug = requiredText(input.classSlug, "Class", 1, PUBLIC_FORM_LIMITS.classSlug).toLowerCase();
   if (!slugPattern.test(classSlug)) {
     throw new ValidationError("Class is invalid.");
   }
@@ -116,17 +116,17 @@ export function normalizeRegistration(input: Record<string, unknown>) {
   return {
     classSlug,
     email: email(input.email),
-    firstName: requiredText(input.firstName, "First name", 1, 100),
+    firstName: requiredText(input.firstName, "First name", 1, PUBLIC_FORM_LIMITS.firstName),
     idempotencyKey: input.idempotencyKey,
-    lastName: requiredText(input.lastName, "Last name", 1, 100),
-    notes: optionalText(input.notes, "Notes", 2000),
+    lastName: requiredText(input.lastName, "Last name", 1, PUBLIC_FORM_LIMITS.lastName),
+    notes: optionalText(input.notes, "Notes", PUBLIC_FORM_LIMITS.notes),
     phone: phone(input.phone, true) as string,
     seats: input.seats,
   };
 }
 
 export function normalizeClassPolicy(input: Record<string, unknown>) {
-  const slug = requiredText(input.slug, "Class", 1, 120).toLowerCase();
+  const slug = requiredText(input.slug, "Class", 1, PUBLIC_FORM_LIMITS.classSlug).toLowerCase();
   if (!slugPattern.test(slug)) {
     throw new ValidationError("Class is invalid.");
   }
@@ -170,11 +170,11 @@ export function normalizeClassPolicy(input: Record<string, unknown>) {
 export function normalizeContactInquiry(input: Record<string, unknown>) {
   return {
     email: email(input.email),
-    fullName: requiredText(input.fullName, "Full name", 2, 100),
+    fullName: requiredText(input.fullName, "Full name", 2, PUBLIC_FORM_LIMITS.fullName),
     ipHash: ipHash(input.ipHash),
-    message: requiredText(input.message, "Message", 10, 3000),
+    message: requiredText(input.message, "Message", 10, PUBLIC_FORM_LIMITS.contactMessage),
     phone: phone(input.phone, false),
-    trainingInterest: optionalText(input.trainingInterest, "Training interest", 120),
+    trainingInterest: optionalText(input.trainingInterest, "Training interest", PUBLIC_FORM_LIMITS.trainingInterest),
     userAgent: userAgent(input.userAgent),
   };
 }
@@ -194,15 +194,16 @@ export function normalizeGroupTrainingInquiry(input: Record<string, unknown>) {
 
   return {
     email: email(input.email),
-    fullName: requiredText(input.fullName, "Full name", 2, 100),
+    fullName: requiredText(input.fullName, "Full name", 2, PUBLIC_FORM_LIMITS.fullName),
     groupSize: groupSize ?? null,
     ipHash: ipHash(input.ipHash),
-    location: optionalText(input.location, "Location", 160),
-    message: requiredText(input.message, "Message", 10, 4000),
-    organization: optionalText(input.organization, "Organization", 120),
+    location: optionalText(input.location, "Location", PUBLIC_FORM_LIMITS.location),
+    message: requiredText(input.message, "Message", 10, PUBLIC_FORM_LIMITS.groupMessage),
+    organization: optionalText(input.organization, "Organization", PUBLIC_FORM_LIMITS.organization),
     phone: phone(input.phone, false),
-    preferredDateRange: optionalText(input.preferredDateRange, "Preferred date range", 120),
-    trainingType: optionalText(input.trainingType, "Training type", 120),
+    preferredDateRange: optionalText(input.preferredDateRange, "Preferred date range", PUBLIC_FORM_LIMITS.preferredDateRange),
+    trainingType: optionalText(input.trainingType, "Training type", PUBLIC_FORM_LIMITS.trainingType),
     userAgent: userAgent(input.userAgent),
   };
 }
+import { PUBLIC_FORM_LIMITS } from "../lib/forms/public-form-limits";

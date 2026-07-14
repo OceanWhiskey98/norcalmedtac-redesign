@@ -2,7 +2,7 @@
 
 Status: active runtime source of truth
 
-Last reviewed: 2026-07-12
+Last reviewed: 2026-07-14
 
 ## Purpose
 
@@ -145,6 +145,11 @@ Not implemented:
 Sanity remains the editable content system. Local fallback data remains
 mandatory for public resilience.
 
+Collection semantics are replacement-based: a nonempty published Sanity
+collection is authoritative and replaces the matching local collection. Local
+rows are used only when that CMS collection is empty or unavailable. The two
+sources are intentionally not merged, avoiding duplicate or stale entries.
+
 Document types:
 
 ```text
@@ -186,6 +191,7 @@ on Sanity authentication. Revisit if the business or security posture changes.
 Tables owned by the application:
 
 ```text
+classSeatUsage
 registrations
 registrationAdminNotes
 contactInquiries
@@ -305,12 +311,14 @@ No test runner or automated browser suite is configured. Use the manual checks i
 - Production vector masters and variants for the preferred identity direction,
   EMS-star usage review, approved photography, verified trust content, and final
   policies remain content dependencies.
-- Capacity queries are bounded and should be revisited before very high volume.
-- There is no automated test suite.
+- Capacity uses transactional per-class counters after safe legacy initialization;
+  over-ceiling legacy initialization fails closed for explicit migration.
+- Focused automated tests cover public submission boundaries, capacity,
+  idempotency, dates, request limits/timeouts, and contrast. Connected auth,
+  deployed browser, and real provider flows still require manual verification.
 
 ## Current milestone
 
-Documentation stabilization was completed on 2026-07-12. The next active
-milestone is the brand-led public-site redesign governed by
-`docs/ai/BRAND_GUIDE.md`, without expanding payments, notifications, CAPTCHA,
-or account/admin product scope.
+The brand-led public-site redesign is complete. The active milestone is security,
+reliability, CI, and production-readiness hardening without expanding payments,
+notifications, CAPTCHA, or account/admin product scope.

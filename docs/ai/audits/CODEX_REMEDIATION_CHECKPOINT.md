@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 10a — Bound authenticated admin provider errors (`ERR-001`)
+- Phase 10b — Synchronize CMS and active documentation (`CMS-002`, `DOC-001`, `DOC-002`, `MAINT-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -93,6 +93,12 @@
 - Kept truncated diagnostic name/message and operation identifiers in server logs only.
 - Removed raw Sanity sync details from the roster warning returned to staff.
 - Added a focused test proving provider details are separated from the public/admin response message.
+- Committed Phase 10a as `c7be858 fix(admin): bound provider error responses`.
+- Documented replacement semantics for nonempty Sanity collections in the brief, runtime context, and ADR-027 without changing runtime collection behavior.
+- Marked the brand-led redesign complete and security/reliability/CI readiness hardening current.
+- Corrected staff sign-in copy to state that public accounts do not grant staff access.
+- Synchronized the accepted Sanity-auth-only Studio policy, automated test state, capacity counter model, and deployment checklist.
+- Confirmed secret-bearing inquiry and admin error modules retain `server-only` boundaries.
 
 ## Files modified
 
@@ -149,6 +155,7 @@
 - `README.md`
 - `docs/operations/ENVIRONMENT_MATRIX.md`
 - `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`
+- `README.md`
 - `convex/capacity.ts`
 - `convex/schema.ts`
 - `convex/submissions.ts`
@@ -162,6 +169,10 @@
 - `app/api/admin/assets/route.ts`
 - `app/api/admin/pages/route.ts`
 - `app/api/admin/classes/route.ts`
+- `project-brief.md`
+- `docs/ai/PROJECT_CONTEXT.md`
+- `docs/ai/ROADMAP.md`
+- `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`
 
 ## Commands run
 
@@ -239,6 +250,8 @@
 - Static search for raw admin provider-message serialization
 - `npm.cmd test` (Phase 10a final)
 - `npm.cmd run build` (Phase 10a)
+- Active documentation drift searches for milestone, tests, Studio, accounts, and fallback semantics (Phase 10b)
+- `npm.cmd run lint` (Phase 10b)
 
 ## Verification results
 
@@ -278,6 +291,8 @@
 - All 46 tests passed after Phase 9, including the 2,001-row fail-closed capacity case; TypeScript, lint, and production build passed with all 34 page entries.
 - All 47 tests, TypeScript, lint, and production build passed after Phase 10a; all 34 page entries generated.
 - Static review found provider messages only in bounded server diagnostic paths, not response serialization.
+- Active documentation now identifies the completed redesign, current hardening milestone, accepted Studio policy, public/staff account distinction, local test coverage, and connected deployment limitations.
+- Phase 10b lint passed after the staff-facing copy correction.
 
 ## Unresolved findings
 
@@ -296,6 +311,10 @@
 - `DEPLOY-001`: resolved locally with Node 24 LTS metadata and aligned deployment documentation; live Vercel runtime remains an operator verification item.
 - `SCALE-001`: resolved for silent capacity undercount, dashboard partial totals, account linking, and operational history pagination; legacy over-ceiling data requires explicit migration.
 - `ERR-001`: resolved; authenticated admin responses no longer serialize raw provider errors.
+- `CMS-002`: resolved by documenting the existing replacement-not-merge collection model.
+- `DOC-001`: resolved; active roadmap/context no longer call the completed redesign current.
+- `DOC-002`: resolved for Studio policy and staff account copy.
+- `MAINT-001`: resolved; secret-bearing helpers use compile-time server-only guards.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -311,4 +330,4 @@
 
 ## Exact next action
 
-- Commit Phase 10a as `fix(admin): bound provider error responses`, then commit synchronized CMS semantics, milestone, Studio, account, test, and readiness documentation.
+- Commit Phase 10b as `docs: synchronize remediation and deployment status`, then begin Phase 11 CI and final verification.

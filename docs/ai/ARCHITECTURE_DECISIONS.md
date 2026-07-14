@@ -581,3 +581,23 @@ Consequences:
   and require an operator reconciliation.
 - Admin/account histories use pagination; bounded dashboard totals display a
   `+` marker when more records exist instead of claiming an exact total.
+
+---
+
+## ADR-027: Nonempty Sanity Collections Replace Local Collections
+
+Decision:
+Treat a nonempty published Sanity collection as the complete authoritative
+collection for that content type. Use the checked-in local collection only when
+the CMS result is empty or unavailable; do not merge the two sources.
+
+Reason:
+- Merging can surface stale local records beside intentionally edited CMS data.
+- Stable identifiers are not guaranteed to represent intentional merge policy
+  across every collection.
+- Local data exists for resilience, not as a second editorial source.
+
+Consequences:
+- Editors must publish the complete intended collection once any CMS rows exist.
+- Empty/unavailable CMS reads continue to render intentional fallback content.
+- Partial CMS collections intentionally produce partial public collections.

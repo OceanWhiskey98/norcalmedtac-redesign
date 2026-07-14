@@ -280,7 +280,7 @@ export function SignInPanel() {
           Sign in to admin
         </h1>
         <p className="mt-3 text-sm leading-6 text-steel-gray">
-          Use an allowlisted Google account. Public user accounts are not enabled.
+          Use an allowlisted Google account. Public accounts do not grant staff access.
         </p>
         <div
           className="mt-6 space-y-4"

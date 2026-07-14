@@ -2,7 +2,7 @@
 
 Status: active reusable checklist
 
-Last reviewed: 2026-07-12
+Last reviewed: 2026-07-14
 
 The previous recorded production verification was 2026-05-03. Treat it as
 historical evidence, not current proof. Rerun this checklist after material code,
@@ -57,6 +57,7 @@ Verify against `docs/operations/ENVIRONMENT_MATRIX.md`.
 
 Application tables:
 
+- [ ] `classSeatUsage`
 - [ ] `registrations`
 - [ ] `registrationAdminNotes`
 - [ ] `contactInquiries`
@@ -78,8 +79,11 @@ Function behavior:
 
 Trust-boundary acceptance:
 
-- [ ] The direct-public-Convex-function risk in `KNOWN_RISKS.md` is explicitly
-      accepted for this release or resolved by an approved hardening change.
+- [ ] Public submission writes are reachable only through authenticated Convex
+      HTTP Actions and private internal mutations.
+- [ ] Matching `CONVEX_SUBMISSION_SECRET` values are configured in Vercel and Convex.
+- [ ] Legacy classes initialize `classSeatUsage` safely or have an explicit
+      reconciliation plan if over the documented ceiling.
 
 ## 4. Sanity readiness
 

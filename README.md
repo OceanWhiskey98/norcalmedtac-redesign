@@ -41,11 +41,12 @@ Open [http://localhost:3000](http://localhost:3000).
 ```powershell
 npm.cmd run lint
 npm.cmd run build
+npm.cmd test
 ```
 
-No automated test suite is currently configured. Build, lint, and the manual
-smoke checks in `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` are the current
-validation gates.
+Focused automated tests cover critical local boundaries and correctness rules.
+The manual connected-environment smoke checks in
+`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` remain required before release.
 
 ## Environment
 
@@ -164,5 +165,5 @@ Use `SANITY_SEEDING.md` only for the explicit fallback-content seed workflow.
 - No email or SMS notification automation
 - No CAPTCHA/Turnstile
 - No real merchandise checkout or inventory management
-- No automated test suite
+- No deployed end-to-end write or browser automation
 - Local fallback content remains mandatory

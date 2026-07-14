@@ -10,7 +10,7 @@ Last reviewed: 2026-07-14
 | --- | --- | --- |
 | Public Convex submission trust boundary | High | Resolved locally; deployment configuration required |
 | Sanity write-token exposure/availability | High | Operational control required |
-| No automated test suite | Medium-high | Open |
+| CI and deployed end-to-end coverage | Medium-high | Local tests exist; CI/deployed verification pending |
 | No staff notification workflow | Medium | Accepted for current phase |
 | Lightweight inquiry spam controls | Medium | Atomic and non-bypassable; CAPTCHA remains out of scope |
 | Studio access relies on Sanity auth | Low-medium | Initial policy accepted |
@@ -54,26 +54,27 @@ Controls:
 
 Status: operational control required.
 
-## 3. No automated test suite
+## 3. CI and deployed end-to-end coverage
 
 Risk:
-The project has build and lint checks but no configured unit, Convex, integration,
-or browser test suite.
+Focused local tests now cover submission boundaries and key correctness rules,
+but connected authentication/provider flows and deployed browser behavior are not
+automated.
 
 Impact:
-High-value flows such as capacity enforcement, waitlist promotion, admin
-authorization, content publishing, and account linking rely on manual testing.
+OAuth configuration, live authorization, content publishing, and real provider
+integration can still drift from locally verified behavior.
 
-Mitigation direction:
+Controls:
 
-- Add focused Convex tests for capacity, waitlists, admin authorization, notes,
-  promotions, drops, and inquiry behavior.
-- Add route or component tests where they materially reduce regression risk.
-- Consider automated browser smoke coverage for public registration and protected
-  admin routing.
+- The repository test command covers capacity, waitlists, direct bypass,
+  idempotency, validation, dates, provider failures, and contrast.
+- Phase 11 adds CI gates for install, lint, build, tests, and dependency audit.
+- The deployment checklist requires isolated manual write, OAuth, account, admin,
+  and Studio checks before real operational use.
 
-Status: open; planned after the brand-led redesign unless security work requires
-tests sooner.
+Status: local automated coverage implemented; CI and deployed E2E verification
+remain open.
 
 ## 4. No staff notification workflow
 

@@ -601,3 +601,28 @@ Consequences:
 - Editors must publish the complete intended collection once any CMS rows exist.
 - Empty/unavailable CMS reads continue to render intentional fallback content.
 - Partial CMS collections intentionally produce partial public collections.
+
+---
+
+## ADR-028: Production Dependency Audit Uses an Exact Reviewed Baseline
+
+Decision:
+Run the production npm audit in CI and compare it with an explicit set of
+reviewed advisory source IDs and maximum severity counts. Fail on new advisory
+IDs, count regressions, direct High/Critical dependencies, or a direct Next.js
+advisory. Allow reductions without requiring an immediate baseline edit.
+
+Reason:
+- The current Sanity/Studio and build dependency tree inherits advisories that
+  cannot all be removed with compatible direct-package updates.
+- Treating a permanently nonzero raw audit as either an unconditional failure or
+  an ignored step would make the gate operationally useless.
+- Exact IDs make new findings visible while upstream fixes can reduce the set.
+
+Consequences:
+- The raw `npm audit --omit=dev` result is captured before the reviewed gate runs.
+- Baseline changes require a deliberate code review with written risk context.
+- Resolved IDs should be removed and maximum counts lowered after compatible
+  upstream updates.
+- Critical findings, direct High/Critical dependencies, and direct Next.js
+  advisories cannot be allowlisted by the current gate.

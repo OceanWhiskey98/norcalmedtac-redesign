@@ -24,6 +24,10 @@ Related sources:
 - [ ] `npm.cmd run lint` passes.
 - [ ] `npm.cmd run build` passes.
 - [ ] `npm.cmd test` passes.
+- [ ] `npm.cmd audit --omit=dev` is reviewed and `npm.cmd run audit:production` passes.
+- [ ] Full development-tree audit findings are reviewed separately; the deferred
+      dev-only `concurrently`/`shell-quote` advisory is accepted or remediated.
+- [ ] CI passes on the exact candidate commit.
 - [ ] Warnings are reviewed and newly introduced warnings are understood.
 - [ ] No debug logs or temporary UI remain.
 - [ ] No `.env.local`, token, secret, private export, or sensitive screenshot is tracked.
@@ -84,6 +88,8 @@ Trust-boundary acceptance:
 - [ ] Matching `CONVEX_SUBMISSION_SECRET` values are configured in Vercel and Convex.
 - [ ] Legacy classes initialize `classSeatUsage` safely or have an explicit
       reconciliation plan if over the documented ceiling.
+- [ ] Existing seat counters are reconciled before high-volume registration if
+      data may have been edited outside application mutations.
 
 ## 4. Sanity readiness
 

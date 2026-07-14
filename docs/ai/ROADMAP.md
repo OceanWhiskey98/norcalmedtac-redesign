@@ -54,7 +54,8 @@ Current constraints:
 | Account and staff operations | Done | Google auth, triage, notes, rosters, guided editors |
 | Documentation stabilization | Done | Runtime, environment, risks, runbooks, and archives synchronized |
 | Brand-led public-site redesign | Done | Legacy-grounded public experience and shared brand system |
-| Runtime security and automated testing hardening | Current | Enforce submission boundaries, add tests/CI, and close production risks |
+| Runtime security and automated testing hardening | Done | Enforced submission boundaries, automated tests, CI, and bounded audit policy |
+| Public-preview release validation | Current | Verify connected preview configuration and complete deployed smoke checks |
 | Notifications and operational automation | Later | Staff alerts and workflow automation |
 | Payments planning | Later | Plan payment without ecommerce class semantics |
 | Content, SEO, and growth | Later | Final content, policies, trust assets, and discoverability |
@@ -107,7 +108,7 @@ behavior.
 - `npm.cmd run lint` and `npm.cmd run build` pass.
 - Brand-facing docs and screenshots are updated if implementation decisions change.
 
-## Current milestone — Runtime security and test hardening
+## Completed milestone — Runtime security and test hardening
 
 ### Objective
 
@@ -122,9 +123,23 @@ the remaining connected-environment verification required for release.
   and accessibility-critical contrast.
 - Node 24 LTS repository pinning and fail-closed Sanity targeting.
 
+### Completed locally
+
+- Added repository CI gates for locked install, lint, tests, build, and an exact
+  reviewed production dependency advisory baseline.
+- Verified the locked dependency tree, TypeScript, lint, 47 tests, production
+  build, and production audit gate under Node 24.14.0.
+
+## Current milestone — Public-preview release validation
+
+### Objective
+
+Validate the hardened candidate against intentionally isolated connected
+services without writing to production or weakening the local safeguards.
+
 ### Remaining release work
 
-- Add and run repository CI gates.
+- Run the new workflow remotely on the exact candidate commit.
 - Verify auth, Studio, Vercel, Convex, Sanity, and real write flows in an isolated
   deployed environment.
 - Decide whether browser smoke automation is justified after the manual deployed

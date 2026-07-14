@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 11a — Add production readiness CI and dependency audit gates
+- Phase 11b — Final verification and audit disposition
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -103,6 +103,9 @@
 - Added a Windows/Node 24 CI workflow that installs the lockfile, lints, tests, builds, captures `npm.cmd audit --omit=dev`, and enforces the reviewed audit baseline.
 - Added an exact advisory-ID audit gate: reductions pass, while new advisories, count regressions, direct High/Critical dependencies, or a direct Next.js advisory fail.
 - Kept the remaining 23 production-tree findings explicit rather than applying a blanket audit fix: 2 Low, 16 Moderate, 5 High, and 0 Critical.
+- Completed the clean final verification under Node 24.14.0 from the committed lockfile.
+- Recorded every original finding's disposition and moved the roadmap to connected public-preview validation.
+- Updated the risk register, readiness checklist, and ADR-028 with the exact dependency-audit policy and remaining deployment limitations.
 
 ## Files modified
 
@@ -161,6 +164,10 @@
 - `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`
 - `.github/workflows/production-readiness.yml`
 - `scripts/check-production-audit.mjs`
+- `docs/ai/KNOWN_RISKS.md`
+- `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md`
+- `docs/ai/ROADMAP.md`
+- `docs/ai/ARCHITECTURE_DECISIONS.md`
 - `README.md`
 - `convex/capacity.ts`
 - `convex/schema.ts`
@@ -265,6 +272,18 @@
 - `npm.cmd test` (Phase 11a)
 - `npm.cmd run lint` (Phase 11a)
 - `npm.cmd run build` (Phase 11a)
+- Node 24 npm `ci` (Phase 11b)
+- Node 24 `npx tsc --noEmit` equivalent through the npm CLI (Phase 11b)
+- Node 24 npm `run lint` (Phase 11b)
+- Node 24 npm `test` (Phase 11b)
+- Node 24 npm `run build` (Phase 11b)
+- Node 24 npm `run audit:production` (Phase 11b)
+- Node 24 npm `audit --omit=dev` (Phase 11b; expected nonzero raw baseline result)
+- Node 24 npm `ls --depth=0` (Phase 11b)
+- Node 24 npm `prune` and dependency-tree recheck (Phase 11b)
+- Full npm audit Critical-path inspection and package-version review (Phase 11b)
+- `git status --short`, `git diff --stat`, and `git diff --check` (Phase 11b)
+- Static authorization-guard and focused-test inventory review (Phase 11b)
 
 ## Verification results
 
@@ -309,34 +328,44 @@
 - Convex 1.42.1 resolves `ws` 8.21.0; the prior direct Convex production finding is absent.
 - The production audit gate passed at its reviewed baseline: 23 total, 5 High, 16 Moderate, 2 Low, and 0 Critical; no direct High/Critical package and no direct Next.js advisory were present.
 - All 47 tests, lint, and the production build passed after the Convex update and CI gate addition; all 34 application page entries generated.
+- The clean Node 24.14.0 lockfile install passed with npm 11.12.1; TypeScript, lint, all 47 tests, and the 34-entry production build passed.
+- The production audit gate passed at 23 inherited findings and zero Critical findings. The raw npm audit remains nonzero by design and is followed by the exact reviewed gate.
+- `npm ls --depth=0` exited successfully. npm reports one optional `@emnapi/runtime` package as extraneous after both `npm ci` and `npm prune`; it did not affect install, build, tests, or dependency-tree exit status.
+- The raw Node 24 production audit completed with its expected exit code 1 and enumerated only the 23 reviewed inherited findings; the exact follow-up gate passed.
+- Static review reconfirmed admin API routes call the shared authorization guard and focused tests cover direct bypass, concurrency, waitlist, Sanity failure, Pacific dates, provider failures/timeouts, contrast, and bounded admin errors. Account/admin connected authorization remains a deployed smoke-test item.
+- The full development-tree audit separately reports a Critical `shell-quote` 1.8.3 advisory through direct dev-only `concurrently` 9.2.1. It is absent from the production tree; the available `concurrently` 10.0.3 upgrade crosses a major version and is deferred for scoped compatibility review.
 
-## Unresolved findings
+## Findings disposition
 
-- `DEP-001` direct Next.js High advisory: resolved.
-- `CMS-001` unsafe Studio/CLI defaults: resolved locally; live Preview/Production values remain an operator verification item.
-- `SEC-001` direct public Convex write bypass: resolved locally.
-- `INQ-001`, `PRIV-001`, and `MAINT-001`: resolved for the submission boundary.
-- `API-001`: resolved locally across browser hints, Next.js routes, and the authoritative Convex boundary.
-- `A11Y-001`: resolved for the confirmed failing small-text color combinations.
-- `A11Y-002`: resolved for public registration, contact, and group-training forms.
-- `UX-001`: resolved with canonical global CTA wording and a distinct smallest-screen equivalent.
-- `REG-001` idempotency/duplicate-policy portion: resolved.
-- `REL-001` Pacific business-date filtering: resolved.
-- `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
-- `REL-003`: resolved with explicit request deadlines and compact App Router recovery states.
-- `DEPLOY-001`: resolved locally with Node 24 LTS metadata and aligned deployment documentation; live Vercel runtime remains an operator verification item.
-- `SCALE-001`: resolved for silent capacity undercount, dashboard partial totals, account linking, and operational history pagination; legacy over-ceiling data requires explicit migration.
-- `ERR-001`: resolved; authenticated admin responses no longer serialize raw provider errors.
-- `CMS-002`: resolved by documenting the existing replacement-not-merge collection model.
-- `DOC-001`: resolved; active roadmap/context no longer call the completed redesign current.
-- `DOC-002`: resolved for Studio policy and staff account copy.
-- `MAINT-001`: resolved; secret-bearing helpers use compile-time server-only guards.
-- `TEST-001`: resolved locally with repository tests and CI gates; remote workflow execution and connected-environment smoke tests remain release verification items.
+| Finding | Severity | Status | Key implementation and verification | Remaining risk |
+| --- | --- | --- | --- | --- |
+| `SEC-001` | High | Resolved locally | Authenticated Convex HTTP Actions and private mutations; direct-bypass tests pass | Matching deployed secrets and URLs require preview verification |
+| `DEP-001` | High | Resolved | Next.js/ESLint 16.2.10; build and audit show no direct Next.js advisory | Inherited PostCSS Moderate remains baseline-controlled |
+| `CMS-001` | High | Resolved locally | Studio/CLI require explicit target; five target tests and Studio build pass | Live Preview/Production values and ACLs not inspected |
+| `PRIV-001` | Medium | Resolved locally | Secret salt policy and server-derived hashed metadata; direct forgery tests pass | Deployed salt remains an operator requirement |
+| `API-001` | Medium | Resolved | Shared limits, bounded JSON, content-type/shape/protected-field checks; tests pass | Connected proxy/body behavior needs deployed smoke test |
+| `REG-001` | Medium | Resolved | Atomic authority/capacity and idempotency-key policy; replay/concurrency tests pass | No production data was exercised |
+| `INQ-001` | Medium | Resolved locally | Atomic validation, rate decision, insert, and protected metadata; tests pass | Inquiry retries remain intentionally non-idempotent |
+| `SCALE-001` | Medium | Partially resolved | Transactional counters, pagination, partial totals; 2,001-row fail-closed test passes | Legacy over-ceiling or externally edited data needs reconciliation before high volume |
+| `A11Y-001` | Medium | Resolved | Contrast calculations and targeted token search pass | Deployed browser/device visual QA remains |
+| `A11Y-002` | Medium | Resolved | Field associations, focus, summaries, and required labels; form tests/lint pass | Browser/assistive-technology smoke remains |
+| `REL-001` | Medium | Resolved | Explicit Pacific date keys; six timezone/DST tests pass | None identified locally |
+| `REL-002` | Medium | Resolved locally | Fail-closed availability and bounded provider errors; outage tests pass | Live provider failure behavior not exercised |
+| `DEPLOY-001` | Medium | Partially resolved | Node 24 metadata/docs; clean Node 24.14.0 verification passes | Vercel and remote CI runtime not verified |
+| `DOC-001` | Medium | Resolved | Active roadmap/context synchronized | Documentation must continue to track deployed state |
+| `TEST-001` | Medium | Partially resolved | 47 tests and CI install/lint/test/build/audit gates added | Workflow is unpushed/unrun; no deployed E2E automation |
+| `CMS-002` | Low | Resolved | ADR-027 documents nonempty-CMS replacement semantics | Editors must publish complete collections |
+| `ERR-001` | Low | Resolved | Admin responses bounded; raw details remain server diagnostics; test passes | Connected logging access controls remain operational |
+| `MAINT-001` | Low | Resolved | Secret-bearing helpers have `server-only` guards | None identified locally |
+| `UX-001` | Low | Resolved | Canonical CTA restored on desktop/tablet/mobile; lint passes | Device smoke remains |
+| `REL-003` | Low | Resolved | Explicit deadlines plus error/loading/not-found recovery; tests/build pass | Inquiry timeout can remain write-ambiguous by design |
+| `DOC-002` | Low | Resolved | Studio policy and public-versus-staff account copy synchronized | Live access policy still requires operator acceptance |
 
 ## Known risks
 
 - The npm advisory database still attributes a Moderate bundled PostCSS advisory to Next.js 16.2.10 and proposes an invalid breaking downgrade; this requires upstream resolution or a later documented gate policy.
 - Five remaining High production-tree findings are transitive through Sanity/build tooling and are constrained by an exact reviewed advisory baseline; no blanket audit fix was run.
+- The dev-only `concurrently`/`shell-quote` Critical audit path remains deferred because its available fix requires a major-version upgrade; it does not affect the production audit.
 - Earlier checks used Node 25.9.0; Phase 8 repeated the clean install, lint, tests, and build successfully under bundled Node 24.14.0.
 - Live deployment settings and production data are outside this local remediation scope.
 - Live Sanity project membership, dataset ACLs, CORS, and environment separation were not inspected or changed.
@@ -346,4 +375,4 @@
 
 ## Exact next action
 
-- Commit Phase 11a as `ci: add production readiness gates`, then run the clean Node 24 final verification and record every finding's final disposition.
+- Commit Phase 11b as `docs: record audit remediation results`. Do not push or merge; hand the branch to the user for review and isolated preview validation.

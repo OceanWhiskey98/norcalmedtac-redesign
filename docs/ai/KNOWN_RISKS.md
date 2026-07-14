@@ -10,7 +10,9 @@ Last reviewed: 2026-07-14
 | --- | --- | --- |
 | Public Convex submission trust boundary | High | Resolved locally; deployment configuration required |
 | Sanity write-token exposure/availability | High | Operational control required |
-| CI and deployed end-to-end coverage | Medium-high | Local tests exist; CI/deployed verification pending |
+| CI and deployed end-to-end coverage | Medium-high | CI configured; remote/deployed verification pending |
+| Transitive production dependency advisories | Medium-high | Exact reviewed baseline enforced in CI |
+| Development runner advisory | Medium | Critical npm rating; dev-only major upgrade deferred |
 | No staff notification workflow | Medium | Accepted for current phase |
 | Lightweight inquiry spam controls | Medium | Atomic and non-bypassable; CAPTCHA remains out of scope |
 | Studio access relies on Sanity auth | Low-medium | Initial policy accepted |
@@ -69,12 +71,13 @@ Controls:
 
 - The repository test command covers capacity, waitlists, direct bypass,
   idempotency, validation, dates, provider failures, and contrast.
-- Phase 11 adds CI gates for install, lint, build, tests, and dependency audit.
+- The repository CI workflow gates locked install, lint, build, tests, and the
+  reviewed production dependency audit baseline on pushes to `main` and pull requests.
 - The deployment checklist requires isolated manual write, OAuth, account, admin,
   and Studio checks before real operational use.
 
-Status: local automated coverage implemented; CI and deployed E2E verification
-remain open.
+Status: local automated coverage and CI configuration implemented; the workflow
+has not run remotely on this unpushed branch, and deployed E2E verification remains open.
 
 ## 4. No staff notification workflow
 
@@ -221,3 +224,43 @@ accepted limitation until inquiry idempotency is explicitly scoped.
 - [ ] Confirm Vercel and Convex secrets are scoped to the intended environments.
 - [ ] Confirm no secret has a `NEXT_PUBLIC_` prefix.
 - [ ] Confirm seed-token and guided-editor token responsibilities are understood.
+
+## 13. Transitive production dependency advisories
+
+Risk:
+The production dependency tree still reports 23 inherited findings: 2 Low,
+16 Moderate, 5 High, and 0 Critical. The High paths are inherited through
+Sanity/Studio and build tooling; no direct dependency is High or Critical, and
+Next.js has no direct advisory.
+
+Controls:
+
+- Convex was updated to 1.42.1 to remove its direct inherited `ws` finding.
+- `scripts/check-production-audit.mjs` accepts only the exact reviewed advisory
+  IDs and current-or-lower counts.
+- CI fails on a new advisory ID, a count regression, a direct High/Critical
+  dependency, or a direct Next.js advisory.
+- Do not use blanket or forced audit remediation; review upstream-compatible
+  package updates individually.
+
+Status: accepted release-candidate risk with a non-permanent CI baseline. Remove
+resolved advisory IDs and lower counts as upstream packages publish fixes.
+
+## 14. Development runner advisory
+
+Risk:
+The full development dependency audit rates `shell-quote` 1.8.3 as Critical.
+It is inherited by the direct dev-only `concurrently` 9.2.1 command runner and
+is absent from `npm audit --omit=dev`.
+
+Controls:
+
+- The package is used only to launch local Next.js and Convex development
+  processes; it is not in the production dependency tree.
+- The production audit and CI release gate remain at zero Critical findings.
+- The available upstream `concurrently` fix crosses to major version 10, so it
+  was not introduced during final verification without a scoped compatibility
+  review.
+
+Status: deferred with justification. Test a `concurrently` 10 upgrade as a
+separate development-tooling change before treating the full dependency tree as clean.

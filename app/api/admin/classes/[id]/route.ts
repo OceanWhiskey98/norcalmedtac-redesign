@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import type { AdminClassFormData } from "@/lib/admin/classes";
 import {
   getAdminClass,
@@ -8,15 +9,6 @@ import {
 } from "@/lib/sanity/admin-write";
 
 export const dynamic = "force-dynamic";
-
-function errorResponse(error: unknown, fallback: string, status = 400) {
-  return NextResponse.json(
-    {
-      message: error instanceof Error && error.message ? error.message : fallback,
-    },
-    { status },
-  );
-}
 
 export async function GET(
   _request: Request,
@@ -45,7 +37,7 @@ export async function GET(
 
     return NextResponse.json({ classItem, instructors });
   } catch (error) {
-    return errorResponse(error, "Class could not be loaded.", 500);
+    return adminErrorResponse(error, "Class could not be loaded.", "class-load");
   }
 }
 
@@ -75,7 +67,6 @@ export async function PATCH(
     const classItem = await updateAdminClass(id, payload);
     return NextResponse.json({ classItem });
   } catch (error) {
-    return errorResponse(error, "Class could not be saved.");
+    return adminErrorResponse(error, "Class could not be saved.", "class-update");
   }
 }
-

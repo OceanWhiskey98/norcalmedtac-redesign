@@ -1,17 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import { getAdminPages } from "@/lib/sanity/page-admin";
 
 export const dynamic = "force-dynamic";
-
-function errorResponse(error: unknown, fallback: string, status = 400) {
-  return NextResponse.json(
-    {
-      message: error instanceof Error && error.message ? error.message : fallback,
-    },
-    { status },
-  );
-}
 
 export async function GET() {
   const auth = await requireAdminToken();
@@ -24,6 +16,6 @@ export async function GET() {
     const pages = await getAdminPages();
     return NextResponse.json({ pages });
   } catch (error) {
-    return errorResponse(error, "Pages could not be loaded.", 500);
+    return adminErrorResponse(error, "Pages could not be loaded.", "pages-list");
   }
 }

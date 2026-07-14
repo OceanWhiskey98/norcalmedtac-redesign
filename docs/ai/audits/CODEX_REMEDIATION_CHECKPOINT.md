@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 9 — Remove unsafe operational read caps (`SCALE-001`)
+- Phase 10a — Bound authenticated admin provider errors (`ERR-001`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -88,6 +88,11 @@
 - Converted account email linking to cursor-based batches rather than silently stopping at 100 records.
 - Added a test with 2,001 legacy active rows proving capacity fails closed.
 - Recorded the scaling decision in ADR-026 and synchronized the risk register.
+- Committed Phase 9 as `b782a9c fix(scale): remove unsafe operational read caps`.
+- Replaced raw provider error serialization across admin class, page, asset, roster, and registration-status routes with bounded staff messages.
+- Kept truncated diagnostic name/message and operation identifiers in server logs only.
+- Removed raw Sanity sync details from the roster warning returned to staff.
+- Added a focused test proving provider details are separated from the public/admin response message.
 
 ## Files modified
 
@@ -151,6 +156,12 @@
 - `convex/account.ts`
 - `app/admin/admin-client.tsx`
 - `app/account/account-client.tsx`
+- `lib/admin/error-response.ts`
+- `lib/admin/error-safety.ts`
+- `lib/admin/error-response.test.ts`
+- `app/api/admin/assets/route.ts`
+- `app/api/admin/pages/route.ts`
+- `app/api/admin/classes/route.ts`
 
 ## Commands run
 
@@ -222,6 +233,12 @@
 - `npm.cmd run lint` (Phase 9)
 - `npm.cmd test` (Phase 9 final)
 - `npm.cmd run build` (Phase 9)
+- `npx.cmd tsc --noEmit` (Phase 10a)
+- `npm.cmd test` (Phase 10a; first test import respected the server-only guard and was moved to the pure safety helper)
+- `npm.cmd run lint` (Phase 10a)
+- Static search for raw admin provider-message serialization
+- `npm.cmd test` (Phase 10a final)
+- `npm.cmd run build` (Phase 10a)
 
 ## Verification results
 
@@ -259,6 +276,8 @@
 - Phase 7d lint and production build passed; all 34 page entries generated with the custom not-found boundary recognized.
 - Node 24 clean install passed; all 45 tests, lint, and the production build passed under Node 24.14.0 with all 34 page entries generated.
 - All 46 tests passed after Phase 9, including the 2,001-row fail-closed capacity case; TypeScript, lint, and production build passed with all 34 page entries.
+- All 47 tests, TypeScript, lint, and production build passed after Phase 10a; all 34 page entries generated.
+- Static review found provider messages only in bounded server diagnostic paths, not response serialization.
 
 ## Unresolved findings
 
@@ -276,6 +295,7 @@
 - `REL-003`: resolved with explicit request deadlines and compact App Router recovery states.
 - `DEPLOY-001`: resolved locally with Node 24 LTS metadata and aligned deployment documentation; live Vercel runtime remains an operator verification item.
 - `SCALE-001`: resolved for silent capacity undercount, dashboard partial totals, account linking, and operational history pagination; legacy over-ceiling data requires explicit migration.
+- `ERR-001`: resolved; authenticated admin responses no longer serialize raw provider errors.
 - All other audit findings remain unresolved and are assigned to later phases.
 
 ## Known risks
@@ -291,4 +311,4 @@
 
 ## Exact next action
 
-- Commit Phase 9 as `fix(scale): remove unsafe operational read caps`, then begin Phase 10 CMS, admin error, and documentation cleanup.
+- Commit Phase 10a as `fix(admin): bound provider error responses`, then commit synchronized CMS semantics, milestone, Studio, account, test, and readiness documentation.

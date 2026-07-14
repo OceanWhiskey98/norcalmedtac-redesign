@@ -1,17 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import { uploadAdminImage } from "@/lib/sanity/page-admin";
 
 export const dynamic = "force-dynamic";
-
-function errorResponse(error: unknown, fallback: string, status = 400) {
-  return NextResponse.json(
-    {
-      message: error instanceof Error && error.message ? error.message : fallback,
-    },
-    { status },
-  );
-}
 
 export async function POST(request: Request) {
   const auth = await requireAdminToken();
@@ -37,6 +29,6 @@ export async function POST(request: Request) {
     const asset = await uploadAdminImage(file);
     return NextResponse.json({ asset }, { status: 201 });
   } catch (error) {
-    return errorResponse(error, "Image could not be uploaded.");
+    return adminErrorResponse(error, "Image could not be uploaded.", "asset-upload");
   }
 }

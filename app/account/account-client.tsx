@@ -390,7 +390,7 @@ function RegistrationSummary({
           <Link className="font-semibold text-charcoal hover:text-medical-red" href={detailHref}>
             {classSummary?.title ?? registration.classSlug}
           </Link>
-          <p className="mt-1 text-xs text-charcoal/58">
+          <p className="mt-1 text-xs text-charcoal/64">
             {classSummary
               ? `${formatClassDate(classSummary.date)} - ${formatClassTime(classSummary)} - ${formatClassLocation(classSummary)} - ${accountClassStatusLabel(classSummary.status)}`
               : `Submitted ${formatDate(registration._creationTime)}`}
@@ -414,7 +414,7 @@ function InquirySummary({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold text-charcoal">{inquiry.fullName}</p>
-          <p className="mt-1 text-xs text-charcoal/58">
+          <p className="mt-1 text-xs text-charcoal/64">
             {formatDate(inquiry._creationTime)}
           </p>
         </div>

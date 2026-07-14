@@ -483,7 +483,7 @@ export function ClassRegistrationForm({
                 ? submitLabel
                 : `${submitLabel} - ${formatCurrency(total)}`}
           </Button>
-          <p className="text-sm leading-6 text-charcoal/58">
+          <p className="text-sm leading-6 text-charcoal/64">
             {isWaitlist
               ? "After submission, your waitlist request is saved. No payment is collected."
               : "After submission, your registration request is saved and this page shows preparation details. No payment is collected."}

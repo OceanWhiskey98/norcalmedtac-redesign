@@ -784,7 +784,7 @@ function ClassPreview({ classItem }: { classItem: AdminClassFormData }) {
 function PreviewField({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-charcoal/55">{label}</dt>
+      <dt className="text-charcoal/64">{label}</dt>
       <dd className="text-right font-semibold text-charcoal">{value}</dd>
     </div>
   );

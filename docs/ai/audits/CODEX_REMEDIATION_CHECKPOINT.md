@@ -9,7 +9,7 @@
 
 ## Current phase
 
-- Phase 7a — Align public validation limits (`API-001`)
+- Phase 7b — Correct confirmed accessibility contrast (`A11Y-001`, `A11Y-002`)
 - Status: complete; ready to commit
 
 ## Completed changes
@@ -63,6 +63,10 @@
 - Added focused bounded-JSON tests for valid input, wrong content type, oversized requests, and protected fields.
 - Added field-level mapping for authoritative validation messages across all three public forms.
 - Associated relevant errors with native fields through `aria-invalid` and `aria-describedby`, focused the first mapped field, preserved the general form alert, and visibly marked required/optional fields.
+- Committed Phase 7a as `9ed2314 fix(forms): align validation limits and field errors`.
+- Raised confirmed low-contrast small-text colors on light and dark surfaces while preserving the existing visual hierarchy.
+- Added WCAG contrast calculations covering charcoal text on white/off-white and off-white text on dark surfaces.
+- Confirmed no public/app small-text classes remain in the audited failing charcoal or off-white opacity ranges.
 
 ## Files modified
 
@@ -107,6 +111,9 @@
 - `lib/http/bounded-json.test.ts`
 - `lib/forms/field-errors.ts`
 - `lib/forms/field-errors.test.ts`
+- `lib/accessibility/contrast.test.ts`
+- `components/layout/footer.tsx`
+- `components/domain/class-card.tsx`
 
 ## Commands run
 
@@ -160,6 +167,9 @@
 - `npm.cmd test` (Phase 7a final)
 - `npm.cmd run lint` (Phase 7a final)
 - `npm.cmd run build` (Phase 7a)
+- `npm.cmd test` (Phase 7b)
+- `npm.cmd run lint` (Phase 7b)
+- Static search for remaining audited low-opacity text classes
 
 ## Verification results
 
@@ -192,6 +202,7 @@
 - React best-practices review found no new component-structure, hook, accessibility, or state-management violations in the edited form components.
 - All 41 tests passed after Phase 7a; TypeScript and lint checks passed.
 - All 43 tests passed after field-error association; final TypeScript, lint, and production build passed with all 34 page entries generated.
+- All 45 tests passed after contrast correction; lint passed; the targeted class search returned no remaining matches.
 
 ## Unresolved findings
 
@@ -200,6 +211,8 @@
 - `SEC-001` direct public Convex write bypass: resolved locally.
 - `INQ-001`, `PRIV-001`, and `MAINT-001`: resolved for the submission boundary.
 - `API-001`: resolved locally across browser hints, Next.js routes, and the authoritative Convex boundary.
+- `A11Y-001`: resolved for the confirmed failing small-text color combinations.
+- `A11Y-002`: resolved for public registration, contact, and group-training forms.
 - `REG-001` idempotency/duplicate-policy portion: resolved.
 - `REL-001` Pacific business-date filtering: resolved.
 - `REL-002`: provider-outage handling resolved for public submission and registration-availability paths.
@@ -219,4 +232,4 @@
 
 ## Exact next action
 
-- Commit Phase 7a as `fix(forms): align validation limits and field errors`, then correct confirmed small-text contrast tokens.
+- Commit Phase 7b as `fix(a11y): correct contrast and error associations`, then restore the canonical upcoming-classes navigation CTA.

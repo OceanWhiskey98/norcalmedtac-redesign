@@ -29,7 +29,7 @@ export function Footer() {
           </p>
         </div>
         <nav aria-label="Training links">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-off-white/45">Training</p>
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-off-white/58">Training</p>
           <ul className="space-y-3 text-sm text-off-white/72">
             {trainingLinks.map((item) => (
               <li key={item.href}>
@@ -41,7 +41,7 @@ export function Footer() {
           </ul>
         </nav>
         <nav aria-label="Organization links">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-off-white/45">Organization</p>
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-off-white/58">Organization</p>
           <ul className="space-y-3 text-sm text-off-white/72">
             {organizationLinks.map((item) => (
               <li key={item.href}>
@@ -54,7 +54,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="border-t border-white/8">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-off-white/42 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-off-white/58 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
           <p>© {new Date().getFullYear()} NorCal MedTac.</p>
           <p>Training registrations are separate from merchandise purchases.</p>
         </div>

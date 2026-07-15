@@ -195,7 +195,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
                                   </div>
                                 </dl>
                                 {shouldShowLiveSeatCount(trainingClass.status) ? (
-                                  <p className="mt-3 text-sm text-charcoal/58">
+                                  <p className="mt-3 text-sm text-charcoal/64">
                                     {trainingClass.seatsAvailable}{" "}
                                     {trainingClass.seatsAvailable === 1
                                       ? "seat"

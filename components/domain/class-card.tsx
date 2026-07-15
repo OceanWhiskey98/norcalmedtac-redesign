@@ -55,7 +55,7 @@ export function ClassCard({ trainingClass }: ClassCardProps) {
           </p>
         </div>
         <div className="h-px bg-charcoal/10" />
-        <dl className="grid gap-2.5 text-sm leading-relaxed text-charcoal/58">
+        <dl className="grid gap-2.5 text-sm leading-relaxed text-charcoal/64">
           <div className="flex justify-between gap-4">
             <dt>Date</dt>
             <dd className="font-medium tabular-nums text-charcoal/82">

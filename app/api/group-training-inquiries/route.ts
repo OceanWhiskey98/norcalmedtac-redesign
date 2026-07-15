@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
-import { fetchMutation, fetchQuery } from "convex/nextjs";
-import { api } from "@/convex/_generated/api";
+import { postConvexSubmission } from "@/lib/convex/submission-client";
+import { readBoundedJsonObject } from "@/lib/http/bounded-json";
 import {
-  getIpHash,
+  getClientIp,
   getUserAgent,
   hasSpamSignal,
   isNonEmptyString,
@@ -167,16 +167,26 @@ function parseGroupTrainingInquiryPayload(
 }
 
 export async function POST(request: Request) {
-  let body: GroupTrainingInquiryRequestBody;
-
-  try {
-    body = (await request.json()) as GroupTrainingInquiryRequestBody;
-  } catch {
+  const requestBody = await readBoundedJsonObject(request, [
+    "elapsedMs",
+    "email",
+    "fullName",
+    "groupSize",
+    "honeypot",
+    "location",
+    "message",
+    "organization",
+    "phone",
+    "preferredDateRange",
+    "trainingType",
+  ]);
+  if (!requestBody.ok) {
     return NextResponse.json(
-      { message: "Invalid inquiry request." },
-      { status: 400 },
+      { message: requestBody.message },
+      { status: requestBody.status },
     );
   }
+  const body = requestBody.body as GroupTrainingInquiryRequestBody;
 
   if (hasSpamSignal(body.honeypot, body.elapsedMs)) {
     return NextResponse.json(
@@ -194,47 +204,47 @@ export async function POST(request: Request) {
     );
   }
 
-  const ipHash = getIpHash(request);
+  const clientIp = getClientIp(request);
   const userAgent = getUserAgent(request);
 
-  const rateLimited = await fetchQuery(api.submissions.isInquiryRateLimited, {
-    tableName: "groupTrainingInquiries",
-    ipHash,
-  });
-
-  if (rateLimited) {
-    return NextResponse.json(
-      { message: "Too many inquiry submissions. Please try again shortly." },
-      { status: 429 },
-    );
-  }
-
   const authToken = await convexAuthNextjsToken();
-  let inquiryId: string;
+  let submission;
   try {
-    const mutationArgs = {
+    submission = await postConvexSubmission(
+      "api/submissions/group-training",
+      {
       ...parsedPayload.inquiry,
       userAgent,
-      ipHash,
-    };
-    inquiryId = authToken
-      ? await fetchMutation(api.submissions.createGroupTrainingInquiry, mutationArgs, {
-          token: authToken,
-        })
-      : await fetchMutation(api.submissions.createGroupTrainingInquiry, mutationArgs);
+      },
+      { authToken, clientIp },
+    );
   } catch (error) {
     console.error("Convex group training inquiry insert failed.", error);
 
     return NextResponse.json(
-      { message: "Inquiry could not be saved." },
-      { status: 500 },
+      { message: "Inquiry is temporarily unavailable." },
+      { status: 503 },
     );
+  }
+
+  if (submission.status < 200 || submission.status >= 300) {
+    const message =
+      typeof submission.body.message === "string"
+        ? submission.body.message
+        : "Inquiry could not be saved.";
+    const status = [400, 429, 503].includes(submission.status)
+      ? submission.status
+      : 500;
+    return NextResponse.json({ message }, { status });
   }
 
   return NextResponse.json(
     {
       message: "Group training inquiry received.",
-      inquiryId,
+      inquiryId:
+        typeof submission.body.inquiryId === "string"
+          ? submission.body.inquiryId
+          : null,
     },
     { status: 201 },
   );

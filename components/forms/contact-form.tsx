@@ -5,6 +5,16 @@ import { useConvexAuth } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
+import {
+  fetchWithTimeout,
+  RequestTimeoutError,
+} from "@/lib/http/fetch-with-timeout";
+import { PUBLIC_FORM_LIMITS } from "@/lib/forms/public-form-limits";
+import {
+  focusPublicFieldError,
+  matchPublicFieldError,
+  type PublicFieldError,
+} from "@/lib/forms/field-errors";
 
 function setFormValue(
   form: HTMLFormElement | null,
@@ -23,6 +33,7 @@ export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<PublicFieldError | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [inquiryId, setInquiryId] = useState<string | null>(null);
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
@@ -46,6 +57,7 @@ export function ContactForm() {
         setSubmitted(false);
         setInquiryId(null);
         setErrorMessage(null);
+        setFieldError(null);
         setSuccessMessage(null);
 
         const formElement = event.currentTarget;
@@ -61,7 +73,7 @@ export function ContactForm() {
         };
 
         try {
-          const response = await fetch("/api/contact-inquiries", {
+          const response = await fetchWithTimeout("/api/contact-inquiries", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -84,9 +96,22 @@ export function ContactForm() {
           formElement.reset();
           setFormStartedAt(Date.now());
         } catch (error) {
-          setErrorMessage(
-            error instanceof Error ? error.message : "Inquiry could not be sent.",
-          );
+          const message =
+            error instanceof RequestTimeoutError
+              ? "The request timed out. Your message is still here; please try again."
+              : error instanceof Error
+                ? error.message
+                : "Inquiry could not be sent.";
+          const nextFieldError = matchPublicFieldError(message, [
+            "email",
+            "fullName",
+            "message",
+            "phone",
+            "trainingInterest",
+          ]);
+          setErrorMessage(message);
+          setFieldError(nextFieldError);
+          focusPublicFieldError(formRef.current, nextFieldError);
         } finally {
           setIsSubmitting(false);
         }
@@ -158,16 +183,51 @@ export function ContactForm() {
             className="grid gap-2 text-sm font-semibold text-charcoal"
             key={field.name}
           >
-            {field.label}
+            <span>
+              {field.label}{" "}
+              <span className="font-normal">
+                ({field.required ? "Required" : "Optional"})
+              </span>
+            </span>
             <input
+              aria-describedby={
+                fieldError?.name === field.name
+                  ? `${field.name}-error`
+                  : undefined
+              }
+              aria-invalid={fieldError?.name === field.name || undefined}
               autoComplete={field.autoComplete}
               className="min-h-11 rounded-lg border border-charcoal/20 bg-white px-3 text-sm outline-none transition-colors focus:border-medical-red focus:ring-2 focus:ring-medical-red/12"
               defaultValue={field.defaultValue}
+              maxLength={
+                field.name === "email"
+                  ? PUBLIC_FORM_LIMITS.email
+                  : field.name === "phone"
+                    ? PUBLIC_FORM_LIMITS.phone
+                    : field.name === "trainingInterest"
+                      ? PUBLIC_FORM_LIMITS.trainingInterest
+                      : PUBLIC_FORM_LIMITS.fullName
+              }
+              minLength={
+                field.name === "fullName"
+                  ? 2
+                  : field.name === "phone"
+                    ? 7
+                    : undefined
+              }
               name={field.name}
               placeholder={field.label}
               required={field.required}
               type={field.type}
             />
+            {fieldError?.name === field.name ? (
+              <span
+                className="text-sm font-medium text-medical-red"
+                id={`${field.name}-error`}
+              >
+                {fieldError.message}
+              </span>
+            ) : null}
           </label>
         ))}
       </div>
@@ -182,13 +242,29 @@ export function ContactForm() {
         />
       </div>
       <label className="mt-4 grid gap-2 text-sm font-semibold text-charcoal">
-        Message
+        <span>
+          Message <span className="font-normal">(Required)</span>
+        </span>
         <textarea
+          aria-describedby={
+            fieldError?.name === "message" ? "contact-message-error" : undefined
+          }
+          aria-invalid={fieldError?.name === "message" || undefined}
           className="min-h-32 rounded-lg border border-charcoal/20 bg-white p-3 text-sm outline-none transition-colors focus:border-medical-red focus:ring-2 focus:ring-medical-red/12"
           name="message"
+          maxLength={PUBLIC_FORM_LIMITS.contactMessage}
+          minLength={10}
           placeholder="How can NorCal MedTac help?"
           required
         />
+        {fieldError?.name === "message" ? (
+          <span
+            className="text-sm font-medium text-medical-red"
+            id="contact-message-error"
+          >
+            {fieldError.message}
+          </span>
+        ) : null}
       </label>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button disabled={isSubmitting} type="submit">

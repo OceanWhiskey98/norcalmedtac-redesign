@@ -23,6 +23,9 @@ The documentation index is at `docs/README.md`.
 
 ## Development
 
+Use Node.js 24 LTS for local development, CI, and deployment. The repository
+declares `24.x` in `package.json`; version managers can use `.nvmrc`.
+
 ```powershell
 npm install
 npm.cmd run dev
@@ -36,13 +39,17 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Validation
 
 ```powershell
+npx.cmd tsc --noEmit
 npm.cmd run lint
+npm.cmd test
 npm.cmd run build
+npm.cmd run audit:production
 ```
 
-No automated test suite is currently configured. Build, lint, and the manual
-smoke checks in `docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` are the current
-validation gates.
+The standard gate runs 63 Vitest tests and 5 Sanity environment tests. They
+cover critical local security boundaries and correctness rules.
+The manual connected-environment smoke checks in
+`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` remain required before release.
 
 ## Environment
 
@@ -57,12 +64,22 @@ Important distinctions:
 
 - `CONVEX_DEPLOY_KEY` is a build/deployment credential. It is not a request-time
   service-role key.
-- Public Next.js form routes call native Convex functions.
+- Public Next.js form routes are the browser-facing submission endpoints.
+- Public form writes use server-authenticated Convex HTTP Actions, which resolve
+  authoritative class data and call private internal mutations. The shared
+  submission secret must be configured in both Vercel and Convex.
 - `SANITY_API_WRITE_TOKEN` is required by the guided `/admin/classes` and
   `/admin/pages` editors in the Next.js runtime. It is also used by the explicit
   seed workflow. Public Sanity reads and Studio authentication do not require it.
+- Sanity Studio and CLI require explicit `NEXT_PUBLIC_SANITY_PROJECT_ID` and
+  `NEXT_PUBLIC_SANITY_DATASET` values. They never default to a production
+  target, and Studio shows the active project/dataset in its title.
+- If both public Sanity identifiers are intentionally omitted, the public site
+  continues to use local fallback content; Studio and Sanity CLI remain blocked.
 - Google OAuth, JWT, admin allowlist, and Convex site URL values belong on the
   Convex deployment.
+- `INQUIRY_IP_HASH_SALT` belongs in every intended Convex deployment because the
+  Convex HTTP Action performs hashing and rate enforcement.
 - Never commit `.env.local` or expose server-only values to client code.
 
 ## Current architecture
@@ -70,7 +87,8 @@ Important distinctions:
 - Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS 4
 - Sanity CMS for editable public content
 - Local fallback content in `lib/data.ts`
-- Native Convex tables and transactional mutations for registrations and inquiries
+- Server-authenticated Convex HTTP Actions and private transactional mutations
+  for registrations and inquiries
 - Convex Auth with Google OAuth for public accounts and staff access
 - Server-side Next.js API routes as the intended public form boundary
 - Guided staff tools under `/admin`
@@ -111,6 +129,8 @@ See `docs/operations/CONVEX_WORKFLOW.md`.
 - Full and closed classes block normal registration.
 - Active capacity counts `pending` and `confirmed` seats.
 - Waitlist requests bypass normal capacity checks.
+- Browser retries reuse an opaque request key so the same submission creates one
+  registration; a later intentional registration receives a new key.
 - No payment is collected; stored payment state remains `unpaid`.
 
 ## Public accounts
@@ -150,5 +170,5 @@ Use `SANITY_SEEDING.md` only for the explicit fallback-content seed workflow.
 - No email or SMS notification automation
 - No CAPTCHA/Turnstile
 - No real merchandise checkout or inventory management
-- No automated test suite
+- No deployed end-to-end write or browser automation
 - Local fallback content remains mandatory

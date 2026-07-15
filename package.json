@@ -2,6 +2,9 @@
   "name": "norcalmedtac-redesign",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "concurrently -k -n next,convex -c blue,green \"npm.cmd run dev:next\" \"npm.cmd run dev:convex\"",
     "dev:next": "next dev",
@@ -9,6 +12,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "npm run test:vitest && npm run test:sanity",
+    "test:vitest": "vitest run",
+    "test:sanity": "node --test sanity/environment.test.mjs",
+    "audit:production": "node scripts/check-production-audit.mjs",
+    "test:convex": "vitest run convex/submissions.test.ts",
+    "test:dates": "vitest run lib/dates/pacific-business-date.test.ts",
     "sanity:seed:fallback": "node scripts/seed-sanity-fallback.mjs",
     "sanity:seed:fallback:dry": "node scripts/seed-sanity-fallback.mjs --dry-run"
   },
@@ -16,8 +25,8 @@
     "@auth/core": "^0.37.0",
     "@convex-dev/auth": "^0.0.92",
     "@sanity/client": "^7.22.0",
-    "convex": "^1.37.0",
-    "next": "16.2.4",
+    "convex": "^1.42.1",
+    "next": "16.2.10",
     "next-sanity": "^12.3.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -25,14 +34,17 @@
     "styled-components": "^6.4.1"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "concurrently": "^9.2.1",
+    "convex-test": "0.0.54",
     "eslint": "^9",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "4.1.10"
   }
 }

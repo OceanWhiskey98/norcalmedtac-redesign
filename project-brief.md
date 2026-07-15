@@ -1161,6 +1161,7 @@ CMS behavior:
 
 - Sanity provides editable content.
 - Local fallback data keeps the public site functional if CMS content is missing or unavailable.
+- A nonempty published Sanity collection replaces its matching local fallback collection; the two sources are not merged.
 - `/studio` is the editing interface and should remain isolated from public marketing chrome.
 - `/admin/pages` and `/admin/classes` are the routine guided editing surfaces.
 
@@ -1174,7 +1175,7 @@ Account and staff behavior:
 Known limitations:
 
 - Registration seat enforcement uses transactional Convex mutation checks.
-- `/studio` production access policy should be decided before launch.
+- `/studio` remains publicly routable and relies on Sanity authentication under the accepted initial access policy.
 - Staff operations are available through `/admin`; notification automation is not implemented.
 - Documentation must stay synced with runtime behavior.
 

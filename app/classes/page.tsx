@@ -154,13 +154,13 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                   </p>
                   <dl className="mt-7 grid gap-x-8 gap-y-4 border-y border-charcoal/10 py-6 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-charcoal/56">Date</dt>
+                      <dt className="text-charcoal/64">Date</dt>
                       <dd className="mt-1 font-semibold tabular-nums text-charcoal">
                         {formatClassDate(featuredClass.date)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-charcoal/56">Time</dt>
+                      <dt className="text-charcoal/64">Time</dt>
                       <dd className="mt-1 font-semibold tabular-nums text-charcoal">
                         {formatClassTimeRange(
                           featuredClass.startTime,
@@ -169,13 +169,13 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-charcoal/56">Location</dt>
+                      <dt className="text-charcoal/64">Location</dt>
                       <dd className="mt-1 font-semibold text-charcoal">
                         {featuredClass.locationCity}, {featuredClass.locationState}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-charcoal/56">Price</dt>
+                      <dt className="text-charcoal/64">Price</dt>
                       <dd className="mt-1 font-semibold tabular-nums text-charcoal">
                         {formatCurrency(featuredClass.price)}
                       </dd>

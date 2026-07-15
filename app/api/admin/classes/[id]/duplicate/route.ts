@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import {
   duplicateAdminClassPayload,
   listAdminClassInstructors,
@@ -34,15 +35,10 @@ export async function GET(
 
     return NextResponse.json({ classItem, instructors });
   } catch (error) {
-    return NextResponse.json(
-      {
-        message:
-          error instanceof Error && error.message
-            ? error.message
-            : "Class could not be duplicated.",
-      },
-      { status: 500 },
+    return adminErrorResponse(
+      error,
+      "Class could not be duplicated.",
+      "class-duplicate",
     );
   }
 }
-

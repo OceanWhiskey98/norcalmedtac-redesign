@@ -1,7 +1,7 @@
 import { defineCliConfig } from "sanity/cli";
+import { requireSanityTarget } from "./sanity/environment.mjs";
 
-const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "g3igmils";
-const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production";
+const { projectId, dataset } = requireSanityTarget();
 
 export default defineCliConfig({
   api: {

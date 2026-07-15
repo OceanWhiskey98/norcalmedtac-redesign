@@ -2,7 +2,7 @@
 
 Status: active reusable checklist
 
-Last reviewed: 2026-07-12
+Last reviewed: 2026-07-14
 
 The previous recorded production verification was 2026-05-03. Treat it as
 historical evidence, not current proof. Rerun this checklist after material code,
@@ -19,16 +19,24 @@ Related sources:
 ## 1. Repository and validation
 
 - [ ] Intended branch and working tree confirmed.
+- [ ] Local, CI, and Vercel runtime is Node.js 24 LTS as declared by the repository.
+- [ ] `npm.cmd ci` succeeds from the committed lockfile.
 - [ ] `npm.cmd run lint` passes.
 - [ ] `npm.cmd run build` passes.
+- [ ] `npm.cmd test` passes.
+- [ ] `npm.cmd audit --omit=dev` is reviewed and `npm.cmd run audit:production` passes.
+- [ ] Full development-tree audit findings are reviewed separately; the deferred
+      dev-only `concurrently`/`shell-quote` advisory is accepted or remediated.
+- [ ] CI passes on the exact candidate commit.
 - [ ] Warnings are reviewed and newly introduced warnings are understood.
 - [ ] No debug logs or temporary UI remain.
 - [ ] No `.env.local`, token, secret, private export, or sensitive screenshot is tracked.
 - [ ] Documentation reflects behavior changed by the release.
 - [ ] Manual verification date and deployed commit are recorded in the release notes.
 
-There is no automated test suite. Manual checks below are required until focused
-test coverage is added.
+Focused automated tests cover submission boundaries, retries, Pacific dates,
+request limits/timeouts, and contrast. Manual deployed checks remain required
+for connected environment and browser behavior.
 
 ## 2. Environment
 
@@ -36,7 +44,8 @@ Verify against `docs/operations/ENVIRONMENT_MATRIX.md`.
 
 - [ ] Vercel Production and Preview point to the intended Sanity project/dataset.
 - [ ] Vercel Production and Preview point to the intended Convex deployment.
-- [ ] `INQUIRY_IP_HASH_SALT` is set in deployed Next.js environments.
+- [ ] `INQUIRY_IP_HASH_SALT` is set in every intended Convex deployment because
+      the Convex HTTP Action performs hashing and atomic rate enforcement.
 - [ ] `SANITY_REVALIDATE_SECRET` is set and matches the webhook.
 - [ ] `SANITY_API_WRITE_TOKEN` is set where guided admin editing is enabled.
 - [ ] Sanity write-token permissions are limited and current.
@@ -53,6 +62,7 @@ Verify against `docs/operations/ENVIRONMENT_MATRIX.md`.
 
 Application tables:
 
+- [ ] `classSeatUsage`
 - [ ] `registrations`
 - [ ] `registrationAdminNotes`
 - [ ] `contactInquiries`
@@ -74,8 +84,13 @@ Function behavior:
 
 Trust-boundary acceptance:
 
-- [ ] The direct-public-Convex-function risk in `KNOWN_RISKS.md` is explicitly
-      accepted for this release or resolved by an approved hardening change.
+- [ ] Public submission writes are reachable only through authenticated Convex
+      HTTP Actions and private internal mutations.
+- [ ] Matching `CONVEX_SUBMISSION_SECRET` values are configured in Vercel and Convex.
+- [ ] Legacy classes initialize `classSeatUsage` safely or have an explicit
+      reconciliation plan if over the documented ceiling.
+- [ ] Existing seat counters are reconciled before high-volume registration if
+      data may have been edited outside application mutations.
 
 ## 4. Sanity readiness
 

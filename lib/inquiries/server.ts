@@ -1,7 +1,6 @@
-import { createHash } from "crypto";
+import "server-only";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const defaultIpHashSalt = "norcalmedtac-inquiry";
 const maxUserAgentLength = 512;
 
 export function isNonEmptyString(value: unknown): value is string {
@@ -40,7 +39,7 @@ export function getUserAgent(request: Request): string | null {
   return normalized.slice(0, maxUserAgentLength);
 }
 
-function getClientIp(request: Request): string | null {
+export function getClientIp(request: Request): string | null {
   const forwardedFor = request.headers.get("x-forwarded-for");
 
   if (forwardedFor) {
@@ -52,18 +51,6 @@ function getClientIp(request: Request): string | null {
 
   const realIp = request.headers.get("x-real-ip");
   return realIp?.trim() ? realIp.trim() : null;
-}
-
-export function getIpHash(request: Request): string | null {
-  const ip = getClientIp(request);
-
-  if (!ip) {
-    return null;
-  }
-
-  const salt = process.env.INQUIRY_IP_HASH_SALT ?? defaultIpHashSalt;
-
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
 }
 
 export function hasSpamSignal(

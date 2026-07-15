@@ -4,6 +4,13 @@ import type { Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
 import { getAllowedAdminEmails } from "./adminAllowlist";
+import {
+  adjustClassSeatUsage,
+  LEGACY_ACTIVE_ROWS_PER_STATUS_LIMIT,
+  readClassSeatUsage,
+} from "./capacity";
+
+const DASHBOARD_COUNT_LIMIT = 1000;
 
 const registrationStatusValidator = v.union(
   v.literal("pending"),
@@ -99,27 +106,27 @@ export const dashboard = query({
         .withIndex("by_registrationStatus", (q) =>
           q.eq("registrationStatus", "pending"),
         )
-        .take(1000),
+        .take(DASHBOARD_COUNT_LIMIT + 1),
       ctx.db
         .query("registrations")
         .withIndex("by_registrationStatus", (q) =>
           q.eq("registrationStatus", "confirmed"),
         )
-        .take(1000),
+        .take(DASHBOARD_COUNT_LIMIT + 1),
       ctx.db
         .query("registrations")
         .withIndex("by_registrationStatus", (q) =>
           q.eq("registrationStatus", "waitlist_requested"),
         )
-        .take(1000),
+        .take(DASHBOARD_COUNT_LIMIT + 1),
       ctx.db
         .query("contactInquiries")
         .withIndex("by_status", (q) => q.eq("status", "new"))
-        .take(1000),
+        .take(DASHBOARD_COUNT_LIMIT + 1),
       ctx.db
         .query("groupTrainingInquiries")
         .withIndex("by_status", (q) => q.eq("status", "new"))
-        .take(1000),
+        .take(DASHBOARD_COUNT_LIMIT + 1),
       ctx.db.query("registrations").order("desc").take(5),
       ctx.db.query("contactInquiries").order("desc").take(5),
       ctx.db.query("groupTrainingInquiries").order("desc").take(5),
@@ -127,11 +134,18 @@ export const dashboard = query({
 
     return {
       counts: {
-        confirmedRegistrations: confirmedRegistrations.length,
-        newContactInquiries: newContactInquiries.length,
-        newGroupTrainingInquiries: newGroupTrainingInquiries.length,
-        pendingRegistrations: pendingRegistrations.length,
-        waitlistRequests: waitlistRequests.length,
+        confirmedRegistrations: Math.min(confirmedRegistrations.length, DASHBOARD_COUNT_LIMIT),
+        newContactInquiries: Math.min(newContactInquiries.length, DASHBOARD_COUNT_LIMIT),
+        newGroupTrainingInquiries: Math.min(newGroupTrainingInquiries.length, DASHBOARD_COUNT_LIMIT),
+        pendingRegistrations: Math.min(pendingRegistrations.length, DASHBOARD_COUNT_LIMIT),
+        waitlistRequests: Math.min(waitlistRequests.length, DASHBOARD_COUNT_LIMIT),
+      },
+      partialCounts: {
+        confirmedRegistrations: confirmedRegistrations.length > DASHBOARD_COUNT_LIMIT,
+        newContactInquiries: newContactInquiries.length > DASHBOARD_COUNT_LIMIT,
+        newGroupTrainingInquiries: newGroupTrainingInquiries.length > DASHBOARD_COUNT_LIMIT,
+        pendingRegistrations: pendingRegistrations.length > DASHBOARD_COUNT_LIMIT,
+        waitlistRequests: waitlistRequests.length > DASHBOARD_COUNT_LIMIT,
       },
       recentContactInquiries,
       recentGroupTrainingInquiries,
@@ -197,15 +211,24 @@ async function getRosterByClassSlug(ctx: QueryCtx | MutationCtx, classSlug: stri
         q.eq("classSlug", classSlug).eq("registrationStatus", "confirmed"),
       )
       .order("asc")
-      .take(2000),
+      .take(LEGACY_ACTIVE_ROWS_PER_STATUS_LIMIT + 1),
     ctx.db
       .query("registrations")
       .withIndex("by_classSlug_and_registrationStatus", (q) =>
         q.eq("classSlug", classSlug).eq("registrationStatus", "waitlist_requested"),
       )
       .order("asc")
-      .take(2000),
+      .take(LEGACY_ACTIVE_ROWS_PER_STATUS_LIMIT + 1),
   ]);
+
+  if (
+    confirmed.length > LEGACY_ACTIVE_ROWS_PER_STATUS_LIMIT ||
+    waitlist.length > LEGACY_ACTIVE_ROWS_PER_STATUS_LIMIT
+  ) {
+    throw new ConvexError(
+      "This roster exceeds the supported view size. Use a paginated registration view.",
+    );
+  }
 
   const activeConfirmed = confirmed.filter((row) => !row.canceledAt);
   const activeWaitlist = waitlist.filter((row) => !row.canceledAt);
@@ -256,15 +279,27 @@ export const promoteWaitlistRegistration = mutation({
       throw new ConvexError("Class capacity is required to promote from waitlist.");
     }
 
-    const roster = await getRosterByClassSlug(ctx, registration.classSlug);
+    const usage = await readClassSeatUsage(ctx, registration.classSlug);
+    if (usage.status === "unavailable") {
+      throw new ConvexError("Class capacity is temporarily unavailable.");
+    }
 
     if (
       !args.overrideCapacity &&
-      roster.confirmedSeatCount + registration.seats > args.classCapacity
+      usage.activeSeats + registration.seats > args.classCapacity
     ) {
       throw new ConvexError(
         "Promoting this waitlist request would exceed capacity. Use the explicit over-capacity action if needed.",
       );
+    }
+
+    const adjusted = await adjustClassSeatUsage(
+      ctx,
+      registration.classSlug,
+      registration.seats,
+    );
+    if (adjusted.status === "unavailable") {
+      throw new ConvexError("Class capacity is temporarily unavailable.");
     }
 
     await ctx.db.patch(args.id, {
@@ -297,6 +332,15 @@ export const dropConfirmedRegistration = mutation({
 
     if (registration.classSlug !== args.classSlug) {
       throw new ConvexError("Registration does not belong to this class.");
+    }
+
+    const adjusted = await adjustClassSeatUsage(
+      ctx,
+      registration.classSlug,
+      -registration.seats,
+    );
+    if (adjusted.status === "unavailable") {
+      throw new ConvexError("Class capacity is temporarily unavailable.");
     }
 
     await ctx.db.patch(args.id, {
@@ -366,36 +410,43 @@ export const updateRegistrationStatus = mutation({
       throw new ConvexError("Registration not found.");
     }
 
-    if (args.status === "confirmed") {
+    const currentConsumesCapacity =
+      !registration.canceledAt &&
+      (registration.registrationStatus === "pending" ||
+        registration.registrationStatus === "confirmed");
+    const nextConsumesCapacity =
+      args.status === "pending" || args.status === "confirmed";
+
+    if (!currentConsumesCapacity && nextConsumesCapacity) {
       if (
         typeof args.classCapacity !== "number" ||
         !Number.isFinite(args.classCapacity) ||
         args.classCapacity < 0
       ) {
-        throw new ConvexError("Class capacity is required to confirm.");
+        throw new ConvexError("Class capacity is required to activate a registration.");
       }
 
-      const pendingRows = await ctx.db
-        .query("registrations")
-        .withIndex("by_classSlug_and_registrationStatus", (q) =>
-          q.eq("classSlug", registration.classSlug).eq("registrationStatus", "pending"),
-        )
-        .take(2000);
-      const confirmedRows = await ctx.db
-        .query("registrations")
-        .withIndex("by_classSlug_and_registrationStatus", (q) =>
-          q.eq("classSlug", registration.classSlug).eq("registrationStatus", "confirmed"),
-        )
-        .take(2000);
+      const usage = await readClassSeatUsage(ctx, registration.classSlug);
+      if (usage.status === "unavailable") {
+        throw new ConvexError("Class capacity is temporarily unavailable.");
+      }
 
-      const activeSeats = [...pendingRows, ...confirmedRows].reduce(
-        (total, row) =>
-          row._id === args.id || row.canceledAt ? total : total + row.seats,
-        0,
+      if (usage.activeSeats + registration.seats > args.classCapacity) {
+        throw new ConvexError("Activating this registration would exceed capacity.");
+      }
+    }
+
+    const seatDelta =
+      (nextConsumesCapacity ? registration.seats : 0) -
+      (currentConsumesCapacity ? registration.seats : 0);
+    if (seatDelta !== 0) {
+      const adjusted = await adjustClassSeatUsage(
+        ctx,
+        registration.classSlug,
+        seatDelta,
       );
-
-      if (activeSeats + registration.seats > args.classCapacity) {
-        throw new ConvexError("Confirming this registration would exceed capacity.");
+      if (adjusted.status === "unavailable") {
+        throw new ConvexError("Class capacity is temporarily unavailable.");
       }
     }
 

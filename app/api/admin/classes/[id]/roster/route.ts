@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import { getAdminClass } from "@/lib/sanity/admin-write";
 
 export const dynamic = "force-dynamic";
@@ -36,10 +37,6 @@ export async function GET(
 
     return NextResponse.json({ classItem, roster });
   } catch (error) {
-    const message =
-      error instanceof Error && error.message
-        ? error.message
-        : "Roster could not be loaded.";
-    return NextResponse.json({ message }, { status: 500 });
+    return adminErrorResponse(error, "Roster could not be loaded.", "roster-load");
   }
 }

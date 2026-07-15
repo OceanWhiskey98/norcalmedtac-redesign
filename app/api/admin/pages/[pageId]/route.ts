@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import {
   getAdminPage,
   updateAdminPage,
@@ -11,15 +12,6 @@ export const dynamic = "force-dynamic";
 type AdminPageRouteContext = {
   params: Promise<{ pageId: string }>;
 };
-
-function errorResponse(error: unknown, fallback: string, status = 400) {
-  return NextResponse.json(
-    {
-      message: error instanceof Error && error.message ? error.message : fallback,
-    },
-    { status },
-  );
-}
 
 export async function GET(_request: Request, context: AdminPageRouteContext) {
   const auth = await requireAdminToken();
@@ -39,7 +31,7 @@ export async function GET(_request: Request, context: AdminPageRouteContext) {
 
     return NextResponse.json(page);
   } catch (error) {
-    return errorResponse(error, "Page content could not be loaded.", 500);
+    return adminErrorResponse(error, "Page content could not be loaded.", "page-load");
   }
 }
 
@@ -71,6 +63,6 @@ export async function PATCH(request: Request, context: AdminPageRouteContext) {
 
     return NextResponse.json(page);
   } catch (error) {
-    return errorResponse(error, "Page content could not be saved.");
+    return adminErrorResponse(error, "Page content could not be saved.", "page-update");
   }
 }

@@ -5,6 +5,13 @@ import { v } from "convex/values";
 export default defineSchema({
   ...authTables,
 
+  classSeatUsage: defineTable({
+    activeSeats: v.number(),
+    classSlug: v.string(),
+    initializedAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_classSlug", ["classSlug"]),
+
   registrations: defineTable({
     accountTokenIdentifier: v.optional(v.string()),
     amountDue: v.number(),
@@ -14,6 +21,7 @@ export default defineSchema({
     email: v.string(),
     emailNormalized: v.optional(v.string()),
     firstName: v.string(),
+    idempotencyKey: v.optional(v.string()),
     lastName: v.string(),
     notes: v.union(v.string(), v.null()),
     paymentStatus: v.literal("unpaid"),
@@ -26,6 +34,7 @@ export default defineSchema({
     ),
     seats: v.number(),
     source: v.literal("website"),
+    remainingSeatsAfter: v.optional(v.union(v.number(), v.null())),
     updatedAt: v.optional(v.number()),
     updatedByEmail: v.optional(v.string()),
   })
@@ -37,6 +46,7 @@ export default defineSchema({
     .index("by_classSlug", ["classSlug"])
     .index("by_email", ["email"])
     .index("by_emailNormalized", ["emailNormalized"])
+    .index("by_idempotencyKey", ["idempotencyKey"])
     .index("by_registrationStatus", ["registrationStatus"]),
 
   registrationAdminNotes: defineTable({

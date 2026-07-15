@@ -68,12 +68,24 @@ export default async function RegisterPage({ params }: RegisterPageProps) {
   const showLiveSeatCount = shouldShowLiveSeatCount(trainingClass.status);
   const isWaitlist = isClassWaitlist(trainingClass.status);
   const isUnavailable = isClassClosedToRequests(trainingClass.status);
-  const remainingSeatCount = showLiveSeatCount
-    ? await fetchQuery(api.submissions.getRemainingSeatsForClass, {
-        classSlug: trainingClass.slug,
-        classCapacity: trainingClass.capacity,
-      })
-    : { remainingSeats: null };
+  let remainingSeatCount: { remainingSeats: number | null } = {
+    remainingSeats: null,
+  };
+  if (showLiveSeatCount) {
+    try {
+      remainingSeatCount = await fetchQuery(
+        api.submissions.getRemainingSeatsForClass,
+        {
+          classSlug: trainingClass.slug,
+          classCapacity: trainingClass.capacity,
+        },
+      );
+    } catch (error) {
+      console.error("Live registration availability is unavailable.", {
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
+    }
+  }
 
   const remainingSeats = remainingSeatCount.remainingSeats;
   const heroLabel = isWaitlist ? "Waitlist" : content.heroLabel;

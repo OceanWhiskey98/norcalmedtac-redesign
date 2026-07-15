@@ -425,3 +425,204 @@ Consequences:
 - Active operational docs include status and last-reviewed metadata.
 - Archived plans receive an explicit completed/superseded header.
 - Current code remains final runtime authority.
+
+---
+
+## ADR-021: Convex Owns the Authoritative Public Submission Boundary
+
+Decision:
+Route public registration and inquiry writes from Next.js through
+server-authenticated Convex HTTP Actions. The HTTP Actions call private internal
+mutations; no registration or inquiry mutation is public Internet-callable.
+
+Reason:
+- Browser-facing validation and hidden function names are not security boundaries.
+- The previous public mutations let direct callers choose registration policy
+  inputs or bypass inquiry validation and rate checks.
+- HTTP headers can carry a server-only shared credential without placing it in
+  Convex function arguments.
+- Convex mutations preserve atomic capacity and rate-limit enforcement.
+
+Consequences:
+- `CONVEX_SUBMISSION_SECRET` must be a matching random value in Vercel and the
+  target Convex deployment.
+- Next.js forwards the optional Convex Auth bearer token so account association
+  remains identity-derived inside Convex.
+- Convex resolves class status, capacity, and price from Sanity before the
+  internal registration mutation. If Sanity is intentionally unconfigured,
+  checked-in fallback classes remain available; partial configuration or a
+  configured provider failure blocks registration.
+- Registration callers cannot submit capacity, amount, payment state, source,
+  waitlist state, or operational status.
+- Inquiry validation, IP-hash rate decision, and insert occur in one mutation.
+- Client IPs are transient between the two servers, hashed inside Convex when a
+  secret salt exists, and never stored raw. Missing salt explicitly disables
+  IP-hash enforcement rather than using a public fallback.
+- Registration replay/idempotency follows ADR-022.
+
+---
+
+## ADR-022: Registration Retries Use Opaque Idempotency Keys
+
+Decision:
+Each rendered public registration form creates one opaque browser UUID for its
+logical submission. The same key is reused for retries. Convex stores the key on
+the resulting registration and enforces it transactionally through a dedicated
+index.
+
+Reason:
+- Disabling a submit button does not cover network retries or replayed requests.
+- Email/class deduplication would incorrectly block legitimate later registrations.
+- A request-scoped opaque key distinguishes retry identity from student identity.
+
+Consequences:
+- The same key and same normalized request return the original registration ID
+  and equivalent success state without inserting another row.
+- Concurrent requests carrying the same key create one row because lookup and
+  insert occur in the same mutation transaction.
+- Reusing a key for different attendee, class, or seat data returns a conflict.
+- A new key permits a legitimate later registration by the same person, whether
+  for the same or a different class.
+- Staff-created and historical rows may omit the key; the field is optional in
+  storage but required by the public registration boundary.
+
+---
+
+## ADR-023: Class Discovery Uses the Pacific Business Date
+
+Decision:
+Interpret “today” for upcoming-class filtering in `America/Los_Angeles`, and
+compare normalized `YYYY-MM-DD` keys instead of constructing local-midnight
+`Date` objects.
+
+Reason:
+- The server process timezone may be UTC or differ between local and hosted runs.
+- UTC can advance to the next calendar day while it is still evening in the
+  business service area.
+- Date-only class values do not need ambiguous time or offset parsing.
+
+Consequences:
+- A class remains upcoming for the entire Pacific calendar day.
+- Daylight-saving transitions are handled by `Intl.DateTimeFormat` with the
+  explicit IANA timezone.
+- Invalid non-ISO date keys fail closed from upcoming-class results.
+
+---
+
+## ADR-024: Public Submission Dependencies Have Bounded Failure Windows
+
+Decision:
+Apply explicit deadlines to browser submission requests, Next.js-to-Convex
+submission calls, and Convex-to-Sanity class-authority reads. Do not retry
+non-idempotent inquiry writes automatically. If live registration availability
+cannot be read, render the registration page but disable submission.
+
+Reason:
+- An unavailable provider must not leave a browser or server request pending
+  indefinitely.
+- Retrying inquiry writes without a durable idempotency contract can create
+  duplicates.
+- Registration capacity cannot be represented safely when the authoritative
+  read fails.
+- Keeping entered browser values lets a person retry without re-entering data.
+
+Consequences:
+- Browser submissions time out after 15 seconds and retain entered values.
+- Next.js submission calls to Convex time out after 10 seconds.
+- Convex class-authority reads from Sanity time out after 8 seconds and fail
+  closed as unavailable.
+- Provider failures return a temporary-unavailability response instead of an
+  ambiguous internal error.
+- Registration-page availability failures emit bounded diagnostic metadata and
+  never log attendee data.
+
+---
+
+## ADR-025: Runtime Uses Node.js 24 LTS
+
+Decision:
+Use the Node.js 24 LTS major line for local development, CI, and Vercel builds.
+Declare `24.x` in `package.json` and provide `.nvmrc` for local version managers.
+
+Reason:
+- Node 24 is an active supported LTS line.
+- Next.js 16 requires Node 20.9 or newer, and the installed Sanity stack supports
+  Node 24.
+- Matching runtime majors removes avoidable local, CI, and deployment drift.
+
+Consequences:
+- Node 25 is not an accepted release runtime even if present on a workstation.
+- CI must read the repository runtime metadata or explicitly select Node 24.
+- Vercel runtime settings must be checked against Node 24 before release.
+- Runtime validation should use the latest available patched Node 24 release.
+
+---
+
+## ADR-026: Capacity Uses Transactional Per-Class Seat Counters
+
+Decision:
+Maintain active pending/confirmed seat usage in one indexed `classSeatUsage`
+document per class. Initialize a missing counter transactionally from legacy
+rows, then update the counter in the same mutation as registration creation,
+confirmation, promotion, cancellation, or roster removal.
+
+Reason:
+- Fixed `take(2000)` reads could silently undercount active seats.
+- A per-class counter makes capacity checks constant-size and preserves Convex
+  transaction conflict detection for concurrent final-seat requests.
+- Existing deployments may contain registrations created before counters exist.
+
+Consequences:
+- Legacy initialization reads at most 2,001 pending and 2,001 confirmed rows.
+  If either status exceeds the documented 2,000-row initialization ceiling,
+  capacity fails closed and requires an explicit operator migration.
+- New writes do not rely on the legacy read ceiling after initialization.
+- Manual database edits outside application mutations can invalidate counters
+  and require an operator reconciliation.
+- Admin/account histories use pagination; bounded dashboard totals display a
+  `+` marker when more records exist instead of claiming an exact total.
+
+---
+
+## ADR-027: Nonempty Sanity Collections Replace Local Collections
+
+Decision:
+Treat a nonempty published Sanity collection as the complete authoritative
+collection for that content type. Use the checked-in local collection only when
+the CMS result is empty or unavailable; do not merge the two sources.
+
+Reason:
+- Merging can surface stale local records beside intentionally edited CMS data.
+- Stable identifiers are not guaranteed to represent intentional merge policy
+  across every collection.
+- Local data exists for resilience, not as a second editorial source.
+
+Consequences:
+- Editors must publish the complete intended collection once any CMS rows exist.
+- Empty/unavailable CMS reads continue to render intentional fallback content.
+- Partial CMS collections intentionally produce partial public collections.
+
+---
+
+## ADR-028: Production Dependency Audit Uses an Exact Reviewed Baseline
+
+Decision:
+Run the production npm audit in CI and compare it with an explicit set of
+reviewed advisory source IDs and maximum severity counts. Fail on new advisory
+IDs, count regressions, direct High/Critical dependencies, or a direct Next.js
+advisory. Allow reductions without requiring an immediate baseline edit.
+
+Reason:
+- The current Sanity/Studio and build dependency tree inherits advisories that
+  cannot all be removed with compatible direct-package updates.
+- Treating a permanently nonzero raw audit as either an unconditional failure or
+  an ignored step would make the gate operationally useless.
+- Exact IDs make new findings visible while upstream fixes can reduce the set.
+
+Consequences:
+- The raw `npm audit --omit=dev` result is captured before the reviewed gate runs.
+- Baseline changes require a deliberate code review with written risk context.
+- Resolved IDs should be removed and maximum counts lowered after compatible
+  upstream updates.
+- Critical findings, direct High/Critical dependencies, and direct Next.js
+  advisories cannot be allowlisted by the current gate.

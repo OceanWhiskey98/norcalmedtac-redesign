@@ -2,7 +2,7 @@
 
 Status: active planning document
 
-Last reviewed: 2026-07-12
+Last reviewed: 2026-07-14
 
 ## Purpose
 
@@ -41,7 +41,7 @@ Current constraints:
 - No CAPTCHA/Turnstile
 - No real merchandise checkout or inventory system
 - No destructive admin deletes
-- No automated test suite
+- No deployed end-to-end write smoke or browser automation yet
 - Local fallback content remains mandatory
 
 ## Milestone status
@@ -53,13 +53,14 @@ Current constraints:
 | Deployment stabilization | Done | Vercel, Sanity, and Convex production path |
 | Account and staff operations | Done | Google auth, triage, notes, rosters, guided editors |
 | Documentation stabilization | Done | Runtime, environment, risks, runbooks, and archives synchronized |
-| Brand-led public-site redesign | Current | Translate the legacy identity into the complete public experience |
-| Runtime security and automated testing hardening | Next | Resolve submission trust boundary and add high-value tests |
+| Brand-led public-site redesign | Done | Legacy-grounded public experience and shared brand system |
+| Runtime security and automated testing hardening | Done | Enforced submission boundaries, automated tests, CI, and bounded audit policy |
+| Public-preview release validation | Current | Verify connected preview configuration and complete deployed smoke checks |
 | Notifications and operational automation | Later | Staff alerts and workflow automation |
 | Payments planning | Later | Plan payment without ecommerce class semantics |
 | Content, SEO, and growth | Later | Final content, policies, trust assets, and discoverability |
 
-## Current milestone — Brand-led public-site redesign
+## Completed milestone — Brand-led public-site redesign
 
 ### Objective
 
@@ -107,26 +108,44 @@ behavior.
 - `npm.cmd run lint` and `npm.cmd run build` pass.
 - Brand-facing docs and screenshots are updated if implementation decisions change.
 
-## Next milestone — Runtime security and test hardening
+## Completed milestone — Runtime security and test hardening
 
 ### Objective
 
-Make the documented public-form boundary enforceable and add focused automated
-coverage for operationally important workflows.
+Keep the public-form boundary enforceable, add production CI gates, and record
+the remaining connected-environment verification required for release.
 
-### Planned decisions
+### Implemented locally
 
-- Choose an enforceable server-controlled boundary for public submissions, or
-  explicitly accept a documented direct-Convex contract with equivalent checks.
-- Ensure callers cannot supply authoritative class capacity or amount values.
-- Ensure inquiry spam/rate controls cannot be bypassed by direct function calls.
-- Add Convex tests for registration capacity, waitlists, admin authorization,
-  notes, roster promotion, drops, and inquiry behavior.
-- Add route/component tests where they materially reduce regression risk.
-- Decide whether browser smoke automation is justified.
+- Server-authenticated Convex HTTP Actions and private write mutations.
+- Authoritative class policy, atomic capacity, idempotency, and inquiry controls.
+- Focused tests for submission contracts, concurrency, limits, dates, outages,
+  and accessibility-critical contrast.
+- Node 24 LTS repository pinning and fail-closed Sanity targeting.
 
-This work is a separate architecture milestone and must be planned before code
-changes.
+### Completed locally
+
+- Added repository CI gates for locked install, typecheck, lint, the full test
+  suite, build, and an exact reviewed production dependency advisory baseline.
+- Verified the locked dependency tree, TypeScript, lint, 68 tests, production
+  build, and production audit gate under Node 24.14.0.
+
+## Current milestone — Public-preview release validation
+
+### Objective
+
+Validate the hardened candidate against intentionally isolated connected
+services without writing to production or weakening the local safeguards.
+
+### Remaining release work
+
+- Open a pull request targeting `main` to run the readiness workflow remotely on
+  the exact candidate commit; branch pushes alone do not trigger it.
+- Verify auth, Studio, Vercel, Convex, Sanity, and real write flows in an isolated
+  deployed environment.
+- Decide whether browser smoke automation is justified after the manual deployed
+  checklist is executed.
+
 
 ## Later — Notifications and operational automation
 

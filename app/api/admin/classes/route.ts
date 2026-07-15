@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import type { AdminClassFormData } from "@/lib/admin/classes";
 import {
   createAdminClass,
@@ -8,15 +9,6 @@ import {
 } from "@/lib/sanity/admin-write";
 
 export const dynamic = "force-dynamic";
-
-function errorResponse(error: unknown, fallback: string, status = 400) {
-  return NextResponse.json(
-    {
-      message: error instanceof Error && error.message ? error.message : fallback,
-    },
-    { status },
-  );
-}
 
 export async function GET() {
   const auth = await requireAdminToken();
@@ -33,7 +25,7 @@ export async function GET() {
 
     return NextResponse.json({ classes, instructors });
   } catch (error) {
-    return errorResponse(error, "Classes could not be loaded.", 500);
+    return adminErrorResponse(error, "Classes could not be loaded.", "classes-list");
   }
 }
 
@@ -58,7 +50,6 @@ export async function POST(request: Request) {
     const classItem = await createAdminClass(payload);
     return NextResponse.json({ classItem }, { status: 201 });
   } catch (error) {
-    return errorResponse(error, "Class could not be saved.");
+    return adminErrorResponse(error, "Class could not be saved.", "class-create");
   }
 }
-

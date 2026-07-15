@@ -2,7 +2,7 @@
 
 Status: active runtime source of truth
 
-Last reviewed: 2026-07-12
+Last reviewed: 2026-07-14
 
 ## Purpose
 
@@ -41,8 +41,7 @@ Completed plans and older handoffs are historical reference only.
 - Vercel deployment
 
 No Stripe, class payment collection, email/SMS notifications,
-CAPTCHA/Turnstile, real merchandise checkout, or automated test suite is
-implemented.
+CAPTCHA/Turnstile, or real merchandise checkout is implemented.
 
 ## Public experience
 
@@ -145,6 +144,11 @@ Not implemented:
 Sanity remains the editable content system. Local fallback data remains
 mandatory for public resilience.
 
+Collection semantics are replacement-based: a nonempty published Sanity
+collection is authoritative and replaces the matching local collection. Local
+rows are used only when that CMS collection is empty or unavailable. The two
+sources are intentionally not merged, avoiding duplicate or stale entries.
+
 Document types:
 
 ```text
@@ -175,6 +179,9 @@ Published reads use `useCdn: false`, a shared cache tag, and 60-second fallback
 revalidation. A signed Sanity webhook can invalidate the tag immediately through
 `POST /api/sanity/revalidate`.
 
+Upcoming-class filtering uses the `America/Los_Angeles` business date and
+normalized date-only keys, independent of the server process timezone.
+
 Initial Studio production policy: `/studio` remains publicly routable and relies
 on Sanity authentication. Revisit if the business or security posture changes.
 
@@ -183,6 +190,7 @@ on Sanity authentication. Revisit if the business or security posture changes.
 Tables owned by the application:
 
 ```text
+classSeatUsage
 registrations
 registrationAdminNotes
 contactInquiries
@@ -200,14 +208,10 @@ POST /api/contact-inquiries
 POST /api/group-training-inquiries
 ```
 
-The Next.js routes validate payloads, resolve class data, apply public-form spam
-controls where applicable, and call native Convex functions. These routes are the
-intended public form boundary.
-
-Important trust-boundary nuance: submission functions are currently exported as
-public Convex functions. Direct callers can reach the function contract without
-passing through all Next.js route checks. This is tracked in `KNOWN_RISKS.md` and
-must not be described as a secret-backed service-role boundary.
+The Next.js routes validate browser payloads and forward accepted submissions to
+server-authenticated Convex HTTP Actions. Convex independently validates the
+write contract, resolves authoritative class policy, and calls private internal
+mutations. Registration and inquiry mutations are not public Convex functions.
 
 Authenticated admin and account screens may use protected Convex client queries
 and mutations directly.
@@ -242,6 +246,9 @@ Behavior:
 - Canceled registrations do not consume active capacity.
 - Waitlist requests bypass normal capacity checks.
 - Capacity enforcement and insert happen in one native Convex mutation transaction.
+- Public registration retries carry an opaque idempotency key. Replaying the
+  same key and normalized request returns the original result; a new key permits
+  a legitimate later registration.
 - `paymentStatus` remains `unpaid`; no payment is collected.
 
 ## Inquiry behavior
@@ -252,7 +259,7 @@ Next.js routes currently provide:
 
 - Payload validation
 - Honeypot and minimum-elapsed-time signals
-- Hashed-IP rate checking
+- Atomic hashed-IP rate enforcement inside the Convex insert mutation
 - Truncated user-agent storage
 - Generic client errors and server-side failure logging
 
@@ -284,17 +291,24 @@ Key distinctions:
 Available automated commands:
 
 ```powershell
+npx.cmd tsc --noEmit
 npm.cmd run lint
+npm.cmd test
 npm.cmd run build
+npm.cmd run audit:production
 ```
 
-No test runner or automated browser suite is configured. Use the manual checks in
-`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` until automated coverage is scoped.
+The standard local gate contains 63 Vitest tests plus 5 Sanity environment
+tests. It covers submission security contracts, admin capacity transitions,
+account isolation, retries, validation, dates, request limits/timeouts, provider
+failures, and contrast. No connected-service or deployed-browser end-to-end
+suite is configured, so the manual checks in
+`docs/ai/DEPLOYMENT_READINESS_CHECKLIST.md` remain required.
 
 ## Current known limitations
 
-- Direct public Convex submission functions do not enforce the full Next.js
-  route boundary.
+- Deployed public form writes require matching Vercel/Convex submission secrets,
+  the Convex HTTP Actions URL, and aligned Sanity class-authority configuration.
 - Inquiry spam controls are intentionally lightweight.
 - There is no staff notification workflow.
 - Sanity guided editing requires a server-side write token in the deployed app.
@@ -303,12 +317,15 @@ No test runner or automated browser suite is configured. Use the manual checks i
 - Production vector masters and variants for the preferred identity direction,
   EMS-star usage review, approved photography, verified trust content, and final
   policies remain content dependencies.
-- Capacity queries are bounded and should be revisited before very high volume.
-- There is no automated test suite.
+- Capacity uses transactional per-class counters after safe legacy initialization;
+  over-ceiling legacy initialization fails closed for explicit migration.
+- Focused automated tests cover public submission boundaries, capacity,
+  idempotency, dates, request limits/timeouts, and contrast. Connected auth,
+  deployed browser, and real provider flows still require manual verification.
 
 ## Current milestone
 
-Documentation stabilization was completed on 2026-07-12. The next active
-milestone is the brand-led public-site redesign governed by
-`docs/ai/BRAND_GUIDE.md`, without expanding payments, notifications, CAPTCHA,
-or account/admin product scope.
+The brand-led redesign and local security/test hardening are complete. The
+active milestone is remote CI and isolated-preview validation without expanding
+payments, notifications, CAPTCHA, or account/admin product scope. Connected
+Vercel, Convex, Sanity, OAuth, and browser behavior remains unverified.

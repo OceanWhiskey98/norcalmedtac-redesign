@@ -1,6 +1,7 @@
 import { groq } from "next-sanity";
 import { sanityFetchOptions } from "@/lib/sanity/cache";
 import { sanityClient } from "@/lib/sanity/client";
+import { isUpcomingPacificDate } from "@/lib/dates/pacific-business-date";
 import {
   classes as fallbackClasses,
   type CertificationBody,
@@ -193,11 +194,7 @@ function isUpcomingClass(
   trainingClass: NormalizedTrainingClass,
   now = new Date(),
 ): boolean {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-
-  const classDate = new Date(`${trainingClass.date}T00:00:00`);
-  return classDate >= today;
+  return isUpcomingPacificDate(trainingClass.date, now);
 }
 
 async function fetchSanityClasses(): Promise<NormalizedTrainingClass[] | null> {

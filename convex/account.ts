@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
@@ -165,16 +166,20 @@ export const updateProfile = mutation({
 });
 
 export const linkMatchingEmailRecords = mutation({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    contactCursor: v.union(v.string(), v.null()),
+    groupCursor: v.union(v.string(), v.null()),
+    registrationCursor: v.union(v.string(), v.null()),
+  },
+  handler: async (ctx, args) => {
     const accountIdentity = await getAccountIdentity(ctx);
     let updated = 0;
 
     const registrations = await ctx.db
       .query("registrations")
       .withIndex("by_email", (q) => q.eq("email", accountIdentity.emailNormalized))
-      .take(100);
-    for (const row of registrations) {
+      .paginate({ cursor: args.registrationCursor, numItems: 100 });
+    for (const row of registrations.page) {
       if (
         row.accountTokenIdentifier !== accountIdentity.tokenIdentifier ||
         row.emailNormalized !== accountIdentity.emailNormalized
@@ -190,8 +195,8 @@ export const linkMatchingEmailRecords = mutation({
     const contactInquiries = await ctx.db
       .query("contactInquiries")
       .withIndex("by_email", (q) => q.eq("email", accountIdentity.emailNormalized))
-      .take(100);
-    for (const row of contactInquiries) {
+      .paginate({ cursor: args.contactCursor, numItems: 100 });
+    for (const row of contactInquiries.page) {
       if (
         row.accountTokenIdentifier !== accountIdentity.tokenIdentifier ||
         row.emailNormalized !== accountIdentity.emailNormalized
@@ -207,8 +212,8 @@ export const linkMatchingEmailRecords = mutation({
     const groupTrainingInquiries = await ctx.db
       .query("groupTrainingInquiries")
       .withIndex("by_email", (q) => q.eq("email", accountIdentity.emailNormalized))
-      .take(100);
-    for (const row of groupTrainingInquiries) {
+      .paginate({ cursor: args.groupCursor, numItems: 100 });
+    for (const row of groupTrainingInquiries.page) {
       if (
         row.accountTokenIdentifier !== accountIdentity.tokenIdentifier ||
         row.emailNormalized !== accountIdentity.emailNormalized
@@ -221,7 +226,18 @@ export const linkMatchingEmailRecords = mutation({
       }
     }
 
-    return { updated };
+    return {
+      cursors: {
+        contact: contactInquiries.continueCursor,
+        group: groupTrainingInquiries.continueCursor,
+        registration: registrations.continueCursor,
+      },
+      isDone:
+        registrations.isDone &&
+        contactInquiries.isDone &&
+        groupTrainingInquiries.isDone,
+      updated,
+    };
   },
 });
 
@@ -233,14 +249,14 @@ async function getAccountRegistrations(ctx: QueryCtx) {
       q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
     )
     .order("desc")
-    .take(100);
+    .take(101);
   const byEmail = await ctx.db
     .query("registrations")
     .withIndex("by_emailNormalized", (q) =>
       q.eq("emailNormalized", accountIdentity.emailNormalized),
     )
     .order("desc")
-    .take(100);
+    .take(101);
 
   return dedupeById([...byAccount, ...byEmail]);
 }
@@ -253,14 +269,14 @@ async function getAccountContactInquiries(ctx: QueryCtx) {
       q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
     )
     .order("desc")
-    .take(100);
+    .take(101);
   const byEmail = await ctx.db
     .query("contactInquiries")
     .withIndex("by_emailNormalized", (q) =>
       q.eq("emailNormalized", accountIdentity.emailNormalized),
     )
     .order("desc")
-    .take(100);
+    .take(101);
 
   return dedupeById([...byAccount, ...byEmail]);
 }
@@ -273,14 +289,14 @@ async function getAccountGroupTrainingInquiries(ctx: QueryCtx) {
       q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
     )
     .order("desc")
-    .take(100);
+    .take(101);
   const byEmail = await ctx.db
     .query("groupTrainingInquiries")
     .withIndex("by_emailNormalized", (q) =>
       q.eq("emailNormalized", accountIdentity.emailNormalized),
     )
     .order("desc")
-    .take(100);
+    .take(101);
 
   return dedupeById([...byAccount, ...byEmail]);
 }
@@ -299,33 +315,53 @@ export const dashboard = query({
       contactInquiries: contactInquiries.slice(0, 5),
       groupTrainingInquiries: groupTrainingInquiries.slice(0, 5),
       registrations: registrations.slice(0, 5),
+      partialTotals: {
+        confirmedRegistrations: registrations.length > 100,
+        contactInquiries: contactInquiries.length > 100,
+        groupTrainingInquiries: groupTrainingInquiries.length > 100,
+        registrations: registrations.length > 100,
+        waitlistRequests: registrations.length > 100,
+      },
       totals: {
-        confirmedRegistrations: registrations.filter(
+        confirmedRegistrations: Math.min(registrations.filter(
           (row) => row.registrationStatus === "confirmed",
-        ).length,
-        contactInquiries: contactInquiries.length,
-        groupTrainingInquiries: groupTrainingInquiries.length,
-        registrations: registrations.filter(
+        ).length, 100),
+        contactInquiries: Math.min(contactInquiries.length, 100),
+        groupTrainingInquiries: Math.min(groupTrainingInquiries.length, 100),
+        registrations: Math.min(registrations.filter(
           (row) => row.registrationStatus !== "waitlist_requested",
-        ).length,
-        waitlistRequests: registrations.filter(
+        ).length, 100),
+        waitlistRequests: Math.min(registrations.filter(
           (row) => row.registrationStatus === "waitlist_requested",
-        ).length,
+        ).length, 100),
       },
     };
   },
 });
 
 export const listRegistrations = query({
-  args: { kind: v.union(v.literal("registration"), v.literal("waitlist")) },
+  args: {
+    kind: v.union(v.literal("registration"), v.literal("waitlist")),
+    paginationOpts: paginationOptsValidator,
+  },
   handler: async (ctx, args) => {
-    const registrations = await getAccountRegistrations(ctx);
+    const accountIdentity = await getAccountIdentity(ctx);
+    const page = await ctx.db
+      .query("registrations")
+      .withIndex("by_accountTokenIdentifier", (q) =>
+        q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
+      )
+      .order("desc")
+      .paginate(args.paginationOpts);
 
-    return registrations.filter((row) =>
-      args.kind === "waitlist"
-        ? row.registrationStatus === "waitlist_requested"
-        : row.registrationStatus !== "waitlist_requested",
-    );
+    return {
+      ...page,
+      page: page.page.filter((row) =>
+        args.kind === "waitlist"
+          ? row.registrationStatus === "waitlist_requested"
+          : row.registrationStatus !== "waitlist_requested",
+      ),
+    };
   },
 });
 
@@ -348,18 +384,31 @@ export const getRegistration = query({
   },
 });
 
-export const listInquiries = query({
-  args: {},
-  handler: async (ctx) => {
-    const [contactInquiries, groupTrainingInquiries] = await Promise.all([
-      getAccountContactInquiries(ctx),
-      getAccountGroupTrainingInquiries(ctx),
-    ]);
+export const listContactInquiries = query({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const accountIdentity = await getAccountIdentity(ctx);
+    return await ctx.db
+      .query("contactInquiries")
+      .withIndex("by_accountTokenIdentifier", (q) =>
+        q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
+      )
+      .order("desc")
+      .paginate(args.paginationOpts);
+  },
+});
 
-    return {
-      contactInquiries,
-      groupTrainingInquiries,
-    };
+export const listGroupTrainingInquiries = query({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const accountIdentity = await getAccountIdentity(ctx);
+    return await ctx.db
+      .query("groupTrainingInquiries")
+      .withIndex("by_accountTokenIdentifier", (q) =>
+        q.eq("accountTokenIdentifier", accountIdentity.tokenIdentifier),
+      )
+      .order("desc")
+      .paginate(args.paginationOpts);
   },
 });
 

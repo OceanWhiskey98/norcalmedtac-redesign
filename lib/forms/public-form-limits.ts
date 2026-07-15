@@ -1,0 +1,18 @@
+export const PUBLIC_FORM_LIMITS = {
+  bodyBytes: 16 * 1024,
+  classSlug: 120,
+  email: 254,
+  firstName: 100,
+  fullName: 100,
+  idempotencyKey: 128,
+  lastName: 100,
+  location: 160,
+  notes: 2000,
+  organization: 120,
+  phone: 25,
+  preferredDateRange: 120,
+  trainingInterest: 120,
+  trainingType: 120,
+  contactMessage: 3000,
+  groupMessage: 4000,
+} as const;

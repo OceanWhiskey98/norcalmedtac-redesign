@@ -3,6 +3,7 @@ import { fetchMutation } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { requireAdminToken } from "@/lib/admin/auth";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import {
   getAdminClass,
   updateAdminClassSeatDisplay,
@@ -87,10 +88,12 @@ export async function POST(
     try {
       await updateAdminClassSeatDisplay(id, seatsAvailable);
     } catch (error) {
-      warning =
-        error instanceof Error && error.message
-          ? `Roster updated, but public seat display could not be synced: ${error.message}`
-          : "Roster updated, but public seat display could not be synced.";
+      console.error("Admin public seat display sync failed.", {
+        errorMessage:
+          error instanceof Error ? error.message.slice(0, 500) : "Unknown error",
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
+      warning = "Roster updated, but public seat display could not be synced.";
     }
 
     return NextResponse.json({
@@ -99,10 +102,11 @@ export async function POST(
       warning,
     });
   } catch (error) {
-    const message =
-      error instanceof Error && error.message
-        ? error.message
-        : "Roster action could not be completed.";
-    return NextResponse.json({ message }, { status: 400 });
+    return adminErrorResponse(
+      error,
+      "Roster action could not be completed.",
+      "roster-action",
+      400,
+    );
   }
 }

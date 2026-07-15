@@ -1,0 +1,73 @@
+name: Production readiness
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SANITY_API_VERSION: ${{ vars.CI_SANITY_API_VERSION }}
+      NEXT_PUBLIC_SANITY_DATASET: ${{ vars.CI_SANITY_DATASET }}
+      NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.CI_SANITY_PROJECT_ID }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Validate isolated CI Sanity target
+        shell: pwsh
+        run: |
+          $required = @(
+            'NEXT_PUBLIC_SANITY_PROJECT_ID',
+            'NEXT_PUBLIC_SANITY_DATASET',
+            'NEXT_PUBLIC_SANITY_API_VERSION'
+          )
+          $missing = $required | Where-Object {
+            [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_))
+          }
+          if ($missing.Count -gt 0) {
+            throw "Missing repository Actions variables: CI_SANITY_PROJECT_ID, CI_SANITY_DATASET, and CI_SANITY_API_VERSION. Configure an isolated non-production Sanity read target before running readiness CI."
+          }
+          if ($env:NEXT_PUBLIC_SANITY_DATASET.Trim().ToLowerInvariant() -eq 'production') {
+            throw "CI_SANITY_DATASET must identify an isolated non-production dataset; Production is forbidden in readiness CI."
+          }
+
+      - name: Install locked dependencies
+        run: npm.cmd ci
+
+      - name: Typecheck
+        run: npx.cmd tsc --noEmit
+
+      - name: Lint
+        run: npm.cmd run lint
+
+      - name: Test
+        run: npm.cmd test
+
+      - name: Build
+        run: npm.cmd run build
+
+      - name: Capture production dependency audit
+        shell: pwsh
+        run: |
+          npm.cmd audit --omit=dev --json | Out-File -Encoding utf8 audit-production.json
+          exit 0
+
+      - name: Enforce reviewed production audit baseline
+        run: node scripts/check-production-audit.mjs audit-production.json

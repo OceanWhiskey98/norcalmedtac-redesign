@@ -3,6 +3,7 @@ import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { adminErrorResponse } from "@/lib/admin/error-response";
 import { getClassBySlug } from "@/lib/sanity/classes";
 
 type RegistrationStatus = "pending" | "confirmed" | "waitlist_requested" | "canceled";
@@ -54,7 +55,14 @@ export async function POST(
   }
 
   let classCapacity: number | undefined;
-  if (body.status === "confirmed") {
+  const currentlyConsumesCapacity =
+    !registration.canceledAt &&
+    (registration.registrationStatus === "pending" ||
+      registration.registrationStatus === "confirmed");
+  const nextConsumesCapacity =
+    body.status === "pending" || body.status === "confirmed";
+
+  if (!currentlyConsumesCapacity && nextConsumesCapacity) {
     const trainingClass = await getClassBySlug(registration.classSlug);
 
     if (!trainingClass) {
@@ -80,10 +88,11 @@ export async function POST(
 
     return NextResponse.json({ registration: updatedRegistration });
   } catch (error) {
-    const message =
-      error instanceof Error && error.message
-        ? error.message
-        : "Registration status could not be updated.";
-    return NextResponse.json({ message }, { status: 400 });
+    return adminErrorResponse(
+      error,
+      "Registration status could not be updated.",
+      "registration-status-update",
+      400,
+    );
   }
 }

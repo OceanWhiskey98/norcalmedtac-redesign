@@ -105,7 +105,7 @@ export default async function Home() {
             <div className="border-l border-white/12 pl-5" key={point.number}>
               <p className="font-mono text-xs tracking-[0.16em] text-muted-gold">{point.number}</p>
               <h2 className="mt-2 text-lg font-semibold text-off-white">{point.title}</h2>
-              <p className="mt-2 text-sm leading-6 text-off-white/58">{point.body}</p>
+              <p className="mt-2 text-sm leading-6 text-off-white/68">{point.body}</p>
             </div>
           ))}
         </div>

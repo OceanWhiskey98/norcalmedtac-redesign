@@ -402,7 +402,7 @@ export default async function ClassDetailPage({
               {formatClassDate(trainingClass.date, { compact: true })} •{" "}
               {formatCurrency(trainingClass.price)}
             </p>
-            <p className="mt-0.5 text-xs font-semibold text-off-white/58">
+            <p className="mt-0.5 text-xs font-semibold text-off-white/68">
               {getClassStatusLabel(trainingClass.status)}
             </p>
           </div>

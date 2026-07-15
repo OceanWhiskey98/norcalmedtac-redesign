@@ -59,7 +59,7 @@ export function Header({ siteSettings }: HeaderProps) {
           </Link>
           <div className="flex items-center gap-2 lg:hidden">
             <Button className="hidden sm:inline-flex" href="/classes" size="sm" variant="primary">
-              Upcoming Classes
+              View Upcoming Classes
             </Button>
             <button
               aria-controls="mobile-primary-nav"
@@ -120,7 +120,7 @@ export function Header({ siteSettings }: HeaderProps) {
             </Button>
           ) : null}
           <Button href="/classes" variant="primary">
-            Upcoming Classes
+            View Upcoming Classes
           </Button>
         </div>
         {isMenuOpen ? (
@@ -172,6 +172,15 @@ export function Header({ siteSettings }: HeaderProps) {
                   </button>
                 </li>
               ) : null}
+              <li className="pt-2">
+                <Link
+                  className="flex min-h-11 items-center justify-center rounded-lg border border-medical-red bg-medical-red px-4 text-base font-semibold text-off-white shadow-[0_10px_30px_rgba(178,51,47,0.2)] transition-colors hover:border-[#c8403b] hover:bg-[#c8403b]"
+                  href="/classes"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  View Upcoming Classes
+                </Link>
+              </li>
             </ul>
           </nav>
         ) : null}
